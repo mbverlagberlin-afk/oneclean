@@ -35,7 +35,9 @@ jobs:
       - name: APK bauen
         run: gradle :app:assembleRelease -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=${{ github.run_number }} --no-daemon
       - name: APK umbenennen
-        run: cp app/build/outputs/apk/release/app-release.apk OneClean-${{ steps.ver.outputs.name }}.apk
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk OneClean-${{ steps.ver.outputs.name }}.apk
+          cp app/build/outputs/apk/release/app-release.apk OneClean.apk
       - uses: actions/upload-artifact@v4
         with:
           name: OneClean-apk
@@ -47,4 +49,6 @@ jobs:
           tag_name: ${{ inputs.release_tag }}
           target_commitish: ${{ github.sha }}
           name: OneClean ${{ inputs.release_tag }}
-          files: OneClean-${{ steps.ver.outputs.name }}.apk
+          files: |
+            OneClean-${{ steps.ver.outputs.name }}.apk
+            OneClean.apk
