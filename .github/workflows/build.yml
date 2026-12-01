@@ -1,0 +1,50 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release-Tag, z. B. v0.1.0 (leer = nur bauen)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Version
+        id: ver
+        run: |
+          TAG="${{ inputs.release_tag }}"
+          if [ -n "$TAG" ]; then V="${TAG#v}"; else V="0.1.0"; fi
+          echo "name=$V" >> "$GITHUB_OUTPUT"
+      - name: APK bauen
+        run: gradle :app:assembleRelease -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=${{ github.run_number }} --no-daemon
+      - name: APK umbenennen
+        run: cp app/build/outputs/apk/release/app-release.apk OneClean-${{ steps.ver.outputs.name }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OneClean-apk
+          path: OneClean-${{ steps.ver.outputs.name }}.apk
+      - name: Release veröffentlichen
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          target_commitish: ${{ github.sha }}
+          name: OneClean ${{ inputs.release_tag }}
+          files: OneClean-${{ steps.ver.outputs.name }}.apk

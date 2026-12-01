@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.OneClean" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#12304F</item>
+        <item name="android:navigationBarColor">#F4F8FB</item>
+        <item name="android:windowBackground">#F4F8FB</item>
+    </style>
+</resources>

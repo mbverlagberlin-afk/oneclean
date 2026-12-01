@@ -1,0 +1,325 @@
+package de.onemultimedia.oneclean
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+
+class MainActivity : Activity() {
+
+    private val navy = Color.parseColor("#12304F")
+    private val teal = Color.parseColor("#2EC4B6")
+    private val grey = Color.parseColor("#5B6678")
+
+    private lateinit var prefs: SharedPreferences
+    private lateinit var content: LinearLayout
+    private var pendingAfterPermission: (() -> Unit)? = null
+
+    private val keyRe = Regex("^[A-Z0-9]{4,8}(-[A-Z0-9]{4,8}){2,5}$")
+    private val isPro: Boolean get() = prefs.getString("pro_key", null) != null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        prefs = getSharedPreferences("oneclean", Context.MODE_PRIVATE)
+        val scroll = ScrollView(this)
+        content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(32))
+        }
+        scroll.addView(content)
+        setContentView(scroll)
+        showHome()
+    }
+
+    // ---------- Ansichten ----------
+
+    private fun showHome() {
+        content.removeAllViews()
+        heading("OneClean")
+        text(
+            if (isPro) "Pro aktiv – alle Funktionen freigeschaltet."
+            else "Kostenlos: Doppelte Termine löschen, Speicher analysieren, ungenutzte Apps ansehen. Mit Pro: alles.",
+            grey,
+        )
+        space(12)
+        menuButton("📅  Kalender aufräumen") { withCalendarPermission { showCalendar() } }
+        menuButton("🧹  Speicher aufräumen") { pickFolder() }
+        menuButton("📱  Ungenutzte Apps") { showApps() }
+        space(8)
+        if (!isPro) menuButton("⭐  Pro freischalten (3,99 € einmalig)") { showPro() }
+        text("Keine Werbung. Kein Tracking. Alles bleibt auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung.", grey, 13f)
+        link("Datenschutzerklärung", "https://oneberlinmedia.de/app-store/oneclean/datenschutz/")
+        link("OneMultimedia", "https://oneberlinmedia.de/onemultimedia/")
+    }
+
+    private fun showCalendar() {
+        busy("Kalender wird geprüft …")
+        Thread {
+            val r = try { CalendarCleaner.scan(contentResolver) } catch (e: Exception) { null }
+            runOnUiThread {
+                content.removeAllViews()
+                back()
+                heading("Kalender")
+                if (r == null) {
+                    text("Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.", grey)
+                    return@runOnUiThread
+                }
+                text("${r.total} Termine geprüft. Serientermine bleiben unberührt.", grey)
+                space(8)
+                card("Doppelte Termine", "${r.duplicates.size} gefunden") {
+                    if (r.duplicates.isEmpty()) toast("Keine doppelten Termine.")
+                    else confirm("${r.duplicates.size} doppelte Termine löschen? Je ein Original bleibt erhalten.") {
+                        toast("${CalendarCleaner.delete(contentResolver, r.duplicates)} Termine gelöscht")
+                        showCalendar()
+                    }
+                }
+                card("Alte Termine (älter als 1 Jahr)", "${r.old.size} gefunden" + (if (isPro) "" else " · Pro")) {
+                    if (!isPro) showPro()
+                    else if (r.old.isEmpty()) toast("Keine alten Termine.")
+                    else confirm("${r.old.size} alte Termine löschen?") {
+                        toast("${CalendarCleaner.delete(contentResolver, r.old)} Termine gelöscht")
+                        showCalendar()
+                    }
+                }
+            }
+        }.start()
+    }
+
+    private var pickedTree: Uri? = null
+
+    private fun pickFolder() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        startActivityForResult(i, REQ_TREE)
+    }
+
+    private fun showStorage(tree: Uri) {
+        busy("Ordner wird geprüft …")
+        Thread {
+            val items = try { StorageCleaner.scan(contentResolver, tree) } catch (e: Exception) { emptyList() }
+            runOnUiThread {
+                content.removeAllViews()
+                back()
+                heading("Speicher")
+                text("Gewählter Ordner geprüft. Nichts wird ohne Bestätigung gelöscht.", grey)
+                space(8)
+                if (items.isEmpty()) text("Hier gibt es nichts aufzuräumen. 🎉", grey)
+                for (kind in StorageCleaner.Kind.values()) {
+                    val group = items.filter { it.kind == kind }
+                    if (group.isEmpty()) continue
+                    val size = group.sumOf { it.size }
+                    val sub = "${group.size} Einträge" + (if (size > 0) " · ${formatSize(size)}" else "") + (if (isPro) "" else " · Pro")
+                    card(kind.label, sub) {
+                        if (!isPro) showPro()
+                        else confirm("${group.size} Einträge (${formatSize(size)}) löschen?") {
+                            toast("${StorageCleaner.delete(contentResolver, group)} gelöscht")
+                            showStorage(tree)
+                        }
+                    }
+                }
+            }
+        }.start()
+    }
+
+    private fun showApps() {
+        if (!AppCleaner.hasUsageAccess(this)) {
+            content.removeAllViews()
+            back()
+            heading("Ungenutzte Apps")
+            text("Damit OneClean sieht, wann du Apps zuletzt geöffnet hast, braucht es den Zugriff auf die Nutzungsdaten. Die Daten verlassen dein Gerät nicht.", grey)
+            space(8)
+            menuButton("Zugriff in den Einstellungen erlauben") {
+                startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            }
+            return
+        }
+        busy("Apps werden geprüft …")
+        Thread {
+            val apps = try { AppCleaner.scan(this) } catch (e: Exception) { emptyList() }
+            runOnUiThread {
+                content.removeAllViews()
+                back()
+                heading("Ungenutzte Apps")
+                text("Apps, die du seit mindestens 30 Tagen nicht geöffnet hast – nach Größe sortiert.", grey)
+                space(8)
+                if (apps.isEmpty()) text("Keine ungenutzten Apps gefunden.", grey)
+                val shown = if (isPro) apps else apps.take(5)
+                for (a in shown) {
+                    card(a.label, "${formatSize(a.sizeBytes)} · seit ${a.daysUnused} Tagen nicht genutzt") {
+                        if (!isPro) showPro()
+                        else startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}")))
+                    }
+                }
+                if (!isPro && apps.size > 5) {
+                    space(8)
+                    text("Mit Pro siehst du alle ${apps.size} Apps und kannst sie direkt deinstallieren.", grey)
+                    menuButton("⭐  Pro freischalten") { showPro() }
+                }
+            }
+        }.start()
+    }
+
+    private fun showPro() {
+        content.removeAllViews()
+        back()
+        heading("OneClean Pro")
+        text("Einmalig 3,99 € – kein Abo. Pro schaltet alle Funktionen frei:\n\n• Alte Termine löschen\n• Speicher aufräumen (löschen)\n• Alle ungenutzten Apps sehen und deinstallieren", navy)
+        space(12)
+        if (isPro) {
+            text("Pro ist aktiv. Vielen Dank!", teal, 16f)
+            return
+        }
+        link("Pro-Schlüssel kaufen", "https://oneberlinmedia.de/shop/oneclean/")
+        space(8)
+        text("Schon einen Schlüssel?", grey)
+        val input = EditText(this).apply {
+            hint = "XXXX-XXXX-XXXX"
+            setSingleLine()
+            isAllCaps = true
+        }
+        content.addView(input)
+        menuButton("Freischalten") {
+            val key = input.text.toString().replace("\\s".toRegex(), "").uppercase()
+            if (keyRe.matches(key)) {
+                prefs.edit().putString("pro_key", key).apply()
+                toast("Pro freigeschaltet")
+                showHome()
+            } else toast("Der Schlüssel hat ein ungültiges Format.")
+        }
+    }
+
+    // ---------- Berechtigungen / Ergebnisse ----------
+
+    private fun withCalendarPermission(action: () -> Unit) {
+        val perms = arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
+        if (perms.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) {
+            action()
+        } else {
+            pendingAfterPermission = action
+            requestPermissions(perms, REQ_CAL)
+        }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_CAL) {
+            if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
+                pendingAfterPermission?.invoke()
+            } else toast("Ohne Kalender-Zugriff kann OneClean den Kalender nicht prüfen.")
+            pendingAfterPermission = null
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_TREE && resultCode == RESULT_OK) {
+            val uri = data?.data ?: return
+            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            try { contentResolver.takePersistableUriPermission(uri, flags) } catch (_: Exception) {}
+            pickedTree = uri
+            showStorage(uri)
+        }
+    }
+
+    // ---------- Bausteine ----------
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun heading(t: String) {
+        content.addView(TextView(this).apply {
+            text = t; textSize = 28f; setTypeface(null, Typeface.BOLD); setTextColor(navy)
+            setPadding(0, 0, 0, dp(8))
+        })
+    }
+
+    private fun text(t: String, color: Int, size: Float = 15f) {
+        content.addView(TextView(this).apply {
+            text = t; textSize = size; setTextColor(color); setLineSpacing(0f, 1.2f)
+            setPadding(0, dp(4), 0, dp(4))
+        })
+    }
+
+    private fun space(h: Int) {
+        content.addView(View(this), LinearLayout.LayoutParams(1, dp(h)))
+    }
+
+    private fun roundBg(color: Int, radius: Int = 14) = GradientDrawable().apply {
+        setColor(color); cornerRadius = dp(radius).toFloat()
+    }
+
+    private fun menuButton(label: String, onClick: () -> Unit) {
+        content.addView(Button(this).apply {
+            text = label; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE)
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            background = roundBg(navy)
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+            setOnClickListener { onClick() }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+    }
+
+    private fun card(title: String, sub: String, onClick: () -> Unit) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundBg(Color.WHITE)
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            elevation = dp(2).toFloat()
+            setOnClickListener { onClick() }
+        }
+        box.addView(TextView(this).apply { text = title; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(navy) })
+        box.addView(TextView(this).apply { text = sub; textSize = 14f; setTextColor(grey) })
+        content.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+    }
+
+    private fun link(label: String, url: String) {
+        content.addView(TextView(this).apply {
+            text = label; textSize = 15f; setTextColor(teal); setTypeface(null, Typeface.BOLD)
+            setPadding(0, dp(10), 0, dp(4))
+            setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+        })
+    }
+
+    private fun back() {
+        content.addView(TextView(this).apply {
+            text = "‹ Zurück"; textSize = 15f; setTextColor(teal); setTypeface(null, Typeface.BOLD)
+            setPadding(0, 0, 0, dp(12))
+            setOnClickListener { showHome() }
+        })
+    }
+
+    private fun busy(msg: String) {
+        content.removeAllViews()
+        text(msg, grey, 16f)
+    }
+
+    private fun confirm(msg: String, onYes: () -> Unit) {
+        AlertDialog.Builder(this)
+            .setMessage(msg)
+            .setPositiveButton("Ja, löschen") { _, _ -> onYes() }
+            .setNegativeButton("Abbrechen", null)
+            .show()
+    }
+
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+
+    companion object {
+        private const val REQ_CAL = 1
+        private const val REQ_TREE = 2
+    }
+}
