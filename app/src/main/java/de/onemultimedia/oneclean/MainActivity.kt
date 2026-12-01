@@ -46,6 +46,30 @@ class MainActivity : Activity() {
         scroll.addView(content)
         setContentView(scroll)
         showHome()
+        Thread {
+            val u = Updater.check(this)
+            if (u != null) runOnUiThread { update = u; showHome() }
+        }.start()
+    }
+
+    private var update: Updater.Update? = null
+
+    private fun startUpdate(u: Updater.Update) {
+        if (!packageManager.canRequestPackageInstalls()) {
+            toast("Bitte erlaube OneClean einmalig, Updates zu installieren.")
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            return
+        }
+        busy("Update ${u.version} wird geladen … 0 %")
+        Thread {
+            try {
+                Updater.downloadAndInstall(this, u) { p ->
+                    runOnUiThread { busy("Update ${u.version} wird geladen … $p %") }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { toast("Das Update konnte nicht geladen werden."); showHome() }
+            }
+        }.start()
     }
 
     // ---------- Ansichten ----------
@@ -53,6 +77,10 @@ class MainActivity : Activity() {
     private fun showHome() {
         content.removeAllViews()
         heading("OneClean")
+        update?.let { u ->
+            menuButton("⬆  Update ${u.version} verfügbar – jetzt installieren") { startUpdate(u) }
+            space(8)
+        }
         text(
             if (isPro) "Pro aktiv – alle Funktionen freigeschaltet."
             else "Kostenlos: Doppelte Termine löschen, Speicher analysieren, ungenutzte Apps ansehen. Mit Pro: alles.",
@@ -67,6 +95,7 @@ class MainActivity : Activity() {
         text("Keine Werbung. Kein Tracking. Alles bleibt auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung.", grey, 13f)
         link("Datenschutzerklärung", "https://oneberlinmedia.de/app-store/oneclean/datenschutz/")
         link("OneMultimedia", "https://oneberlinmedia.de/onemultimedia/")
+        text("Version ${Updater.currentVersion(this)}", grey, 12f)
     }
 
     private fun showCalendar() {
