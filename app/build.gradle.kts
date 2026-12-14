@@ -18,7 +18,10 @@ android {
     flavorDimensions += "dist"
     productFlavors {
         create("direct") { dimension = "dist" }
-        create("play") { dimension = "dist" }
+        create("play") {
+            dimension = "dist"
+            applicationIdSuffix = ".play"
+        }
     }
 
     signingConfigs {
