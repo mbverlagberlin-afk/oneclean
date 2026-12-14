@@ -112,10 +112,18 @@ class MainActivity : Activity() {
             else "Kostenlos mit allen Funktionen. Dafür zeigen wir gekennzeichnete Partnerwerbung. Mit Pro (3,99 € einmalig) ohne Werbung.",
             grey,
         )
-        space(12)
+        space(8)
+        StorageInfo.space().let { sp ->
+            text("Speicher: ${formatSize(sp.free)} frei von ${formatSize(sp.total)}", navy, 16f)
+        }
+        space(8)
         menuButton("📅  Kalender aufräumen") { withCalendarPermission { showCalendar() } }
         menuButton("🧹  Speicher aufräumen") { pickFolder() }
         menuButton("📱  Ungenutzte Apps") { showApps() }
+        menuButton("📸  Screenshots löschen") { withMediaPermission { showMedia("Screenshots", "Screenshots auf deinem Gerät.") { MediaCleaner.screenshots(this) } } }
+        menuButton("🎬  Große Videos") { withMediaPermission { showMedia("Große Videos", "Videos über 100 MB, die größten zuerst.") { MediaCleaner.bigVideos(this) } } }
+        menuButton("👯  Doppelte Fotos und Videos") { withMediaPermission { showMedia("Doppelte Fotos und Videos", "Gleicher Inhalt: das älteste Exemplar bleibt erhalten, die Kopien werden angezeigt.") { MediaCleaner.duplicates(this) } } }
+        menuButton("🗑  App-Zwischenspeicher") { showCache() }
         space(8)
         if (!isPro) menuButton("⭐  Werbefrei mit Pro (3,99 € einmalig)") { showPro() }
         adSlot()
@@ -230,6 +238,87 @@ class MainActivity : Activity() {
         }.start()
     }
 
+    private var pendingDelete: List<MediaCleaner.Item> = emptyList()
+
+    private fun showMedia(title: String, hint: String, scan: () -> List<MediaCleaner.Item>) {
+        busy("$title werden gesucht …")
+        Thread {
+            val items = try { scan() } catch (e: Exception) { emptyList() }
+            runOnUiThread {
+                content.removeAllViews()
+                back()
+                heading(title)
+                text(hint, grey)
+                space(8)
+                if (items.isEmpty()) {
+                    text("Nichts gefunden. 🎉", grey)
+                } else {
+                    val total = items.sumOf { it.size }
+                    text("${items.size} Dateien · ${formatSize(total)}", navy, 16f)
+                    menuButton("Alle ${items.size} löschen (${formatSize(total)})") {
+                        confirm("${items.size} Dateien (${formatSize(total)}) löschen?") { deleteMedia(items) }
+                    }
+                    for (it in items.take(40)) card(it.name, formatSize(it.size)) {}
+                    if (items.size > 40) text("… und ${items.size - 40} weitere", grey)
+                }
+                adSlot()
+            }
+        }.start()
+    }
+
+    private fun deleteMedia(items: List<MediaCleaner.Item>) {
+        pendingDelete = items
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            try {
+                val pi = android.provider.MediaStore.createDeleteRequest(contentResolver, items.map { it.uri })
+                startIntentSenderForResult(pi.intentSender, REQ_DEL, null, 0, 0, 0)
+            } catch (e: Exception) { toast("Löschen nicht möglich.") }
+        } else {
+            var n = 0
+            for (it in items) try { n += contentResolver.delete(it.uri, null, null) } catch (_: Exception) {}
+            toast("$n Dateien gelöscht"); showHome()
+        }
+    }
+
+    private fun showCache() {
+        if (!AppCleaner.hasUsageAccess(this)) {
+            content.removeAllViews()
+            back()
+            heading("App-Zwischenspeicher")
+            text("Damit OneClean sehen kann, wie viel Zwischenspeicher jede App belegt, braucht es den Zugriff auf die Nutzungsdaten. Die Daten verlassen dein Gerät nicht.", grey)
+            space(8)
+            menuButton("Zugriff in den Einstellungen erlauben") { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+            return
+        }
+        busy("Apps werden geprüft …")
+        Thread {
+            val apps = try { StorageInfo.cacheApps(this) } catch (e: Exception) { emptyList() }
+            runOnUiThread {
+                content.removeAllViews()
+                back()
+                heading("App-Zwischenspeicher")
+                text("Apps mit mehr als 5 MB Zwischenspeicher. Tippe eine App an und wähle dort Speicher > Cache leeren. Android erlaubt es Apps nicht, den Cache anderer Apps selbst zu leeren.", grey)
+                space(8)
+                if (apps.isEmpty()) text("Nichts Auffälliges gefunden. 🎉", grey)
+                else text("Zusammen ${formatSize(apps.sumOf { it.cacheBytes })}", navy, 16f)
+                for (a in apps) {
+                    card(a.label, formatSize(a.cacheBytes)) {
+                        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.pkg}")))
+                    }
+                }
+                adSlot()
+            }
+        }.start()
+    }
+
+    private fun withMediaPermission(action: () -> Unit) {
+        val perms = if (android.os.Build.VERSION.SDK_INT >= 33)
+            arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
+        else arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+        if (perms.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) action()
+        else { pendingAfterPermission = action; requestPermissions(perms, REQ_MEDIA) }
+    }
+
     private fun showPro() {
         content.removeAllViews()
         back()
@@ -273,6 +362,12 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_MEDIA) {
+            if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) pendingAfterPermission?.invoke()
+            else toast("Ohne Zugriff auf Fotos und Videos kann OneClean sie nicht prüfen.")
+            pendingAfterPermission = null
+            return
+        }
         if (requestCode == REQ_CAL) {
             if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
                 pendingAfterPermission?.invoke()
@@ -284,6 +379,10 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_DEL) {
+            if (resultCode == RESULT_OK) toast("${pendingDelete.size} Dateien gelöscht")
+            pendingDelete = emptyList(); showHome(); return
+        }
         if (requestCode == REQ_TREE && resultCode == RESULT_OK) {
             val uri = data?.data ?: return
             val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -376,5 +475,7 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_CAL = 1
         private const val REQ_TREE = 2
+        private const val REQ_MEDIA = 3
+        private const val REQ_DEL = 4
     }
 }
