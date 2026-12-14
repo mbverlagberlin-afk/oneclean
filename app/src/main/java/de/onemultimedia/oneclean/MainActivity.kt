@@ -100,12 +100,16 @@ class MainActivity : Activity() {
 
     // ---------- Ansichten ----------
 
-    private var lastFullAd = System.currentTimeMillis()
+    private var lastFullAd = 0L
+    private var screenCount = 0
 
-    /** Vollbild-Anzeige: frühestens alle 5 Minuten, nur auf der Startseite (nie mitten in einer Aktion), sofort schließbar. Mit Pro nie. */
+    /** Vollbild-Anzeige zwischen den Ansichten (nach jeder zweiten Ergebnisansicht), nie bei einer Lösch-Bestätigung, sofort schließbar. Mit Pro nie. */
     private fun maybeFullScreenAd() {
         if (isPro || isFinishing) return
-        if (System.currentTimeMillis() - lastFullAd < 5 * 60 * 1000L) return
+        // jede zweite Ansicht, mit mindestens 15 Sekunden Abstand
+        screenCount++
+        if (screenCount % 2 != 0) return
+        if (System.currentTimeMillis() - lastFullAd < 15_000L) return
         lastFullAd = System.currentTimeMillis()
         Thread {
             val ad = Ads.pickBig()
@@ -136,7 +140,6 @@ class MainActivity : Activity() {
     }
 
     private fun showHome() {
-        maybeFullScreenAd()
         content.removeAllViews()
         heading("OneClean")
         update?.let { u ->
@@ -631,6 +634,7 @@ class MainActivity : Activity() {
     }
 
     private fun back() {
+        maybeFullScreenAd()
         content.addView(TextView(this).apply {
             text = "‹ Zurück"; textSize = 15f; setTextColor(teal); setTypeface(null, Typeface.BOLD)
             setPadding(0, 0, 0, dp(12))
