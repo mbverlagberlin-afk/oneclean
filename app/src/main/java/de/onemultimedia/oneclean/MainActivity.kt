@@ -117,8 +117,16 @@ class MainActivity : Activity() {
             text("Speicher: ${formatSize(sp.free)} frei von ${formatSize(sp.total)}", navy, 16f)
         }
         space(8)
-        section("Schnell")
-        feature("⚡", "Schnellreinigung", "Prüft Screenshots, Papierkorb, Doppelte, große Dateien und Messenger-Medien in einem Durchgang und zeigt, wie viel Platz du gewinnst.") { withMediaPermission { showQuick() } }
+        space(8)
+        content.addView(Button(this).apply {
+            text = "🔍  Jetzt prüfen"; isAllCaps = false; textSize = 20f; setTextColor(Color.WHITE)
+            setTypeface(null, Typeface.BOLD)
+            background = roundBg(teal, 18)
+            setPadding(dp(18), dp(22), dp(18), dp(22))
+            setOnClickListener { withMediaPermission { showQuick() } }
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        text("Ein Klick: OneClean sucht Müll auf deinem Handy und zeigt, wie viel Platz du gewinnst. Gelöscht wird erst nach deiner Bestätigung.", grey, 13f)
+        section("Einzeln aufräumen")
         section("Fotos und Videos")
         feature("📸", "Screenshots", "Findet alle Screenshots. Die meisten werden nach einmaligem Ansehen nie wieder gebraucht.") { withMediaPermission { showMedia("Screenshots", "Screenshots auf deinem Gerät.") { MediaCleaner.screenshots(this) } } }
         feature("👯", "Doppelte Fotos und Videos", "Vergleicht den Inhalt der Dateien. Von jeder Datei bleibt das älteste Exemplar erhalten, nur die Kopien werden angeboten.") { withMediaPermission { showMedia("Doppelte Fotos und Videos", "Gleicher Inhalt: das älteste Exemplar bleibt erhalten, die Kopien werden angezeigt.") { MediaCleaner.duplicates(this) } } }
@@ -133,15 +141,11 @@ class MainActivity : Activity() {
         feature("📥", "Downloads aufräumen", "Öffnet den Download-Ordner. Gefunden werden alte APK-Dateien, temporäre Dateien, große Dateien und leere Ordner.") { pickFolder(downloads = true) }
         feature("🧹", "Beliebigen Ordner aufräumen", "Du wählst einen Ordner, OneClean durchsucht ihn nur lesend und zeigt, was entfernt werden kann.") { pickFolder() }
         feature("📱", "Ungenutzte Apps", "Apps, die du seit 30 Tagen nicht geöffnet hast, nach Größe sortiert. Deinstalliert wird nur, wenn du es bestätigst.") { showApps() }
-        feature("🗑", "App-Zwischenspeicher", "Zeigt, welche Apps viel Zwischenspeicher belegen, und führt dich zum Leeren.") { showCache() }
         feature("🧽", "OneClean-Zwischenspeicher", "Leert den eigenen Zwischenspeicher von OneClean (${formatSize(OwnCache.size(this))}).") { toast("${formatSize(OwnCache.clear(this))} freigegeben"); showHome() }
-        section("Kalender und Anrufe")
+        section("Kalender")
         feature("📅", "Kalender aufräumen", "Findet doppelte Termine und Termine, die älter als ein Jahr sind. Serientermine bleiben unberührt.") { withCalendarPermission { showCalendar() } }
-        feature("📞", "Anrufliste", "Öffnet die Anrufliste deines Telefons. Google erlaubt nur der Telefon-App selbst, sie zu ändern, deshalb löschst du dort direkt.") {
-            try { startActivity(Intent(Intent.ACTION_VIEW).setType("vnd.android.cursor.dir/calls")) } catch (_: Exception) { toast("Die Anrufliste konnte nicht geöffnet werden.") }
-        }
         section("Gerät")
-        feature("📊", "Geräte-Check", "Android-Version, Sicherheitsupdate, Arbeitsspeicher, Speicher und Akku auf einen Blick, mit Hinweis, ob ein Update fällig ist.") { showDevice() }
+        feature("📊", "Geräte-Check", "Android-Version, Sicherheitsupdate, Arbeitsspeicher, Speicher und Akku auf einen Blick, mit Hinweis, wenn dein Sicherheitsupdate veraltet ist.") { showDevice() }
         space(8)
         if (!isPro) menuButton("⭐  Werbefrei mit Pro (3,99 € einmalig)") { showPro() }
         adSlot()
@@ -262,29 +266,51 @@ class MainActivity : Activity() {
     private var pendingDelete: List<MediaCleaner.Item> = emptyList()
 
     private fun showQuick() {
-        busy("Schnellreinigung läuft – dein Gerät wird geprüft …")
+        busy("Dein Handy wird geprüft … das kann bei vielen Fotos etwas dauern.")
         Thread {
-            val cats = ArrayList<Triple<String, String, List<MediaCleaner.Item>>>()
-            fun add(t: String, h: String, f: () -> List<MediaCleaner.Item>) {
-                val l = try { f() } catch (_: Exception) { emptyList() }
-                if (l.isNotEmpty()) cats.add(Triple(t, h, l))
-            }
-            add("Screenshots", "Screenshots auf deinem Gerät.") { MediaCleaner.screenshots(this) }
-            add("Papierkorb der Galerie", "Gelöschte Fotos und Videos im Papierkorb.") { MediaCleaner.trash(this) }
-            add("Doppelte Fotos und Videos", "Gleicher Inhalt: das älteste Exemplar bleibt erhalten.") { MediaCleaner.duplicates(this) }
-            add("Große Videos", "Videos über 100 MB.") { MediaCleaner.bigVideos(this) }
-            add("Große Fotos", "Fotos über 8 MB.") { MediaCleaner.bigPhotos(this) }
-            add("Messenger-Medien", "Fotos und Videos aus WhatsApp, Telegram, Signal und Messenger.") { MediaCleaner.messenger(this) }
+            fun scan(f: () -> List<MediaCleaner.Item>) = try { f() } catch (_: Exception) { emptyList() }
+            val shots = scan { MediaCleaner.screenshots(this) }
+            val trash = scan { MediaCleaner.trash(this) }
+            val dups = scan { MediaCleaner.duplicates(this) }
+            val junk = (shots + trash + dups).distinctBy { it.uri }
+            val cacheSize = OwnCache.size(this)
+            val big = listOf(
+                Triple("Große Videos", "Videos über 100 MB.", scan { MediaCleaner.bigVideos(this) }),
+                Triple("Große Fotos", "Fotos über 8 MB.", scan { MediaCleaner.bigPhotos(this) }),
+                Triple("Messenger-Medien", "Fotos und Videos aus WhatsApp, Telegram, Signal und Messenger.", scan { MediaCleaner.messenger(this) }),
+                Triple("Alte Fotos und Videos", "Dateien über 5 MB, älter als ein Jahr.", scan { MediaCleaner.oldMedia(this) }),
+            ).filter { it.third.isNotEmpty() }
+            val junkSize = junk.sumOf { it.size } + cacheSize
             runOnUiThread {
                 content.removeAllViews()
                 back()
-                heading("Schnellreinigung")
-                if (cats.isEmpty()) text("Nichts Auffälliges gefunden. 🎉", grey)
-                else {
-                    text("Das habe ich gefunden. Tippe auf einen Bereich, prüfe die Dateien und lösche sie nach Bestätigung.", grey)
-                    space(4)
+                heading("Ergebnis")
+                text(formatSize(junkSize), teal, 40f)
+                text(if (junkSize > 0) "Müll gefunden, den du sicher löschen kannst." else "Auf deinem Handy ist nichts Überflüssiges. 🎉", navy, 16f)
+                space(8)
+                if (shots.isNotEmpty()) card("Screenshots", "${shots.size} Dateien · ${formatSize(shots.sumOf { it.size })}") { renderMedia("Screenshots", "Screenshots auf deinem Gerät.", shots) }
+                if (trash.isNotEmpty()) card("Papierkorb der Galerie", "${trash.size} Dateien · ${formatSize(trash.sumOf { it.size })}") { renderMedia("Papierkorb der Galerie", "Gelöschte Fotos und Videos.", trash) }
+                if (dups.isNotEmpty()) card("Doppelte Fotos und Videos", "${dups.size} Kopien · ${formatSize(dups.sumOf { it.size })}") { renderMedia("Doppelte Fotos und Videos", "Das älteste Exemplar bleibt erhalten.", dups) }
+                if (cacheSize > 0) card("OneClean-Zwischenspeicher", formatSize(cacheSize)) {}
+                if (junkSize > 0) {
+                    space(8)
+                    content.addView(Button(this).apply {
+                        text = "🧹  Jetzt bereinigen (${formatSize(junkSize)})"; isAllCaps = false; textSize = 18f
+                        setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
+                        background = roundBg(teal, 18)
+                        setPadding(dp(18), dp(20), dp(18), dp(20))
+                        setOnClickListener {
+                            confirm("${junk.size} Dateien (${formatSize(junk.sumOf { it.size })}) löschen? Je ein Original der Doppelten bleibt erhalten.") {
+                                OwnCache.clear(this@MainActivity)
+                                if (junk.isEmpty()) { toast("Zwischenspeicher geleert"); showHome() } else deleteMedia(junk)
+                            }
+                        }
+                    }, LinearLayout.LayoutParams(-1, -2))
                 }
-                for ((t, h, l) in cats) card(t, "${l.size} Dateien · ${formatSize(l.sumOf { it.size })}") { renderMedia(t, h, l) }
+                if (big.isNotEmpty()) {
+                    section("Große Platzfresser – du entscheidest")
+                    for ((t, h, l) in big) card(t, "${l.size} Dateien · ${formatSize(l.sumOf { it.size })}") { renderMedia(t, h, l) }
+                }
                 adSlot()
             }
         }.start()
@@ -556,13 +582,6 @@ class MainActivity : Activity() {
             card("Akku: $lvl %", (if (charging) "wird geladen" else "nicht am Ladegerät") + " · ${"%.1f".format(temp)} °C") {}
         }
         space(6)
-        menuButton("Nach System-Update suchen") {
-            try { startActivity(Intent("android.settings.SYSTEM_UPDATE_SETTINGS")) }
-            catch (_: Exception) { try { startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) } catch (_: Exception) { toast("Einstellungen nicht erreichbar.") } }
-        }
-        menuButton("App-Updates im Play Store") {
-            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/myapps"))) } catch (_: Exception) {}
-        }
         text("Die Werte werden nur auf deinem Gerät gelesen und nirgendwohin gesendet.", grey, 13f)
         adSlot()
     }
