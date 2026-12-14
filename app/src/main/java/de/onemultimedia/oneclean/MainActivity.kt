@@ -117,13 +117,24 @@ class MainActivity : Activity() {
             text("Speicher: ${formatSize(sp.free)} frei von ${formatSize(sp.total)}", navy, 16f)
         }
         space(8)
+        menuButton("⚡  Schnellreinigung (alles prüfen)") { withMediaPermission { showQuick() } }
         menuButton("📅  Kalender aufräumen") { withCalendarPermission { showCalendar() } }
         menuButton("🧹  Speicher aufräumen") { pickFolder() }
         menuButton("📱  Ungenutzte Apps") { showApps() }
         menuButton("📸  Screenshots löschen") { withMediaPermission { showMedia("Screenshots", "Screenshots auf deinem Gerät.") { MediaCleaner.screenshots(this) } } }
         menuButton("🎬  Große Videos") { withMediaPermission { showMedia("Große Videos", "Videos über 100 MB, die größten zuerst.") { MediaCleaner.bigVideos(this) } } }
         menuButton("👯  Doppelte Fotos und Videos") { withMediaPermission { showMedia("Doppelte Fotos und Videos", "Gleicher Inhalt: das älteste Exemplar bleibt erhalten, die Kopien werden angezeigt.") { MediaCleaner.duplicates(this) } } }
+        menuButton("📥  Downloads aufräumen") { pickFolder(downloads = true) }
+        menuButton("💬  WhatsApp, Telegram & Co.") { withMediaPermission { showMedia("Messenger-Medien", "Fotos und Videos aus WhatsApp, Telegram, Signal und Messenger, die größten zuerst.") { MediaCleaner.messenger(this) } } }
+        menuButton("🖼  Große Fotos") { withMediaPermission { showMedia("Große Fotos", "Fotos über 8 MB, die größten zuerst.") { MediaCleaner.bigPhotos(this) } } }
+        menuButton("🎞  Mittelgroße Videos") { withMediaPermission { showMedia("Mittelgroße Videos", "Videos zwischen 20 und 100 MB.") { MediaCleaner.mediumVideos(this) } } }
+        menuButton("🕰  Alte Fotos und Videos") { withMediaPermission { showMedia("Alte Fotos und Videos", "Dateien über 5 MB, die älter als ein Jahr sind. Du bestätigst vor dem Löschen.") { MediaCleaner.oldMedia(this) } } }
+        if (android.os.Build.VERSION.SDK_INT >= 30)
+            menuButton("♻  Papierkorb der Galerie leeren") { withMediaPermission { showMedia("Papierkorb der Galerie", "Gelöschte Fotos und Videos, die noch im Papierkorb liegen.") { MediaCleaner.trash(this) } } }
         menuButton("🗑  App-Zwischenspeicher") { showCache() }
+        menuButton("🧽  OneClean-Zwischenspeicher leeren (${formatSize(OwnCache.size(this))})") {
+            toast("${formatSize(OwnCache.clear(this))} freigegeben"); showHome()
+        }
         space(8)
         if (!isPro) menuButton("⭐  Werbefrei mit Pro (3,99 € einmalig)") { showPro() }
         adSlot()
@@ -173,8 +184,11 @@ class MainActivity : Activity() {
 
     private var pickedTree: Uri? = null
 
-    private fun pickFolder() {
+    private fun pickFolder(downloads: Boolean = false) {
         val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        if (downloads && android.os.Build.VERSION.SDK_INT >= 26)
+            i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,
+                android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download"))
         startActivityForResult(i, REQ_TREE)
     }
 
@@ -240,11 +254,46 @@ class MainActivity : Activity() {
 
     private var pendingDelete: List<MediaCleaner.Item> = emptyList()
 
+    private fun showQuick() {
+        busy("Schnellreinigung läuft – dein Gerät wird geprüft …")
+        Thread {
+            val cats = ArrayList<Triple<String, String, List<MediaCleaner.Item>>>()
+            fun add(t: String, h: String, f: () -> List<MediaCleaner.Item>) {
+                val l = try { f() } catch (_: Exception) { emptyList() }
+                if (l.isNotEmpty()) cats.add(Triple(t, h, l))
+            }
+            add("Screenshots", "Screenshots auf deinem Gerät.") { MediaCleaner.screenshots(this) }
+            add("Papierkorb der Galerie", "Gelöschte Fotos und Videos im Papierkorb.") { MediaCleaner.trash(this) }
+            add("Doppelte Fotos und Videos", "Gleicher Inhalt: das älteste Exemplar bleibt erhalten.") { MediaCleaner.duplicates(this) }
+            add("Große Videos", "Videos über 100 MB.") { MediaCleaner.bigVideos(this) }
+            add("Große Fotos", "Fotos über 8 MB.") { MediaCleaner.bigPhotos(this) }
+            add("Messenger-Medien", "Fotos und Videos aus WhatsApp, Telegram, Signal und Messenger.") { MediaCleaner.messenger(this) }
+            runOnUiThread {
+                content.removeAllViews()
+                back()
+                heading("Schnellreinigung")
+                if (cats.isEmpty()) text("Nichts Auffälliges gefunden. 🎉", grey)
+                else {
+                    text("Das habe ich gefunden. Tippe auf einen Bereich, prüfe die Dateien und lösche sie nach Bestätigung.", grey)
+                    space(4)
+                }
+                for ((t, h, l) in cats) card(t, "${l.size} Dateien · ${formatSize(l.sumOf { it.size })}") { renderMedia(t, h, l) }
+                adSlot()
+            }
+        }.start()
+    }
+
     private fun showMedia(title: String, hint: String, scan: () -> List<MediaCleaner.Item>) {
         busy("$title werden gesucht …")
         Thread {
             val items = try { scan() } catch (e: Exception) { emptyList() }
-            runOnUiThread {
+            runOnUiThread { renderMedia(title, hint, items) }
+        }.start()
+    }
+
+    private fun renderMedia(title: String, hint: String, items: List<MediaCleaner.Item>) {
+        run {
+            run {
                 content.removeAllViews()
                 back()
                 heading(title)
@@ -263,7 +312,7 @@ class MainActivity : Activity() {
                 }
                 adSlot()
             }
-        }.start()
+        }
     }
 
     private fun deleteMedia(items: List<MediaCleaner.Item>) {

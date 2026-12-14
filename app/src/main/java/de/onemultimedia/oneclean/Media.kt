@@ -39,6 +39,50 @@ object MediaCleaner {
         query(ctx, imageBase, "${MediaStore.MediaColumns.DATA} LIKE ?", arrayOf("%creenshot%"))
             .sortedByDescending { it.size }
 
+    /** Fotos und Videos aus Messengern (WhatsApp, Telegram, Signal …), größte zuerst. */
+    fun messenger(ctx: Context): List<Item> {
+        val w = "(${MediaStore.MediaColumns.DATA} LIKE ? OR ${MediaStore.MediaColumns.DATA} LIKE ? OR ${MediaStore.MediaColumns.DATA} LIKE ? OR ${MediaStore.MediaColumns.DATA} LIKE ?)"
+        val a = arrayOf("%WhatsApp%", "%Telegram%", "%Signal%", "%Messenger%")
+        return (query(ctx, imageBase, w, a) + query(ctx, videoBase, w, a)).sortedByDescending { it.size }
+    }
+
+    /** Sehr große Fotos (über 8 MB). */
+    fun bigPhotos(ctx: Context): List<Item> =
+        query(ctx, imageBase, "${MediaStore.MediaColumns.SIZE} > ?", arrayOf((8L * 1024 * 1024).toString()))
+            .sortedByDescending { it.size }
+
+    /** Videos von 20 bis 100 MB. */
+    fun mediumVideos(ctx: Context): List<Item> =
+        query(ctx, videoBase, "${MediaStore.MediaColumns.SIZE} BETWEEN ? AND ?", arrayOf((20L * 1024 * 1024).toString(), (100L * 1024 * 1024).toString()))
+            .sortedByDescending { it.size }
+
+    /** Älteste Fotos und Videos zuerst: Dateien, die älter als ein Jahr sind. */
+    fun oldMedia(ctx: Context): List<Item> {
+        val limit = (System.currentTimeMillis() / 1000 - 365L * 86400).toString()
+        val w = "${MediaStore.MediaColumns.DATE_ADDED} < ? AND ${MediaStore.MediaColumns.SIZE} > ?"
+        val a = arrayOf(limit, (5L * 1024 * 1024).toString())
+        return (query(ctx, imageBase, w, a) + query(ctx, videoBase, w, a)).sortedByDescending { it.size }
+    }
+
+    /** Papierkorb der Galerie (ab Android 11). Dort liegen gelöschte Fotos und Videos noch bis zu 30 Tage. */
+    fun trash(ctx: Context): List<Item> {
+        if (android.os.Build.VERSION.SDK_INT < 30) return emptyList()
+        val out = ArrayList<Item>()
+        for (base in listOf(imageBase, videoBase)) {
+            val b = android.os.Bundle().apply {
+                putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_ONLY)
+            }
+            ctx.contentResolver.query(
+                base,
+                arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_ADDED),
+                b, null,
+            )?.use { c ->
+                while (c.moveToNext()) out.add(Item(ContentUris.withAppendedId(base, c.getLong(0)), c.getString(1) ?: "Datei", c.getLong(2), c.getLong(3)))
+            }
+        }
+        return out.sortedByDescending { it.size }
+    }
+
     fun bigVideos(ctx: Context): List<Item> =
         query(ctx, videoBase, "${MediaStore.MediaColumns.SIZE} > ?", arrayOf((100L * 1024 * 1024).toString()))
             .sortedByDescending { it.size }
@@ -99,4 +143,18 @@ object StorageInfo {
         }
         return out.sortedByDescending { it.cacheBytes }
     }
+}
+
+
+/** Eigener Zwischenspeicher von OneClean. */
+object OwnCache {
+    fun size(ctx: Context): Long = dirSize(ctx.cacheDir) + (ctx.externalCacheDir?.let { dirSize(it) } ?: 0L)
+    fun clear(ctx: Context): Long {
+        val before = size(ctx)
+        ctx.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+        ctx.externalCacheDir?.listFiles()?.forEach { it.deleteRecursively() }
+        return before
+    }
+    private fun dirSize(f: java.io.File): Long =
+        if (f.isFile) f.length() else (f.listFiles()?.sumOf { dirSize(it) } ?: 0L)
 }
