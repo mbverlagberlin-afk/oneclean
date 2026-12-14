@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -30,25 +31,31 @@ jobs:
         id: ver
         run: |
           TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ] && [ "${{ github.ref_type }}" = "tag" ]; then TAG="${{ github.ref_name }}"; fi
           if [ -n "$TAG" ]; then V="${TAG#v}"; else V="0.1.0"; fi
           echo "name=$V" >> "$GITHUB_OUTPUT"
-      - name: APK bauen
-        run: gradle :app:assembleRelease -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=${{ github.run_number }} --no-daemon
-      - name: APK umbenennen
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - name: APK (Direkt-Download) und App Bundle (Google Play) bauen
+        run: gradle :app:assembleDirectRelease :app:bundlePlayRelease -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=$(( ${{ github.run_number }} + 100 )) --no-daemon
+      - name: Dateien umbenennen
         run: |
-          cp app/build/outputs/apk/release/app-release.apk OneClean-${{ steps.ver.outputs.name }}.apk
-          cp app/build/outputs/apk/release/app-release.apk OneClean.apk
+          cp app/build/outputs/apk/direct/release/app-direct-release.apk OneClean-${{ steps.ver.outputs.name }}.apk
+          cp app/build/outputs/apk/direct/release/app-direct-release.apk OneClean.apk
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab OneClean-play-${{ steps.ver.outputs.name }}.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: OneClean-apk
-          path: OneClean-${{ steps.ver.outputs.name }}.apk
+          name: OneClean-build
+          path: |
+            OneClean-${{ steps.ver.outputs.name }}.apk
+            OneClean-play-${{ steps.ver.outputs.name }}.aab
       - name: Release veröffentlichen
-        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        if: steps.ver.outputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag }}
+          tag_name: ${{ steps.ver.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: OneClean ${{ inputs.release_tag }}
+          name: OneClean ${{ steps.ver.outputs.tag }}
           files: |
             OneClean-${{ steps.ver.outputs.name }}.apk
             OneClean.apk
+            OneClean-play-${{ steps.ver.outputs.name }}.aab

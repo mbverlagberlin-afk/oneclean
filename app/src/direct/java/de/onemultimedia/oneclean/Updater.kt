@@ -40,6 +40,28 @@ object Updater {
         }
     }
 
+    /** Startet das Update: erst Erlaubnis prüfen, dann laden und installieren. */
+    fun begin(act: android.app.Activity, u: Update, status: (String) -> Unit, fail: () -> Unit) {
+        if (!act.packageManager.canRequestPackageInstalls()) {
+            android.widget.Toast.makeText(act, "Bitte erlaube OneClean einmalig, Updates zu installieren.", android.widget.Toast.LENGTH_LONG).show()
+            act.startActivity(
+                Intent(
+                    android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    android.net.Uri.parse("package:${act.packageName}"),
+                ),
+            )
+            return
+        }
+        status("Update ${u.version} wird geladen … 0 %")
+        Thread {
+            try {
+                downloadAndInstall(act, u) { p -> act.runOnUiThread { status("Update ${u.version} wird geladen … $p %") } }
+            } catch (e: Exception) {
+                act.runOnUiThread { fail() }
+            }
+        }.start()
+    }
+
     fun isNewer(a: String, b: String): Boolean {
         val x = a.split('.').map { it.toIntOrNull() ?: 0 }
         val y = b.split('.').map { it.toIntOrNull() ?: 0 }

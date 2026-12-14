@@ -44,6 +44,12 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(20), dp(20), dp(32))
         }
         scroll.addView(content)
+        // Android 15: Inhalt nicht unter Status- und Navigationsleiste zeichnen
+        scroll.setOnApplyWindowInsetsListener { v, insets ->
+            @Suppress("DEPRECATION")
+            v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            insets
+        }
         setContentView(scroll)
         showHome()
         Thread {
@@ -87,21 +93,9 @@ class MainActivity : Activity() {
     private var update: Updater.Update? = null
 
     private fun startUpdate(u: Updater.Update) {
-        if (!packageManager.canRequestPackageInstalls()) {
-            toast("Bitte erlaube OneClean einmalig, Updates zu installieren.")
-            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
-            return
+        Updater.begin(this, u, { busy(it) }) {
+            toast("Das Update konnte nicht geladen werden."); showHome()
         }
-        busy("Update ${u.version} wird geladen … 0 %")
-        Thread {
-            try {
-                Updater.downloadAndInstall(this, u) { p ->
-                    runOnUiThread { busy("Update ${u.version} wird geladen … $p %") }
-                }
-            } catch (e: Exception) {
-                runOnUiThread { toast("Das Update konnte nicht geladen werden."); showHome() }
-            }
-        }.start()
     }
 
     // ---------- Ansichten ----------
