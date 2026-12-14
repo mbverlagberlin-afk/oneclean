@@ -100,7 +100,43 @@ class MainActivity : Activity() {
 
     // ---------- Ansichten ----------
 
+    private var lastFullAd = System.currentTimeMillis()
+
+    /** Vollbild-Anzeige: frühestens alle 5 Minuten, nur auf der Startseite (nie mitten in einer Aktion), sofort schließbar. Mit Pro nie. */
+    private fun maybeFullScreenAd() {
+        if (isPro || isFinishing) return
+        if (System.currentTimeMillis() - lastFullAd < 5 * 60 * 1000L) return
+        lastFullAd = System.currentTimeMillis()
+        Thread {
+            val ad = Ads.pickBig()
+            val bmp = Ads.bitmap(ad) ?: return@Thread
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                val d = android.app.Dialog(this, android.R.style.Theme_Material_Light_NoActionBar_Fullscreen)
+                val col = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                    setBackgroundColor(Color.parseColor("#F5F8FC")); setPadding(dp(16), dp(16), dp(16), dp(16))
+                }
+                col.addView(TextView(this).apply { text = "Anzeige"; textSize = 12f; setTextColor(grey); gravity = Gravity.CENTER })
+                val img = android.widget.ImageView(this).apply {
+                    setImageBitmap(bmp); adjustViewBounds = true
+                    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    contentDescription = "Anzeige: ${ad.alt}"
+                    setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ad.click))) } catch (_: Exception) {} }
+                }
+                col.addView(img, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8); bottomMargin = dp(12) })
+                col.addView(Button(this).apply {
+                    text = "✕  Schließen"; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE)
+                    background = roundBg(navy); setOnClickListener { d.dismiss() }
+                }, LinearLayout.LayoutParams(-1, -2))
+                d.setContentView(col)
+                d.show()
+            }
+        }.start()
+    }
+
     private fun showHome() {
+        maybeFullScreenAd()
         content.removeAllViews()
         heading("OneClean")
         update?.let { u ->

@@ -20,7 +20,7 @@ object Ads {
     private const val BANNERS = "https://raw.githubusercontent.com/mbverlagberlin-afk/oneberlin-banner-sync/main/data/banners.txt"
     private const val PUBLISHER = "3101188"
 
-    data class Ad(val image: String, val click: String, val alt: String)
+    data class Ad(val image: String, val click: String, val alt: String, val tall: Boolean = false)
 
     private val fallback = listOf(
         Ad(
@@ -97,13 +97,14 @@ object Ads {
             if (line.isBlank() || line.startsWith("#")) continue
             val p = line.split("|")
             if (p.size < 7) continue
-            if (p[2].trim() != "300" || p[3].trim() != "250") continue
+            val dim = p[2].trim() + "x" + p[3].trim()
+            if (dim != "300x250" && dim != "300x600") continue
             val adv = p[1].trim().toIntOrNull() ?: continue
             val img = if (p[4].startsWith("http")) p[4] else "https://a1.awin1.com/ads/awin/" + p[4]
             if (!img.startsWith("https://")) continue
             val click = "https://www.awin1.com/cread.php?awinmid=$adv&awinaffid=$PUBLISHER&clickref=oneclean&ued=" +
                 java.net.URLEncoder.encode("https://" + p[6].trim(), "UTF-8")
-            out.getOrPut(adv.toString()) { ArrayList() }.add(Ad(img, click, p[5].trim()))
+            out.getOrPut(adv.toString()) { ArrayList() }.add(Ad(img, click, p[5].trim(), dim == "300x600"))
         }
         return if (out.isEmpty()) null else out
     }
@@ -111,8 +112,18 @@ object Ads {
     /** Zufälliger Partner, dann zufälliges Banner dieses Partners: jeder Partner hat die gleiche Chance. */
     fun pick(): Ad {
         val m = byAdvertiser
-        if (m.isNotEmpty()) return m.values.random().random()
+        if (m.isNotEmpty()) {
+            val small = m.mapValues { e -> e.value.filter { !it.tall } }.values.filter { it.isNotEmpty() }
+            if (small.isNotEmpty()) return small.random().random()
+        }
         return ads.random()
+    }
+
+    /** Anzeige für den Vollbild-Moment: Partnerbanner (300x600 bevorzugt), sonst normale Anzeige. */
+    fun pickBig(): Ad {
+        val all = byAdvertiser.values.flatten()
+        val tall = all.filter { it.tall }
+        return if (tall.isNotEmpty()) tall.random() else pick()
     }
 
     /** Lädt das Bild einer Anzeige (nicht im UI-Thread aufrufen). */
