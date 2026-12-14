@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "de.onemultimedia.oneclean"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "de.onemultimedia.oneclean"
