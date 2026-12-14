@@ -50,6 +50,38 @@ class MainActivity : Activity() {
             val u = Updater.check(this)
             if (u != null) runOnUiThread { update = u; showHome() }
         }.start()
+        if (!isPro) Thread { Ads.refresh(this) }.start()
+    }
+
+    /** Gekennzeichnete Partnerwerbung (Awin) am Ende einer Ansicht, nie neben Lösch-Schaltflächen. Mit Pro: keine. */
+    private fun adSlot() {
+        if (isPro) return
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            visibility = View.GONE
+        }
+        box.addView(TextView(this).apply {
+            text = "Anzeige"; textSize = 11f; setTextColor(grey); gravity = Gravity.CENTER
+        })
+        val img = android.widget.ImageView(this).apply {
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        }
+        box.addView(img, LinearLayout.LayoutParams(dp(300), dp(250)).apply { topMargin = dp(4) })
+        content.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
+        Thread {
+            val ad = Ads.pick()
+            val bmp = Ads.bitmap(ad) ?: return@Thread
+            runOnUiThread {
+                if (box.parent == null) return@runOnUiThread
+                img.setImageBitmap(bmp)
+                img.contentDescription = "Anzeige: ${ad.alt}"
+                img.setOnClickListener {
+                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ad.click))) } catch (_: Exception) {}
+                }
+                box.visibility = View.VISIBLE
+            }
+        }.start()
     }
 
     private var update: Updater.Update? = null
@@ -82,8 +114,8 @@ class MainActivity : Activity() {
             space(8)
         }
         text(
-            if (isPro) "Pro aktiv – alle Funktionen freigeschaltet."
-            else "Kostenlos: Doppelte Termine löschen, Speicher analysieren, ungenutzte Apps ansehen. Mit Pro: alles.",
+            if (isPro) "Pro aktiv – ohne Werbung. Danke für deine Unterstützung!"
+            else "Kostenlos mit allen Funktionen. Dafür zeigen wir gekennzeichnete Partnerwerbung. Mit Pro (3,99 € einmalig) ohne Werbung.",
             grey,
         )
         space(12)
@@ -91,8 +123,14 @@ class MainActivity : Activity() {
         menuButton("🧹  Speicher aufräumen") { pickFolder() }
         menuButton("📱  Ungenutzte Apps") { showApps() }
         space(8)
-        if (!isPro) menuButton("⭐  Pro freischalten (3,99 € einmalig)") { showPro() }
-        text("Keine Werbung. Kein Tracking. Alles bleibt auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung.", grey, 13f)
+        if (!isPro) menuButton("⭐  Werbefrei mit Pro (3,99 € einmalig)") { showPro() }
+        adSlot()
+        space(12)
+        text(
+            if (isPro) "Kein Tracking. Alles bleibt auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung."
+            else "Deine Kalender-, Speicher- und App-Daten bleiben auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung. Für die Werbung werden Banner von Partnern (Awin) aus dem Internet geladen.",
+            grey, 13f,
+        )
         link("Datenschutzerklärung", "https://oneberlinmedia.de/app-store/oneclean/datenschutz/")
         link("OneMultimedia", "https://oneberlinmedia.de/onemultimedia/")
         text("Version ${Updater.currentVersion(this)}", grey, 12f)
@@ -119,14 +157,14 @@ class MainActivity : Activity() {
                         showCalendar()
                     }
                 }
-                card("Alte Termine (älter als 1 Jahr)", "${r.old.size} gefunden" + (if (isPro) "" else " · Pro")) {
-                    if (!isPro) showPro()
-                    else if (r.old.isEmpty()) toast("Keine alten Termine.")
+                card("Alte Termine (älter als 1 Jahr)", "${r.old.size} gefunden") {
+                    if (r.old.isEmpty()) toast("Keine alten Termine.")
                     else confirm("${r.old.size} alte Termine löschen?") {
                         toast("${CalendarCleaner.delete(contentResolver, r.old)} Termine gelöscht")
                         showCalendar()
                     }
                 }
+                adSlot()
             }
         }.start()
     }
@@ -153,15 +191,15 @@ class MainActivity : Activity() {
                     val group = items.filter { it.kind == kind }
                     if (group.isEmpty()) continue
                     val size = group.sumOf { it.size }
-                    val sub = "${group.size} Einträge" + (if (size > 0) " · ${formatSize(size)}" else "") + (if (isPro) "" else " · Pro")
+                    val sub = "${group.size} Einträge" + (if (size > 0) " · ${formatSize(size)}" else "")
                     card(kind.label, sub) {
-                        if (!isPro) showPro()
-                        else confirm("${group.size} Einträge (${formatSize(size)}) löschen?") {
+                        confirm("${group.size} Einträge (${formatSize(size)}) löschen?") {
                             toast("${StorageCleaner.delete(contentResolver, group)} gelöscht")
                             showStorage(tree)
                         }
                     }
                 }
+                adSlot()
             }
         }.start()
     }
@@ -188,18 +226,12 @@ class MainActivity : Activity() {
                 text("Apps, die du seit mindestens 30 Tagen nicht geöffnet hast – nach Größe sortiert.", grey)
                 space(8)
                 if (apps.isEmpty()) text("Keine ungenutzten Apps gefunden.", grey)
-                val shown = if (isPro) apps else apps.take(5)
-                for (a in shown) {
+                for (a in apps) {
                     card(a.label, "${formatSize(a.sizeBytes)} · seit ${a.daysUnused} Tagen nicht genutzt") {
-                        if (!isPro) showPro()
-                        else startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}")))
+                        startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}")))
                     }
                 }
-                if (!isPro && apps.size > 5) {
-                    space(8)
-                    text("Mit Pro siehst du alle ${apps.size} Apps und kannst sie direkt deinstallieren.", grey)
-                    menuButton("⭐  Pro freischalten") { showPro() }
-                }
+                adSlot()
             }
         }.start()
     }
@@ -208,7 +240,7 @@ class MainActivity : Activity() {
         content.removeAllViews()
         back()
         heading("OneClean Pro")
-        text("Einmalig 3,99 € – kein Abo. Pro schaltet alle Funktionen frei:\n\n• Alte Termine löschen\n• Speicher aufräumen (löschen)\n• Alle ungenutzten Apps sehen und deinstallieren", navy)
+        text("OneClean ist kostenlos mit allen Funktionen und gekennzeichneter Partnerwerbung.\n\nMit Pro (einmalig 3,99 €, kein Abo) nutzt du OneClean komplett ohne Werbung und es werden keine Werbebanner aus dem Internet geladen.", navy)
         space(12)
         if (isPro) {
             text("Pro ist aktiv. Vielen Dank!", teal, 16f)
