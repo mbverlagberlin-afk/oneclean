@@ -40,10 +40,11 @@ jobs:
           set -e
           curl -fsSL -o /tmp/icon.jpg "https://oneberlinmedia.de/wp-content/uploads/2026/12/OneClean-App-Icon.jpg"
           R=app/src/main/res
-          BG=$(convert /tmp/icon.jpg -crop 8x8+4+4 +repage -resize 1x1\! -format '#%[hex:u.p{0,0}]' info: | cut -c1-7)
+          IM=$(command -v magick || command -v convert || { sudo apt-get install -y imagemagick >/dev/null; command -v convert; })
+          BG=$($IM /tmp/icon.jpg -crop 8x8+4+4 +repage -resize 1x1\! -format '#%[hex:u.p{0,0}]' info: | cut -c1-7)
           sed -i "s|<color name=\"ic_background\">[^<]*</color>|<color name=\"ic_background\">$BG</color>|" $R/values/colors.xml
           mkdir -p $R/drawable-nodpi
-          convert /tmp/icon.jpg -resize 324x324 -background none -gravity center -extent 432x432 PNG32:$R/drawable-nodpi/ic_foreground_img.png
+          $IM /tmp/icon.jpg -resize 324x324 -background none -gravity center -extent 432x432 PNG32:$R/drawable-nodpi/ic_foreground_img.png
           cat > $R/mipmap-anydpi-v26/ic_launcher.xml <<X
           <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
