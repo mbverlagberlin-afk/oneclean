@@ -117,24 +117,31 @@ class MainActivity : Activity() {
             text("Speicher: ${formatSize(sp.free)} frei von ${formatSize(sp.total)}", navy, 16f)
         }
         space(8)
-        menuButton("⚡  Schnellreinigung (alles prüfen)") { withMediaPermission { showQuick() } }
-        menuButton("📅  Kalender aufräumen") { withCalendarPermission { showCalendar() } }
-        menuButton("🧹  Speicher aufräumen") { pickFolder() }
-        menuButton("📱  Ungenutzte Apps") { showApps() }
-        menuButton("📸  Screenshots löschen") { withMediaPermission { showMedia("Screenshots", "Screenshots auf deinem Gerät.") { MediaCleaner.screenshots(this) } } }
-        menuButton("🎬  Große Videos") { withMediaPermission { showMedia("Große Videos", "Videos über 100 MB, die größten zuerst.") { MediaCleaner.bigVideos(this) } } }
-        menuButton("👯  Doppelte Fotos und Videos") { withMediaPermission { showMedia("Doppelte Fotos und Videos", "Gleicher Inhalt: das älteste Exemplar bleibt erhalten, die Kopien werden angezeigt.") { MediaCleaner.duplicates(this) } } }
-        menuButton("📥  Downloads aufräumen") { pickFolder(downloads = true) }
-        menuButton("💬  WhatsApp, Telegram & Co.") { withMediaPermission { showMedia("Messenger-Medien", "Fotos und Videos aus WhatsApp, Telegram, Signal und Messenger, die größten zuerst.") { MediaCleaner.messenger(this) } } }
-        menuButton("🖼  Große Fotos") { withMediaPermission { showMedia("Große Fotos", "Fotos über 8 MB, die größten zuerst.") { MediaCleaner.bigPhotos(this) } } }
-        menuButton("🎞  Mittelgroße Videos") { withMediaPermission { showMedia("Mittelgroße Videos", "Videos zwischen 20 und 100 MB.") { MediaCleaner.mediumVideos(this) } } }
-        menuButton("🕰  Alte Fotos und Videos") { withMediaPermission { showMedia("Alte Fotos und Videos", "Dateien über 5 MB, die älter als ein Jahr sind. Du bestätigst vor dem Löschen.") { MediaCleaner.oldMedia(this) } } }
+        section("Schnell")
+        feature("⚡", "Schnellreinigung", "Prüft Screenshots, Papierkorb, Doppelte, große Dateien und Messenger-Medien in einem Durchgang und zeigt, wie viel Platz du gewinnst.") { withMediaPermission { showQuick() } }
+        section("Fotos und Videos")
+        feature("📸", "Screenshots", "Findet alle Screenshots. Die meisten werden nach einmaligem Ansehen nie wieder gebraucht.") { withMediaPermission { showMedia("Screenshots", "Screenshots auf deinem Gerät.") { MediaCleaner.screenshots(this) } } }
+        feature("👯", "Doppelte Fotos und Videos", "Vergleicht den Inhalt der Dateien. Von jeder Datei bleibt das älteste Exemplar erhalten, nur die Kopien werden angeboten.") { withMediaPermission { showMedia("Doppelte Fotos und Videos", "Gleicher Inhalt: das älteste Exemplar bleibt erhalten, die Kopien werden angezeigt.") { MediaCleaner.duplicates(this) } } }
+        feature("🎬", "Große Videos", "Videos über 100 MB, die größten zuerst. Hier gewinnst du am schnellsten Platz.") { withMediaPermission { showMedia("Große Videos", "Videos über 100 MB, die größten zuerst.") { MediaCleaner.bigVideos(this) } } }
+        feature("🎞", "Mittelgroße Videos", "Videos zwischen 20 und 100 MB.") { withMediaPermission { showMedia("Mittelgroße Videos", "Videos zwischen 20 und 100 MB.") { MediaCleaner.mediumVideos(this) } } }
+        feature("🖼", "Große Fotos", "Fotos über 8 MB, die größten zuerst.") { withMediaPermission { showMedia("Große Fotos", "Fotos über 8 MB, die größten zuerst.") { MediaCleaner.bigPhotos(this) } } }
+        feature("🕰", "Alte Fotos und Videos", "Dateien über 5 MB, die älter als ein Jahr sind. Du entscheidest vor dem Löschen.") { withMediaPermission { showMedia("Alte Fotos und Videos", "Dateien über 5 MB, die älter als ein Jahr sind.") { MediaCleaner.oldMedia(this) } } }
+        feature("💬", "WhatsApp, Telegram & Co.", "Empfangene Fotos und Videos aus Messengern, die größten zuerst.") { withMediaPermission { showMedia("Messenger-Medien", "Fotos und Videos aus WhatsApp, Telegram, Signal und Messenger, die größten zuerst.") { MediaCleaner.messenger(this) } } }
         if (android.os.Build.VERSION.SDK_INT >= 30)
-            menuButton("♻  Papierkorb der Galerie leeren") { withMediaPermission { showMedia("Papierkorb der Galerie", "Gelöschte Fotos und Videos, die noch im Papierkorb liegen.") { MediaCleaner.trash(this) } } }
-        menuButton("🗑  App-Zwischenspeicher") { showCache() }
-        menuButton("🧽  OneClean-Zwischenspeicher leeren (${formatSize(OwnCache.size(this))})") {
-            toast("${formatSize(OwnCache.clear(this))} freigegeben"); showHome()
+            feature("♻", "Papierkorb der Galerie", "Gelöschte Fotos und Videos liegen noch bis zu 30 Tage im Papierkorb und belegen Platz. Hier leerst du ihn endgültig.") { withMediaPermission { showMedia("Papierkorb der Galerie", "Gelöschte Fotos und Videos, die noch im Papierkorb liegen.") { MediaCleaner.trash(this) } } }
+        section("Dateien und Apps")
+        feature("📥", "Downloads aufräumen", "Öffnet den Download-Ordner. Gefunden werden alte APK-Dateien, temporäre Dateien, große Dateien und leere Ordner.") { pickFolder(downloads = true) }
+        feature("🧹", "Beliebigen Ordner aufräumen", "Du wählst einen Ordner, OneClean durchsucht ihn nur lesend und zeigt, was entfernt werden kann.") { pickFolder() }
+        feature("📱", "Ungenutzte Apps", "Apps, die du seit 30 Tagen nicht geöffnet hast, nach Größe sortiert. Deinstalliert wird nur, wenn du es bestätigst.") { showApps() }
+        feature("🗑", "App-Zwischenspeicher", "Zeigt, welche Apps viel Zwischenspeicher belegen, und führt dich zum Leeren.") { showCache() }
+        feature("🧽", "OneClean-Zwischenspeicher", "Leert den eigenen Zwischenspeicher von OneClean (${formatSize(OwnCache.size(this))}).") { toast("${formatSize(OwnCache.clear(this))} freigegeben"); showHome() }
+        section("Kalender und Anrufe")
+        feature("📅", "Kalender aufräumen", "Findet doppelte Termine und Termine, die älter als ein Jahr sind. Serientermine bleiben unberührt.") { withCalendarPermission { showCalendar() } }
+        feature("📞", "Anrufliste", "Öffnet die Anrufliste deines Telefons. Google erlaubt nur der Telefon-App selbst, sie zu ändern, deshalb löschst du dort direkt.") {
+            try { startActivity(Intent(Intent.ACTION_VIEW).setType("vnd.android.cursor.dir/calls")) } catch (_: Exception) { toast("Die Anrufliste konnte nicht geöffnet werden.") }
         }
+        section("Gerät")
+        feature("📊", "Geräte-Check", "Android-Version, Sicherheitsupdate, Arbeitsspeicher, Speicher und Akku auf einen Blick, mit Hinweis, ob ein Update fällig ist.") { showDevice() }
         space(8)
         if (!isPro) menuButton("⭐  Werbefrei mit Pro (3,99 € einmalig)") { showPro() }
         adSlot()
@@ -488,6 +495,76 @@ class MainActivity : Activity() {
         box.addView(TextView(this).apply { text = title; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(navy) })
         box.addView(TextView(this).apply { text = sub; textSize = 14f; setTextColor(grey) })
         content.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+    }
+
+    private fun section(t: String) {
+        content.addView(TextView(this).apply {
+            text = t.uppercase(); textSize = 12f; setTypeface(null, Typeface.BOLD); setTextColor(teal)
+            letterSpacing = 0.08f
+            setPadding(dp(4), dp(22), 0, dp(2))
+        })
+    }
+
+    private fun feature(icon: String, title: String, desc: String, onClick: () -> Unit) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = roundBg(Color.WHITE)
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            elevation = dp(2).toFloat()
+            setOnClickListener { onClick() }
+        }
+        row.addView(TextView(this).apply {
+            text = icon; textSize = 26f; gravity = Gravity.CENTER
+            background = roundBg(Color.parseColor("#E8F6F4"), 12)
+        }, LinearLayout.LayoutParams(dp(52), dp(52)))
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, 0, 0) }
+        col.addView(TextView(this).apply { text = title; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(navy) })
+        col.addView(TextView(this).apply { text = desc; textSize = 13f; setTextColor(grey); setLineSpacing(0f, 1.15f) })
+        row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(TextView(this).apply { text = "›"; textSize = 24f; setTextColor(grey) })
+        content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+    }
+
+    private fun showDevice() {
+        content.removeAllViews()
+        back()
+        heading("Geräte-Check")
+        val sdk = android.os.Build.VERSION.SDK_INT
+        text("${android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${android.os.Build.MODEL}", navy, 17f)
+        space(6)
+        card("Android ${android.os.Build.VERSION.RELEASE}", "API-Stufe $sdk") {}
+        val patch = if (sdk >= 23) android.os.Build.VERSION.SECURITY_PATCH else ""
+        var warn = ""
+        val patchText = try {
+            val d = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(patch)!!
+            val days = ((System.currentTimeMillis() - d.time) / 86400000L).toInt()
+            warn = if (days > 180) "Dein Sicherheitsupdate ist über $days Tage alt. Prüfe, ob ein Update bereitsteht." else "Sicherheitsupdate ist aktuell genug."
+            java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(d)
+        } catch (_: Exception) { "unbekannt" }
+        card("Sicherheitsupdate: $patchText", warn.ifEmpty { "Stand deiner Systemsicherheit" }) {}
+        val am = getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+        card("Arbeitsspeicher", "${formatSize(mi.availMem)} frei von ${formatSize(mi.totalMem)}") {}
+        val sp = StorageInfo.space()
+        card("Speicher", "${formatSize(sp.free)} frei von ${formatSize(sp.total)}") {}
+        val bi = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        if (bi != null) {
+            val lvl = bi.getIntExtra("level", -1) * 100 / bi.getIntExtra("scale", 100).coerceAtLeast(1)
+            val charging = bi.getIntExtra("status", 0).let { it == 2 || it == 5 }
+            val temp = bi.getIntExtra("temperature", 0) / 10.0
+            card("Akku: $lvl %", (if (charging) "wird geladen" else "nicht am Ladegerät") + " · ${"%.1f".format(temp)} °C") {}
+        }
+        space(6)
+        menuButton("Nach System-Update suchen") {
+            try { startActivity(Intent("android.settings.SYSTEM_UPDATE_SETTINGS")) }
+            catch (_: Exception) { try { startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) } catch (_: Exception) { toast("Einstellungen nicht erreichbar.") } }
+        }
+        menuButton("App-Updates im Play Store") {
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/myapps"))) } catch (_: Exception) {}
+        }
+        text("Die Werte werden nur auf deinem Gerät gelesen und nirgendwohin gesendet.", grey, 13f)
+        adSlot()
     }
 
     private fun link(label: String, url: String) {
