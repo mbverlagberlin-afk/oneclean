@@ -106,14 +106,17 @@ object MediaCleaner {
         return result.sortedByDescending { it.size }
     }
 
-    private fun hash(ctx: Context, uri: Uri): String? = try {
-        val md = MessageDigest.getInstance("SHA-256")
-        ctx.contentResolver.openInputStream(uri)?.use { s ->
-            val buf = ByteArray(64 * 1024)
-            while (true) { val n = s.read(buf); if (n < 0) break; md.update(buf, 0, n) }
-        } ?: return null
-        md.digest().joinToString("") { "%02x".format(it) }
-    } catch (_: Exception) { null }
+    private fun hash(ctx: Context, uri: Uri): String? {
+        return try {
+            val md = MessageDigest.getInstance("SHA-256")
+            val stream = ctx.contentResolver.openInputStream(uri) ?: return null
+            stream.use { s ->
+                val buf = ByteArray(64 * 1024)
+                while (true) { val n = s.read(buf); if (n < 0) break; md.update(buf, 0, n) }
+            }
+            md.digest().joinToString("") { "%02x".format(it) }
+        } catch (_: Exception) { null }
+    }
 }
 
 /** Speicherübersicht und App-Zwischenspeicher. */
