@@ -38,11 +38,12 @@ jobs:
       - name: App-Symbol aus der Mediathek laden
         run: |
           set -e
-          curl -fsSL -o /tmp/icon.jpg "https://oneberlinmedia.de/wp-content/uploads/2026/12/OneClean-App-Icon.jpg"
+          curl -fsSL -o /tmp/icon.png "https://oneberlinmedia.de/wp-content/uploads/2026/12/file_00000000506c820a8b0a91c3a93f8d23.png"
           R=app/src/main/res
           IM=$(command -v magick || command -v convert || { sudo apt-get install -y imagemagick >/dev/null; command -v convert; })
           mkdir -p $R/drawable-nodpi
-          $IM /tmp/icon.jpg -crop 640x640+200+200 +repage -resize 330x330 -background "#12304F" -gravity center -extent 432x432 PNG32:$R/drawable-nodpi/ic_foreground_img.png
+          BG=$($IM /tmp/icon.png -format '%[hex:p{5,5}]' info:)
+          $IM /tmp/icon.png -fuzz 6% -trim +repage -resize 290x290 -background "#${BG:0:6}" -gravity center -extent 432x432 PNG32:$R/drawable-nodpi/ic_foreground_img.png
           cat > $R/mipmap-anydpi-v26/ic_launcher.xml <<X
           <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
