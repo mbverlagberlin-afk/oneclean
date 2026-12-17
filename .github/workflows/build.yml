@@ -42,8 +42,7 @@ jobs:
           R=app/src/main/res
           IM=$(command -v magick || command -v convert || { sudo apt-get install -y imagemagick >/dev/null; command -v convert; })
           mkdir -p $R/drawable-nodpi
-          BG=$($IM /tmp/icon.png -format '%[hex:p{5,5}]' info:)
-          $IM /tmp/icon.png -fuzz 6% -trim +repage -resize 290x290 -background "#${BG:0:6}" -gravity center -extent 432x432 PNG32:$R/drawable-nodpi/ic_foreground_img.png
+          $IM /tmp/icon.png -background "#F4F5F7" -alpha remove -alpha off -fuzz 7% -trim +repage -resize 300x300 -background "#F4F5F7" -gravity center -extent 432x432 PNG32:$R/drawable-nodpi/ic_foreground_img.png
           cat > $R/mipmap-anydpi-v26/ic_launcher.xml <<X
           <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
