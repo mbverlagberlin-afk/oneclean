@@ -29,7 +29,7 @@ object MediaCleaner {
         ctx.contentResolver.query(base, cols, where, args, null)?.use { c ->
             while (c.moveToNext()) {
                 val id = c.getLong(0)
-                out.add(Item(ContentUris.withAppendedId(base, id), c.getString(1) ?: "Datei", c.getLong(2), c.getLong(3)))
+                out.add(Item(ContentUris.withAppendedId(base, id), c.getString(1) ?: tr("Datei"), c.getLong(2), c.getLong(3)))
             }
         }
         return out
@@ -77,7 +77,7 @@ object MediaCleaner {
                 arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_ADDED),
                 b, null,
             )?.use { c ->
-                while (c.moveToNext()) out.add(Item(ContentUris.withAppendedId(base, c.getLong(0)), c.getString(1) ?: "Datei", c.getLong(2), c.getLong(3)))
+                while (c.moveToNext()) out.add(Item(ContentUris.withAppendedId(base, c.getLong(0)), c.getString(1) ?: tr("Datei"), c.getLong(2), c.getLong(3)))
             }
         }
         return out.sortedByDescending { it.size }

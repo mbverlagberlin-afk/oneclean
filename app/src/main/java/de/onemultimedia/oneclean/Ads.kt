@@ -80,7 +80,7 @@ object Ads {
                 val o = arr.getJSONObject(i)
                 val img = o.getString("image"); val click = o.getString("click")
                 if (img.startsWith("https://") && click.startsWith("https://")) {
-                    out.add(Ad(img, click, o.optString("alt", "Anzeige")))
+                    out.add(Ad(img, click, o.optString("alt", tr("Anzeige"))))
                 }
             }
             if (out.isEmpty()) null else out

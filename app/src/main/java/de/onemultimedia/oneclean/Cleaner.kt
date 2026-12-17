@@ -70,10 +70,10 @@ object CalendarCleaner {
 /** Speicher: in einem vom Nutzer gewählten Ordner alte APKs, Temp-Dateien, große Dateien und leere Ordner finden. */
 object StorageCleaner {
     enum class Kind(val label: String) {
-        APK("Alte APK-Dateien"),
-        TEMP("Temporäre Dateien und Logs"),
-        LARGE("Große Dateien (über 100 MB)"),
-        EMPTY("Leere Ordner"),
+        APK(tr("Alte APK-Dateien")),
+        TEMP(tr("Temporäre Dateien und Logs")),
+        LARGE(tr("Große Dateien (über 100 MB)")),
+        EMPTY(tr("Leere Ordner")),
     }
 
     data class Item(val uri: Uri, val name: String, val size: Long, val kind: Kind)
