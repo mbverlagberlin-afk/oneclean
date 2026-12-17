@@ -45,6 +45,7 @@ class MainActivity : Activity() {
             setPadding(dp(20), dp(20), dp(20), dp(32))
         }
         scroll.addView(content)
+        scroll.layoutDirection = if (I18n.rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
         // Android 15: Inhalt nicht unter Status- und Navigationsleiste zeichnen
         scroll.setOnApplyWindowInsetsListener { v, insets ->
             @Suppress("DEPRECATION")
@@ -197,7 +198,23 @@ class MainActivity : Activity() {
         )
         link(tr("Datenschutzerklärung"), "https://oneberlinmedia.de/app-store/oneclean/datenschutz/")
         link("OneMultimedia", "https://oneberlinmedia.de/onemultimedia/")
+        menuButton("🌐  Sprache / Language") { showLanguages() }
         text(tr("Version %1\$s", Updater.currentVersion(this)), grey, 12f)
+    }
+
+    private fun showLanguages() {
+        val cur = I18n.choice(this)
+        val codes = listOf("auto") + I18n.LANGS.map { it.first }
+        val names = listOf("Automatisch / Automatic") + I18n.LANGS.map { it.second }
+        AlertDialog.Builder(this)
+            .setTitle("Sprache / Language")
+            .setSingleChoiceItems(names.toTypedArray(), codes.indexOf(cur).coerceAtLeast(0)) { d, i ->
+                I18n.setChoice(this, codes[i])
+                d.dismiss()
+                recreate()
+            }
+            .setNegativeButton("✕", null)
+            .show()
     }
 
     private fun showCalendar() {

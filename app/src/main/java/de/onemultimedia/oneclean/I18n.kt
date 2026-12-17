@@ -26,7 +26,30 @@ object I18n {
         else -> c
     }
 
+    /** Auswahl in der App: Kennung -> Name in der jeweiligen Sprache. */
+    val LANGS: List<Pair<String, String>> = listOf(
+        "de" to "Deutsch", "en" to "English", "tr" to "Türkçe", "ar" to "العربية", "ru" to "Русский",
+        "uk" to "Українська", "pl" to "Polski", "es" to "Español", "fr" to "Français", "it" to "Italiano",
+        "pt" to "Português", "nl" to "Nederlands", "ro" to "Română", "el" to "Ελληνικά", "fa" to "فارسی",
+        "hi" to "हिन्दी", "zh" to "中文", "ja" to "日本語", "ko" to "한국어", "vi" to "Tiếng Việt",
+        "id" to "Bahasa Indonesia", "bg" to "Български", "hr" to "Hrvatski", "cs" to "Čeština", "hu" to "Magyar",
+    )
+
+    fun choice(ctx: Context): String =
+        ctx.getSharedPreferences("oneclean", Context.MODE_PRIVATE).getString("lang", "auto") ?: "auto"
+
+    fun setChoice(ctx: Context, code: String) {
+        ctx.getSharedPreferences("oneclean", Context.MODE_PRIVATE).edit().putString("lang", code).apply()
+    }
+
     fun init(ctx: Context) {
+        val forced = choice(ctx)
+        if (forced != "auto" && LANGS.any { it.first == forced }) {
+            locale = Locale.forLanguageTag(forced)
+            rtl = forced in RTL
+            map = if (forced == "de") emptyMap() else load(ctx, forced) ?: load(ctx, "en") ?: emptyMap()
+            return
+        }
         val list = ctx.resources.configuration.locales
         var chosen: Locale? = null
         var code = "en"
