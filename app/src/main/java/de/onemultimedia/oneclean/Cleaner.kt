@@ -8,11 +8,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.os.storage.StorageManager
 import android.provider.CalendarContract.Events
+import android.provider.CallLog
 import android.provider.DocumentsContract
+import android.provider.Telephony
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -86,6 +89,10 @@ object Deleter {
 
     fun delete(ctx: Context, items: List<Entry>, job: Job): List<Entry> {
         val done = ArrayList<Entry>()
+        val (rows, items) = items.partition { it.kind == Kind.CALL || it.kind == Kind.SMS }
+        rows.groupBy { it.kind }.forEach { (kind, list) ->
+            deleteRows(ctx, if (kind == Kind.CALL) CallLog.Calls.CONTENT_URI else Telephony.Sms.CONTENT_URI, list, job, done)
+        }
         items.forEachIndexed { i, e ->
             val ok = try {
                 when (e.kind) {
@@ -93,6 +100,7 @@ object Deleter {
                     Kind.DOC -> DocumentsContract.deleteDocument(ctx.contentResolver, e.uri!!)
                     Kind.FILE -> File(e.path!!).delete()
                     Kind.FOLDER -> deleteEmpty(File(e.path!!))
+                    Kind.CALL, Kind.SMS -> false // schon oben erledigt
                 }
             } catch (_: Exception) { false }
             if (ok) done.add(e)
@@ -103,6 +111,20 @@ object Deleter {
             if (paths.isNotEmpty()) MediaScannerConnection.scanFile(ctx, paths.toTypedArray(), null, null)
         }
         return done
+    }
+
+    /** Anrufe und SMS in Blöcken löschen und danach nachsehen, was wirklich weg ist. */
+    private fun deleteRows(ctx: Context, table: Uri, items: List<Entry>, job: Job, done: ArrayList<Entry>) {
+        items.chunked(200).forEachIndexed { i, chunk ->
+            val where = "_id IN (${chunk.joinToString(",") { ContentUris.parseId(it.uri!!).toString() }})"
+            try {
+                ctx.contentResolver.delete(table, where, null)
+                val left = HashSet<Long>()
+                ctx.contentResolver.query(table, arrayOf("_id"), where, null, null)!!.use { c -> while (c.moveToNext()) left.add(c.getLong(0)) }
+                done.addAll(chunk.filter { ContentUris.parseId(it.uri!!) !in left })
+            } catch (_: Exception) {}
+            job.progress("${minOf(items.size, (i + 1) * 200) * 100 / items.size} %")
+        }
     }
 
     /** Entfernt nur Ordner. Liegt inzwischen doch eine Datei darin, schlägt delete() fehl und sie bleibt erhalten. */

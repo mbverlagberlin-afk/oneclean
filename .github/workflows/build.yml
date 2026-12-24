@@ -33,12 +33,11 @@ jobs:
           echo "name=$V" >> "$GITHUB_OUTPUT"
       - name: Übersetzungen prüfen
         run: python3 tools/texte.py
-      - name: APK (Direkt-Download) und App Bundle (Google Play) bauen
+      - name: APK bauen
         run: |
-          gradle :app:assembleDirectRelease :app:bundlePlayRelease -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=$(( ${{ github.run_number }} + 100 ))
+          gradle :app:assembleDirectRelease -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=$(( ${{ github.run_number }} + 100 ))
           mkdir -p dist testapk
           cp app/build/outputs/apk/direct/release/app-direct-release.apk dist/Blitzputz.apk
-          cp app/build/outputs/bundle/playRelease/app-play-release.aab dist/Blitzputz-play-${{ steps.ver.outputs.name }}.aab
       - name: Zwei Testversionen mit eigener Update-Adresse bauen
         run: |
           for N in 0 1; do

@@ -308,6 +308,104 @@ def t_kalender():
     assert t.count("Zahnarzt") == 1 and t.count("Uralt") == 1 and t.count("Neu") == 1 and t.count("Serie") == 2, t
 
 
+def t_anrufe():
+    """Verpasste Anrufe löschen, alle anderen bleiben."""
+    now = int(time.time() * 1000)
+    for nr, typ, tage in (("0301111", 3, 1), ("0302222", 3, 200), ("0303333", 1, 1), ("0304444", 2, 200), ("0305555", 5, 2)):
+        sh(f"content insert --uri content://call_log/calls --bind number:s:{nr} --bind type:i:{typ} --bind date:l:{now - tage * 86400000} --bind duration:l:0 --bind new:i:0")
+    nummern = lambda: sorted(re.findall(r"number=(\d+)", sh("content query --uri content://call_log/calls --projection number")))
+    assert len(nummern()) == 5, f"Testanrufe fehlen: {nummern()}"
+    start()
+    scroll_tap(T("Anrufliste aufräumen"))
+    tap("Allow", exact=True)
+    wait(T("Alle Anrufe"))
+    assert find(T("Alte Anrufe (älter als 90 Tage)"), nodes()) and find(T("Abgelehnte und blockierte Anrufe"), nodes())
+    shot("20-anrufe")
+    tap(T("Verpasste Anrufe"))
+    wait("0301111")
+    tap(T("Alle auswählen"))
+    shot("21-verpasst")
+    tap(T("%1$s löschen", 2), exact=True)
+    tap(T("Ja, löschen"))
+    tap("OK", 40, exact=True)
+    assert nummern() == ["0303333", "0304444", "0305555"], nummern()
+
+
+def t_sms():
+    """Alte Codes löschen. Blitzputz wird dafür kurz SMS-App, speichert neue SMS und gibt die Rolle wieder ab."""
+    now = int(time.time() * 1000)
+    vorher = sh("settings get secure sms_default_application") if SDK < 29 else sh("cmd role get-role-holders android.app.role.SMS")
+    assert vorher and PKG not in vorher, f"Keine SMS-App: {vorher}"
+    for wer, text, tage in (("MeineBank", "Ihr Code lautet 482913", 40), ("4915112345", "Your verification code is 7391", 3), ("MeineBank", "Ihr Code lautet 555111", 0),
+                            ("Paketdienst", "Dein Paket kommt morgen", 60), ("4917655555", "Alles Gute zum Geburtstag", 500), ("4917655555", "Treffen um 1830 am Bahnhof", 10)):
+        sh(f"content insert --uri content://sms/inbox --bind address:s:{wer} --bind body:s:'{text}' --bind date:l:{now - tage * 86400000} --bind read:i:1 --bind type:i:1")
+    texte = lambda: sh("content query --uri content://sms --projection body")
+    assert texte().count("body=") == 6, f"Test-SMS fehlen: {texte()}"
+    start()
+    scroll_tap(T("SMS aufräumen"))
+    tap("Allow", exact=True)
+    wait(T("Alle SMS"))
+    for g in ("Nachrichten von Firmen", "Alte SMS (älter als 1 Jahr)"):
+        assert find(T(g), nodes()), g
+    shot("22-sms")
+    tap(T("Alte Bestätigungscodes"))
+    wait("482913")
+    ns = nodes()
+    assert find("7391", ns) and not find("555111", ns) and not find("1830", ns), [n["text"] for n in ns]
+    tap(T("Alle auswählen"))
+    shot("23-codes")
+    tap(T("%1$s löschen", 2), exact=True)
+    tap(T("Ja, löschen"))
+    wait(T("Blitzputz kurz als SMS-App einstellen"))
+    shot("24-hinweis")
+    assert texte().count("body=") == 6, "ohne Zustimmung gelöscht"
+    tap(T("Weiter"), exact=True)
+    time.sleep(2)
+    shot("25-android-fragt")
+    if SDK >= 29:
+        tap("Blitzputz", exact=True)
+        tap("Set as default", exact=True)
+    else:
+        tap("Yes", exact=True)
+    wait(T("Ergebnis") + " ✨", 40)
+    t = texte()
+    assert t.count("body=") == 4 and "482913" not in t and "7391" not in t, t
+    adb("emu", "sms", "send", "4917777777", "Neu waehrend des Aufraeumens", check=True)
+    for _ in range(20):
+        if "Neu waehrend" in texte():
+            break
+        time.sleep(1)
+    assert texte().count("Neu waehrend") == 1, f"Neue SMS nicht gespeichert: {texte()}"
+    tap("OK", exact=True)
+    wait(T("SMS-App zurückstellen"))
+    shot("26-zurueckstellen")
+    tap(T("Weiter"), exact=True)
+    time.sleep(2)
+    shot("27-android-zurueck")
+    halter = lambda: sh("settings get secure sms_default_application") if SDK < 29 else sh("cmd role get-role-holders android.app.role.SMS")
+    weg = []
+    for i in range(12):  # Je nach Android-Version fragt das System direkt oder zeigt die Liste der Standard-Apps
+        if PKG not in halter():
+            break
+        ns = nodes()
+        weg.append([n["text"] for n in ns if n["text"]][:12])
+        n = next((x for x in (find(s, ns, True) for s in ("Yes", "Set as default", "Messages", "SMS app", T("Weiter"))) if x and x["enabled"] == "true"), None)
+        if n and n["text"] == "Set as default" and find("Messages", ns, True):
+            touch(find("Messages", ns, True))
+            n = find("Set as default", nodes(), True)
+        if n:
+            touch(n)
+        time.sleep(1.5)
+    shot("28-zurueckgestellt")
+    print("Weg zurück:", weg, flush=True)
+    assert halter() == vorher, f"SMS-App ist {halter()} statt {vorher}. Weg: {weg}"
+    start()
+    wait(T("Kostenlos und ohne Werbung"))
+    assert not find(T("SMS-App zurückstellen"), nodes()), "Hinweis bleibt stehen"
+    an = sh(f"dumpsys package {PKG}").split("enabledComponents:")
+    assert len(an) < 2 or "SmsReceiver" not in an[1][:400], "SMS-Bausteine sind noch eingeschaltet"
+
+
 def t_apps_und_cache():
     sh(f"appops set {PKG} GET_USAGE_STATS allow")
     start()
@@ -409,7 +507,7 @@ adb("wait-for-device")
 sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0")
 sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
 bad = 0
-for f in (t_umstieg, t_schnellpruefung, t_einzelauswahl, t_nur_fotos, t_kalender, t_apps_und_cache, t_update, t_sprache_dunkel, t_kein_absturz):
+for f in (t_umstieg, t_schnellpruefung, t_einzelauswahl, t_nur_fotos, t_kalender, t_anrufe, t_sms, t_apps_und_cache, t_update, t_sprache_dunkel, t_kein_absturz):
     t0 = time.time()
     try:
         f()

@@ -61,6 +61,7 @@ class MainActivity : Activity() {
         setContentView(root)
         go { showHome() }
         welcomeAfterUpdate()
+        if (!SmsCleaner.isDefault(this)) SmsCleaner.enableParts(this, false)
         if (Updater.ENABLED && prefs.getBoolean("auto_update", true)) searchUpdate(manual = false)
     }
 
@@ -158,6 +159,8 @@ class MainActivity : Activity() {
 
         update?.let { u -> add(ui.row("🔄", tr("Update %1\$s ist da", u.version), tr("Antippen, um es zu installieren.")) { startUpdate(u) }, 12) }
 
+        if (SmsCleaner.isDefault(this)) add(ui.row("⚠", tr("SMS-App zurückstellen"), tr("Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.")) { restoreSmsApp() }, 12)
+
         add(ui.button(tr("Jetzt prüfen"), size = 20f) { startQuick() }, 16)
         text(tr("Ein Klick: Blitzputz sucht Müll auf deinem Handy und zeigt, wie viel Platz du gewinnst. Gelöscht wird erst nach deiner Bestätigung."), 13.5f)
 
@@ -183,6 +186,12 @@ class MainActivity : Activity() {
         feature("🧹", tr("Beliebigen Ordner aufräumen"), tr("Du wählst einen Ordner, Blitzputz durchsucht ihn nur lesend und zeigt, was entfernt werden kann.")) { pickFolder() }
         feature("🧽", tr("App-Zwischenspeicher"), "") { openCache() }
         feature("📱", tr("Ungenutzte Apps"), tr("Apps, die du seit 30 Tagen nicht geöffnet hast, nach Größe sortiert. Deinstalliert wird nur, wenn du es bestätigst.")) { openApps() }
+
+        if (packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
+            section(tr("SMS und Anrufe"))
+            feature("✉", tr("SMS aufräumen"), tr("Alte Bestätigungscodes, Nachrichten von Firmen und alte SMS. Du wählst aus, was gelöscht wird.")) { openSms() }
+            feature("📞", tr("Anrufliste aufräumen"), tr("Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.")) { openCalls() }
+        }
 
         section(tr("Kalender"))
         feature("📅", tr("Kalender aufräumen"), tr("Findet doppelte Termine und Termine, die älter als ein Jahr sind. Serientermine bleiben unberührt.")) { openCalendar() }
@@ -287,7 +296,7 @@ class MainActivity : Activity() {
             head.addView(ui.label(tr("Nichts gefunden. 🎉"), 17f, ui.ink).apply { setPadding(0, ui.dp(20), 0, 0) })
             return
         }
-        val event = g.entries[0].kind == Kind.EVENT
+        val event = g.entries[0].kind.let { it == Kind.EVENT || it == Kind.CALL || it == Kind.SMS }
         val tools = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.dp(10), 0, 0) }
         val pick = ui.button("", primary = false, size = 14f) {}
         val sort = ui.button("", primary = false, size = 14f) {}
@@ -343,7 +352,11 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun delete(items: List<Entry>, groups: List<Group>) = work(tr("Wird gelöscht …"), cancellable = false, task = { j ->
+    private fun delete(items: List<Entry>, groups: List<Group>) {
+        if (items.any { it.kind == Kind.SMS } && !SmsCleaner.isDefault(this)) becomeSmsApp { deleteNow(items, groups) } else deleteNow(items, groups)
+    }
+
+    private fun deleteNow(items: List<Entry>, groups: List<Group>) = work(tr("Wird gelöscht …"), cancellable = false, task = { j ->
         val ok = Deleter.protectOriginals(this, items)
         // Ohne vollen Speicherzugriff muss Android das Löschen fremder Fotos und Videos selbst bestätigen lassen
         val ask = if (Build.VERSION.SDK_INT >= 30 && !Access.files(this)) ok.filter { it.kind == Kind.IMAGE || it.kind == Kind.VIDEO } else emptyList()
@@ -375,7 +388,8 @@ class MainActivity : Activity() {
         val bytes = done.sumOf { it.size }
         var msg = if (bytes > 0) tr("%1\$s gelöscht", done.size) + " · " + tr("%1\$s freigegeben", formatSize(bytes)) else tr("%1\$s gelöscht", done.size)
         if (done.size < wanted) msg += "\n" + tr("%1\$s blieben erhalten, weil sie geschützt sind oder schon weg waren.", wanted - done.size)
-        AlertDialog.Builder(this).setTitle(if (done.isEmpty()) tr("Löschen nicht möglich.") else tr("Ergebnis") + " ✨").setMessage(msg).setPositiveButton("OK", null).show()
+        AlertDialog.Builder(this).setTitle(if (done.isEmpty()) tr("Löschen nicht möglich.") else tr("Ergebnis") + " ✨").setMessage(msg).setPositiveButton("OK", null)
+            .setOnDismissListener { if (!isDestroyed && SmsCleaner.isDefault(this)) restoreSmsApp() }.show()
     }
 
     // ---------- Ordnerauswahl ----------
@@ -450,6 +464,53 @@ class MainActivity : Activity() {
             else go { showGroups(tr("Kalender"), r.groups, tr("%1\$s Termine geprüft. Serientermine bleiben unberührt.", r.total)) }
         }
     }
+
+    // ---------- SMS und Anrufe ----------
+
+    private fun phoneWhy() = tr("Ohne diese Berechtigung kann Blitzputz das nicht prüfen.") +
+        if (Build.VERSION.SDK_INT >= 33) "\n\n" + tr("Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.") else ""
+
+    private fun openCalls() = withPermissions(arrayOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG), phoneWhy()) {
+        work(tr("Wird geprüft …"), task = { CallCleaner.scan(this) }) { g -> if (g == null) failed() else go { showGroups(tr("Anrufliste aufräumen"), g) } }
+    }
+
+    private fun openSms() = withPermissions(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS), phoneWhy()) {
+        work(tr("Wird geprüft …"), task = { SmsCleaner.scan(this) }) { r ->
+            if (r == null) failed() else go { showGroups(tr("SMS aufräumen"), r.groups, tr("%1\$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.", r.total)) }
+        }
+    }
+
+    private fun becomeSmsApp(action: () -> Unit) {
+        AlertDialog.Builder(this).setTitle(tr("Blitzputz kurz als SMS-App einstellen"))
+            .setMessage(tr("Android erlaubt das Löschen von SMS nur der eingestellten SMS-App. Wähle im nächsten Fenster Blitzputz aus. Danach stellst du deine bisherige SMS-App wieder ein. Neue SMS werden in dieser Zeit gespeichert, MMS können verloren gehen."))
+            .setPositiveButton(tr("Weiter")) { _, _ ->
+                val i = SmsCleaner.requestIntent(this)
+                afterResult = { _, _ ->
+                    if (SmsCleaner.isDefault(this)) action()
+                    else { SmsCleaner.enableParts(this, false); toast(tr("Löschen nicht möglich.")) }
+                }
+                if (i == null || !launch(i, forResult = true)) { afterResult = null; SmsCleaner.enableParts(this, false) }
+            }.setNegativeButton(tr("Abbrechen"), null).show()
+    }
+
+    /** Erst fragt Android direkt nach der bisherigen SMS-App. Klappt das nicht, führt der Weg über die Liste der Standard-Apps. */
+    private fun restoreSmsApp() {
+        val old = SmsCleaner.previous(this)?.takeIf(::installed)
+        AlertDialog.Builder(this).setTitle(tr("SMS-App zurückstellen")).setCancelable(false)
+            .setMessage(tr("Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht."))
+            .setPositiveButton(tr("Weiter")) { _, _ ->
+                afterResult = { _, _ -> if (SmsCleaner.isDefault(this)) openDefaultApps() else smsAppRestored() }
+                val ok = old != null && try { startActivityForResult(SmsCleaner.changeTo(old), REQ); true } catch (_: Exception) { false }
+                if (!ok) { afterResult = null; openDefaultApps() }
+            }.show()
+    }
+
+    private fun openDefaultApps() {
+        onReturn = { if (SmsCleaner.isDefault(this)) restoreSmsApp() else smsAppRestored() }
+        launch(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+    }
+
+    private fun smsAppRestored() { SmsCleaner.enableParts(this, false); keepScroll { render() } }
 
     // ---------- Gerät ----------
 

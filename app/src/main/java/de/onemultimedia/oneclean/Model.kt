@@ -2,7 +2,7 @@ package de.onemultimedia.oneclean
 
 import android.net.Uri
 
-enum class Kind { IMAGE, VIDEO, FILE, FOLDER, DOC, EVENT }
+enum class Kind { IMAGE, VIDEO, FILE, FOLDER, DOC, EVENT, CALL, SMS }
 
 /** Ein löschbarer Eintrag. Bei Kopien zeigt [keep] auf das Original, das erhalten bleiben muss. */
 class Entry(

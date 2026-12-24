@@ -1,3 +1,9 @@
+## Blitzputz 2.1.0
+
+- Neu: SMS aufräumen – alte Bestätigungscodes, Nachrichten von Firmen, SMS älter als ein Jahr
+- Neu: Anrufliste aufräumen – verpasste, abgelehnte und alte Anrufe
+- Nichts ist vorausgewählt, gelöscht wird erst nach deiner Bestätigung
+
 ## Blitzputz 2.0.0 (bisher OneClean)
 
 - Neuer Name, neues Symbol, neue Oberfläche, auch in dunkel

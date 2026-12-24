@@ -27,10 +27,6 @@ android {
             buildConfigField("String", "UPDATE_API", "\"${testApi ?: "https://api.github.com/repos/mbverlagberlin-afk/oneclean/releases/latest"}\"")
             manifestPlaceholders["cleartext"] = (testApi != null).toString()
         }
-        create("play") {
-            dimension = "dist"
-            applicationIdSuffix = ".play"
-        }
     }
 
     signingConfigs {

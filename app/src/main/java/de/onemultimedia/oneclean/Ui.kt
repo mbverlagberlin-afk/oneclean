@@ -158,12 +158,12 @@ class EntryAdapter(private val ui: Ui, var items: List<Entry>, private val chang
         val media = e.kind == Kind.IMAGE || e.kind == Kind.VIDEO
         h.box.isChecked = e.selected
         h.name.text = e.name
-        val date = if (e.date > 0 && e.kind != Kind.EVENT) java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(e.date)) else ""
+        val date = if (e.date > 0 && e.kind != Kind.EVENT && e.kind != Kind.CALL && e.kind != Kind.SMS) java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(e.date)) else ""
         h.info.text = listOf(date, e.info).filter { it.isNotEmpty() }.joinToString(" · ")
         h.size.text = if (e.size > 0) formatSize(e.size) else ""
         h.image.visibility = if (media) View.VISIBLE else View.GONE
         h.icon.visibility = if (media) View.GONE else View.VISIBLE
-        h.icon.text = when (e.kind) { Kind.FOLDER -> "📁"; Kind.EVENT -> "📅"; else -> "📄" }
+        h.icon.text = when (e.kind) { Kind.FOLDER -> "📁"; Kind.EVENT -> "📅"; Kind.CALL -> "📞"; Kind.SMS -> "✉"; else -> "📄" }
         if (media) {
             Thumbs.load(e, h.image)
             h.image.contentDescription = tr("Vorschau")

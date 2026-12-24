@@ -1,11 +1,11 @@
 # Blitzputz
 
-Kostenlose Android-App von OneBerlinMedia zum Aufräumen: Fotos, Videos, Downloads, Apps, Zwischenspeicher und Kalender.
+Kostenlose Android-App von OneBerlinMedia zum Aufräumen: Fotos, Videos, Downloads, Apps, Zwischenspeicher, SMS, Anrufliste und Kalender.
 Ohne Werbung, ohne Pro-Version, ohne Tracking. Bis Version 1.4.0 hieß die App OneClean.
 
 ## Aufbau
 - `direct`: APK zum Herunterladen, mit eigener Update-Funktion und vollem Speicherzugriff
-- `play`: Google-Play-Version. Updates kommen über den Play Store, Ordner gibt der Nutzer einzeln frei
+- Zum Löschen von SMS wird Blitzputz kurz die SMS-App (`Phone.kt`), Android erlaubt es sonst nicht
 - Paketname `de.onemultimedia.oneclean` und `release.keystore` müssen bleiben, sonst bekommen installierte Apps keine Updates mehr.
 
 ## Neue Version veröffentlichen
