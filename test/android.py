@@ -1,0 +1,413 @@
+#!/usr/bin/env python3
+"""Bedient die App auf einem Emulator und prüft am Dateisystem, was gelöscht wurde und was erhalten blieb.
+
+Aufruf: android.py <OneClean-1.4.0.apk> <echte APK> <Test-APK 1.9.0> <Test-APK 1.9.1>
+"""
+import hashlib, http.server, json, os, random, re, struct, subprocess, sys, threading, time, traceback, zlib
+import xml.etree.ElementTree as ET
+
+OLD, REAL, V1, V2 = sys.argv[1:5]
+PKG = "de.onemultimedia.oneclean"
+OUT = "test/out"
+os.makedirs(OUT, exist_ok=True)
+EN = json.load(open("app/src/main/assets/i18n/en.json", encoding="utf-8"))
+results = []
+
+
+def adb(*a, check=False):
+    r = subprocess.run(["adb", *a], capture_output=True, text=True, timeout=180)
+    if check and r.returncode:
+        raise RuntimeError(f"adb {a}: {r.stdout}{r.stderr}")
+    return (r.stdout + r.stderr).strip()
+
+
+def sh(cmd):
+    return adb("shell", cmd)
+
+
+SDK = int(sh("getprop ro.build.version.sdk"))
+
+
+def T(key, *args):
+    s = EN[key]
+    for i, a in enumerate(args, 1):
+        s = s.replace(f"%{i}$s", str(a))
+    return s.replace("%%", "%")
+
+
+def nodes():
+    for _ in range(6):
+        sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
+        x = subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui.xml"], capture_output=True).stdout.decode("utf-8", "ignore")
+        if x.startswith("<?xml"):
+            return [n.attrib for n in ET.fromstring(x).iter("node")]
+        time.sleep(1)
+    return []
+
+
+def find(text, ns, exact=False):
+    for n in ns:
+        for v in (n["text"], n["content-desc"]):
+            if v and ((v == text) if exact else (text.lower() in v.lower())):
+                return n
+
+
+def wait(text, secs=30, exact=False):
+    end = time.time() + secs
+    ns = []
+    while time.time() < end:
+        ns = nodes()
+        n = find(text, ns, exact)
+        if n:
+            return n
+        w = find("Wait", ns, True)  # „App reagiert nicht“ eines Systemdienstes auf dem langsamen Emulator
+        if w:
+            touch(w)
+        time.sleep(0.7)
+    shot("fehler")
+    raise AssertionError(f"„{text}“ nicht gefunden. Sichtbar: {[x['text'] for x in ns if x['text']][:40]}")
+
+
+def touch(n):
+    a, b, c, d = map(int, re.findall(r"\d+", n["bounds"]))
+    sh(f"input tap {(a + c) // 2} {(b + d) // 2}")
+    time.sleep(0.8)
+
+
+W, H = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
+
+
+def tap(text, secs=30, exact=False):
+    touch(wait(text, secs, exact))
+
+
+def scroll_tap(text, exact=False):
+    for _ in range(14):
+        n = find(text, nodes(), exact)
+        if n:
+            y = int(re.findall(r"\d+", n["bounds"])[1])
+            if y < H * 0.88:
+                touch(n)
+                return
+        sh(f"input swipe {W // 2} {int(H * .7)} {W // 2} {int(H * .4)} 350")
+        time.sleep(0.6)
+    shot("fehler")
+    raise AssertionError(f"„{text}“ beim Scrollen nicht gefunden")
+
+
+def shot(name):
+    with open(f"{OUT}/{SDK}-{name}.png", "wb") as f:
+        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+
+
+def start():
+    sh(f"am force-stop {PKG}")
+    sh(f"am start -W -n {PKG}/.MainActivity")
+    time.sleep(1.5)
+
+
+def back():
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(1)
+
+
+def exists(p):
+    return sh(f"[ -e '{p}' ] && echo ja") == "ja"
+
+
+def png(path, seed, w=700, h=500):
+    r = random.Random(seed)
+    c = [r.randrange(256) for _ in range(6)]
+    raw = b"".join(b"\0" + b"".join(bytes(((c[0] * x // w + c[3]) & 255, (c[1] * y // h + c[4]) & 255, (c[2] + r.randrange(24)) & 255)) for x in range(w)) for y in range(h))
+    ch = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + ch(b"IDAT", zlib.compress(raw, 1)) + ch(b"IEND", b""))
+
+
+def push(local, remote, date=None):
+    sh(f"mkdir -p '{os.path.dirname(remote)}'")
+    adb("push", local, remote, check=True)
+    if date:
+        sh(f"touch -d '{date}T10:00:00' '{remote}'")
+
+
+def scan():
+    sh("content call --uri content://media --method scan_volume --arg external_primary")
+    time.sleep(3)
+
+
+S = "/sdcard"
+
+
+def seed():
+    for i in (1, 2, 3, 4, 5):
+        png(f"{OUT}/p{i}.png", i)
+    push(f"{OUT}/p1.png", f"{S}/DCIM/Camera/urlaub.png", "2025-05-01")
+    push(f"{OUT}/p1.png", f"{S}/Pictures/urlaub-kopie.png", "2025-06-01")
+    push(f"{OUT}/p1.png", f"{S}/Download/urlaub (1).png", "2025-07-01")
+    push(f"{OUT}/p2.png", f"{S}/DCIM/Camera/einzeln.png")
+    push(f"{OUT}/p3.png", f"{S}/Pictures/Screenshots/Screenshot_1.png")
+    push(f"{OUT}/p4.png", f"{S}/Pictures/Screenshots/Screenshot_2.png")
+    for name, text in (("a", "Reste"), ("b", "Rechnung 1"), ("c", "Rechnung 2")):
+        open(f"{OUT}/{name}.txt", "w").write(text * 5000)
+    push(f"{OUT}/a.txt", f"{S}/Download/abbruch.crdownload", "2025-01-01")
+    push(f"{OUT}/a.txt", f"{S}/Download/laeuft-noch.crdownload")
+    push(f"{OUT}/b.txt", f"{S}/Download/rechnung.pdf", "2025-01-01")
+    push(f"{OUT}/b.txt", f"{S}/Download/rechnung (1).pdf", "2025-02-01")
+    push(f"{OUT}/c.txt", f"{S}/Download/andere.pdf")
+    push(OLD, f"{S}/Download/OneClean-1.4.0.apk")
+    sh(f"mkdir -p {S}/Download/leer/tief {S}/Download/voll/leer2 {S}/Download/frisch; echo x > {S}/Download/voll/datei.xyz")
+    sh(f"touch -d 2025-01-01T10:00:00 {S}/Download/leer/tief {S}/Download/voll/leer2; touch -d 2025-01-01T10:00:00 {S}/Download/leer")
+    sh(f"dd if=/dev/zero of={S}/Download/abbild.iso bs=1048576 count=101")
+    scan()
+
+
+# ---------- Tests ----------
+
+def t_umstieg():
+    """OneClean 1.4.0 lässt sich mit der echten neuen APK aktualisieren (gleicher Paketname, Schlüssel, höhere Nummer)."""
+    adb("install", "-r", OLD, check=True)
+    start()
+    time.sleep(2)
+    adb("install", "-r", REAL, check=True)
+    start()
+    wait(T("OneClean heißt jetzt Blitzputz"))
+    shot("00-umstieg")
+    tap("OK", exact=True)
+    wait(T("Kostenlos und ohne Werbung"))
+    shot("01-start")
+
+
+def t_schnellpruefung():
+    adb("install", "-r", V1, check=True)
+    seed()
+    start()
+    tap(T("Jetzt prüfen"), exact=True)
+    if SDK >= 30:
+        wait(T("Zugriff auf den Speicher"))
+        shot("02-zugriff")
+        tap(T("Erlauben"), exact=True)
+        time.sleep(3)
+        sh(f"appops set --uid {PKG} MANAGE_EXTERNAL_STORAGE allow")
+        time.sleep(1)
+        if find(T("Ergebnis"), nodes()) is None and PKG not in sh("dumpsys activity activities | grep -m1 ResumedActivity"):
+            back()
+        if PKG not in sh("dumpsys activity activities | grep -m1 ResumedActivity"):
+            start()
+            tap(T("Jetzt prüfen"), exact=True)
+    else:
+        tap("Allow", exact=True)
+    wait(T("Ergebnis"), 60)
+    shot("03-ergebnis")
+    for g in ("Doppelte Fotos und Videos", "Temporäre Dateien und Logs", "Doppelte Dateien", "Installierte APK-Dateien"):
+        wait(T(g), 5)
+    tap(T("Doppelte Fotos und Videos"))
+    wait(T("Größte zuerst"))
+    time.sleep(1.5)
+    shot("04-doppelte")
+    back()
+    wait(T("Ergebnis"))  # Zurück-Taste führt zur Übersicht, nicht aus der App
+    scroll_tap(T("Jetzt bereinigen (%1$s)", "").split("(")[0].strip())
+    wait(T("Das lässt sich nicht rückgängig machen."))
+    shot("05-bestaetigung")
+    assert exists(f"{S}/Pictures/urlaub-kopie.png"), "vor der Bestätigung gelöscht"
+    tap(T("Ja, löschen"))
+    wait("OK", 60, exact=True)
+    shot("06-fertig")
+    tap("OK", exact=True)
+    weg = ["Pictures/urlaub-kopie.png", "Download/urlaub (1).png", "Download/abbruch.crdownload", "Download/rechnung (1).pdf", "Download/OneClean-1.4.0.apk", "Download/leer", "Download/voll/leer2"]
+    da = ["DCIM/Camera/urlaub.png", "DCIM/Camera/einzeln.png", "Pictures/Screenshots/Screenshot_1.png", "Download/laeuft-noch.crdownload", "Download/rechnung.pdf", "Download/andere.pdf", "Download/frisch", "Download/voll/datei.xyz", "Download/abbild.iso", "Pictures", "DCIM"]
+    falsch = [f"noch da: {p}" for p in weg if exists(f"{S}/{p}")] + [f"FEHLT: {p}" for p in da if not exists(f"{S}/{p}")]
+    assert not falsch, falsch
+
+
+def t_einzelauswahl():
+    """Downloads: eine große Datei auswählen und löschen, der Rest bleibt."""
+    start()
+    scroll_tap(T("Downloads aufräumen"))
+    tap(T("Große Dateien (über 100 MB)"), 40)
+    wait("abbild.iso")
+    tap(T("%1$s löschen", 0), exact=True)  # ohne Auswahl passiert nichts
+    assert exists(f"{S}/Download/abbild.iso")
+    tap("abbild.iso")
+    shot("07-auswahl")
+    tap(T("%1$s löschen (%2$s)", 1, "101.0 MB"))
+    tap(T("Ja, löschen"))
+    tap("OK", 60, exact=True)
+    assert not exists(f"{S}/Download/abbild.iso") and exists(f"{S}/Download/andere.pdf")
+
+
+def t_nur_fotos():
+    """Ohne vollen Speicherzugriff: Android fragt beim Löschen selbst nach."""
+    if SDK >= 30:
+        sh(f"appops set --uid {PKG} MANAGE_EXTERNAL_STORAGE deny")
+        for p in ("READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO", "READ_EXTERNAL_STORAGE"):
+            sh(f"pm grant {PKG} android.permission.{p}")
+        time.sleep(1)
+    start()
+    scroll_tap(T("Screenshots"), exact=True)
+    wait("Screenshot_1.png", 40)
+    tap(T("Alle auswählen"))
+    time.sleep(1)
+    shot("08-screenshots")
+    tap(T("%1$s löschen (%2$s)", 2, "").split("(")[0].strip())
+    tap(T("Ja, löschen"))
+    if SDK >= 30:
+        wait("Allow", 20, exact=True)
+        shot("09-android-fragt")
+        tap("Allow", exact=True)
+    tap("OK", 60, exact=True)
+    assert not exists(f"{S}/Pictures/Screenshots/Screenshot_1.png"), "Screenshot noch da"
+    assert exists(f"{S}/DCIM/Camera/einzeln.png")
+    if SDK >= 30:
+        sh(f"appops set --uid {PKG} MANAGE_EXTERNAL_STORAGE allow")
+
+
+def t_kalender():
+    for p in ("READ_CALENDAR", "WRITE_CALENDAR"):
+        sh(f"pm grant {PKG} android.permission.{p}")
+    sync = "caller_is_syncadapter=true&account_name=test&account_type=LOCAL"
+    sh(f"content insert --uri 'content://com.android.calendar/calendars?{sync}' --bind account_name:s:test --bind account_type:s:LOCAL --bind name:s:Test --bind calendar_displayName:s:Test --bind calendar_color:i:255 --bind calendar_access_level:i:700 --bind ownerAccount:s:test --bind visible:i:1 --bind sync_events:i:1")
+    cal = re.findall(r"_id=(\d+)", sh("content query --uri content://com.android.calendar/calendars --projection _id"))[-1]
+    now = int(time.time() * 1000)
+
+    def ev(title, start, extra=""):
+        sh(f"content insert --uri content://com.android.calendar/events --bind calendar_id:i:{cal} --bind title:s:{title} --bind dtstart:l:{start} --bind eventTimezone:s:UTC " + (extra or f"--bind dtend:l:{start + 3600000}"))
+    for _ in range(3):
+        ev("Zahnarzt", now + 86400000)
+    ev("Uralt", now - 800 * 86400000)
+    ev("Neu", now + 2 * 86400000)
+    for _ in range(2):
+        ev("Serie", now - 900 * 86400000, "--bind duration:s:PT1H --bind rrule:s:FREQ=WEEKLY")
+    titles = lambda: sorted(re.findall(r"title=(\w+)", sh("content query --uri content://com.android.calendar/events --projection title --where 'deleted=0'")))
+    assert titles().count("Zahnarzt") == 3, f"Testtermine fehlen: {titles()}"
+    start()
+    scroll_tap(T("Kalender aufräumen"))
+    tap(T("Doppelte Termine"), 30)
+    wait("Zahnarzt")
+    shot("10-kalender")
+    tap(T("%1$s löschen", 2), exact=True)
+    tap(T("Ja, löschen"))
+    tap("OK", 40, exact=True)
+    t = titles()
+    assert t.count("Zahnarzt") == 1 and t.count("Uralt") == 1 and t.count("Neu") == 1 and t.count("Serie") == 2, t
+
+
+def t_apps_und_cache():
+    sh(f"appops set {PKG} GET_USAGE_STATS allow")
+    start()
+    scroll_tap(T("App-Zwischenspeicher"))
+    wait(T("App-Zwischenspeicher"), 40)
+    wait("B", 20)
+    shot("11-cache")
+    if SDK >= 30:
+        tap(T("Alle leeren"), exact=True)
+        time.sleep(2)
+        shot("12-cache-android")
+        ns = nodes()
+        n = next((x for x in ns if x["resource-id"] == "android:id/button1"), None)
+        assert n, f"Android-Abfrage zum Leeren fehlt: {[x['text'] for x in ns if x['text']]}"
+        touch(n)
+        wait(T("App-Zwischenspeicher"), 40)
+    start()
+    scroll_tap(T("Ungenutzte Apps"))
+    wait(T("Apps, die du seit 30 Tagen nicht geöffnet hast, nach Größe sortiert. Deinstalliert wird nur, wenn du es bestätigst.")[:30], 40)
+    start()
+    scroll_tap(T("Geräte-Check"))
+    wait(T("Arbeitsspeicher"))
+    shot("13-geraet")
+
+
+def t_update():
+    """Die App findet eine neue Version, lädt sie, prüft sie und installiert sie."""
+    data = open(V2, "rb").read()
+
+    class H_(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = json.dumps({"tag_name": "v1.9.1", "assets": [{"name": "Blitzputz.apk", "browser_download_url": "http://10.0.2.2:8098/x.apk", "digest": "sha256:" + H_.sha}]}).encode() if self.path != "/x.apk" else data
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+    H_.sha = "0" * 64
+    srv = http.server.ThreadingHTTPServer(("0.0.0.0", 8098), H_)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    version = lambda: re.search(r"versionName=(\S+)", sh(f"dumpsys package {PKG}")).group(1)
+    sh(f"appops set {PKG} REQUEST_INSTALL_PACKAGES allow")
+    assert version() == "1.9.0"
+    start()
+    wait(T("Update %1$s ist da", "1.9.1"))
+    shot("14-update")
+    tap(T("Update %1$s ist da", "1.9.1"))
+    tap(T("Installieren"), exact=True)
+    wait(T("Das Update konnte nicht geladen werden."), 40)  # falsche Prüfsumme muss abgelehnt werden
+    tap("OK", exact=True)
+    assert version() == "1.9.0"
+    H_.sha = hashlib.sha256(data).hexdigest()
+    start()
+    tap(T("Update %1$s ist da", "1.9.1"))
+    tap(T("Installieren"), exact=True)
+    for _ in range(40):
+        if version() == "1.9.1":
+            break
+        n = next((x for x in nodes() if x["package"] != PKG and x["text"].lower() in ("update", "install")), None)
+        if n:
+            shot("15-android-installiert")
+            touch(n)
+        time.sleep(1)
+    assert version() == "1.9.1", version()
+    start()
+    wait(T("Kostenlos und ohne Werbung"))
+    assert not find(T("Update %1$s ist da", "1.9.1"), nodes()), "Update wird nach der Installation weiter angeboten"
+    srv.shutdown()
+
+
+def t_sprache_dunkel():
+    sh("cmd uimode night yes")
+    start()
+    scroll_tap("Sprache / Language")
+    tap("Deutsch", exact=True)
+    time.sleep(2)
+    wait("Kostenlos und ohne Werbung")
+    shot("16-dunkel")
+    sh("cmd uimode night no")
+    start()
+    wait("Kostenlos und ohne Werbung")
+    shot("17-deutsch")
+    scroll_tap("Downloads aufräumen")
+    wait("Zurück", 40)
+    shot("18-downloads-deutsch")
+
+
+def t_kein_absturz():
+    log = adb("logcat", "-d", "-b", "crash")
+    assert PKG not in log, log[-1500:]
+
+
+adb("root")
+time.sleep(3)
+adb("wait-for-device")
+sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0")
+sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+bad = 0
+for f in (t_umstieg, t_schnellpruefung, t_einzelauswahl, t_nur_fotos, t_kalender, t_apps_und_cache, t_update, t_sprache_dunkel, t_kein_absturz):
+    t0 = time.time()
+    try:
+        f()
+        line = f"OK      {f.__name__[2:]} ({time.time() - t0:.0f} s)"
+    except Exception as e:
+        bad += 1
+        shot("fehler-" + f.__name__[2:])
+        line = f"FEHLER  {f.__name__[2:]}: {e}"
+        if not isinstance(e, AssertionError):
+            line += "\n" + traceback.format_exc()
+        print("::error::" + line.replace("\n", "%0A")[:3000])
+    print(line, flush=True)
+    results.append(line)
+open(f"{OUT}/{SDK}-ergebnis.txt", "w").write("\n".join(results) + "\n" + ("" if not bad else adb("logcat", "-d", "-t", "400", "*:W")))
+for p in os.listdir(OUT):
+    if not p.startswith(str(SDK)):
+        os.remove(f"{OUT}/{p}")
+sys.exit(1 if bad else 0)

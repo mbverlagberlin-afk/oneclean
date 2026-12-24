@@ -1,12 +1,17 @@
-# OneClean
+# Blitzputz
 
-Android-App von OneMultimedia (OneBerlin Media): Kalender und Speicher aufräumen, ungenutzte Apps finden.
-Kostenlos mit allen Funktionen, finanziert durch gekennzeichnete Awin-Partnerwerbung. Die Kalender-, Speicher- und App-Daten bleiben auf dem Gerät.
+Kostenlose Android-App von OneBerlinMedia zum Aufräumen: Fotos, Videos, Downloads, Apps, Zwischenspeicher und Kalender.
+Ohne Werbung, ohne Pro-Version, ohne Tracking. Bis Version 1.4.0 hieß die App OneClean.
 
-- Kostenlos: alle Funktionen (doppelte und alte Termine löschen, Speicher aufräumen, ungenutzte Apps ansehen und deinstallieren), mit Partnerwerbung
-- Pro (3,99 € einmalig): dieselben Funktionen ohne Werbung
+## Aufbau
+- `direct`: APK zum Herunterladen, mit eigener Update-Funktion und vollem Speicherzugriff
+- `play`: Google-Play-Version. Updates kommen über den Play Store, Ordner gibt der Nutzer einzeln frei
+- Paketname `de.onemultimedia.oneclean` und `release.keystore` müssen bleiben, sonst bekommen installierte Apps keine Updates mehr.
 
-Werbung: Die Banner stehen in `ads.json` (Originalbanner aus dem Awin-Konto) und lassen sich ohne App-Update ändern. Nur https-Adressen, mit Pro wird nichts geladen.
+## Neue Version veröffentlichen
+1. `VERSION` und `CHANGELOG.md` anpassen und auf `main` bringen
+2. Tag setzen, z. B. `v2.0.1`. GitHub baut, testet auf Android 10, 14 und 16 und veröffentlicht nur bei bestandenem Test.
+   Installierte Apps bieten das Update beim nächsten Start an.
 
-Bauen: GitHub Actions (`Build`). Mit `release_tag` (z. B. `v0.1.0`) wird die APK als Release veröffentlicht.
-Hinweis: `release.keystore` signiert die Test-/Direktdownload-Versionen.
+## Texte
+Der Quelltext ist Deutsch, Übersetzungen liegen in `app/src/main/assets/i18n`. `python3 tools/texte.py` findet fehlende Texte.

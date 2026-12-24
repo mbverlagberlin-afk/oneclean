@@ -1,175 +1,152 @@
 package de.onemultimedia.oneclean
 
 import android.app.AppOpsManager
+import android.app.usage.StorageStatsManager
 import android.app.usage.UsageStatsManager
-import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.net.Uri
+import android.media.MediaScannerConnection
+import android.os.Build
 import android.os.Process
-import android.provider.CalendarContract
+import android.os.storage.StorageManager
+import android.provider.CalendarContract.Events
 import android.provider.DocumentsContract
 import java.io.File
+import java.text.DateFormat
+import java.util.Date
+import java.util.TimeZone
 
-/** Kalender: doppelte und alte Termine finden und löschen. Serientermine bleiben unberührt. */
+/** Kalender: doppelte und alte Termine. Serientermine und schreibgeschützte Kalender (Feiertage) bleiben unberührt. */
 object CalendarCleaner {
-    data class Event(val id: Long, val title: String, val start: Long, val end: Long)
+    class Result(val groups: List<Group>, val total: Int)
 
-    data class Result(val duplicates: List<Event>, val old: List<Event>, val total: Int)
-
-    private const val YEAR_MS = 365L * 24 * 3600 * 1000
-
-    fun scan(cr: ContentResolver, now: Long = System.currentTimeMillis()): Result {
-        val projection = arrayOf(
-            CalendarContract.Events._ID,
-            CalendarContract.Events.TITLE,
-            CalendarContract.Events.DTSTART,
-            CalendarContract.Events.DTEND,
-            CalendarContract.Events.ALL_DAY,
-            CalendarContract.Events.RRULE,
+    fun scan(ctx: Context): Result? {
+        val cols = arrayOf(
+            Events._ID, Events.TITLE, Events.DTSTART, Events.DTEND, Events.ALL_DAY, Events.RRULE, Events.RDATE,
+            Events.ORIGINAL_ID, Events.CALENDAR_ID, Events.EVENT_LOCATION, Events.DESCRIPTION, Events.CALENDAR_DISPLAY_NAME,
         )
-        val seen = HashSet<String>()
-        val dups = ArrayList<Event>()
-        val old = ArrayList<Event>()
+        val limit = System.currentTimeMillis() - 365L * 86400_000
+        val seen = HashMap<String, Entry>()
+        val dups = ArrayList<Entry>()
+        val old = ArrayList<Entry>()
         var total = 0
-        cr.query(
-            CalendarContract.Events.CONTENT_URI, projection,
-            "${CalendarContract.Events.DELETED}=0", null,
-            "${CalendarContract.Events.DTSTART} ASC",
-        )?.use { c ->
+        val cursor = ctx.contentResolver.query(
+            Events.CONTENT_URI, cols, "${Events.DELETED}=0 AND ${Events.CALENDAR_ACCESS_LEVEL}>=${Events.CAL_ACCESS_CONTRIBUTOR}",
+            null, "${Events.DTSTART} ASC, ${Events._ID} ASC",
+        ) ?: return null
+        cursor.use { c ->
             while (c.moveToNext()) {
                 total++
-                val rrule = c.getString(5)
-                if (!rrule.isNullOrEmpty()) continue // Serientermine nie anfassen
-                val title = c.getString(1) ?: ""
+                if (!c.getString(5).isNullOrEmpty() || !c.getString(6).isNullOrEmpty() || !c.isNull(7)) continue
+                val title = c.getString(1)?.trim().orEmpty()
                 val start = c.getLong(2)
                 val end = if (c.isNull(3)) start else c.getLong(3)
-                val ev = Event(c.getLong(0), title, start, end)
-                val key = "${title.trim().lowercase()}|$start|$end|${c.getInt(4)}"
-                if (!seen.add(key)) {
-                    dups.add(ev)
-                } else if (end < now - YEAR_MS) {
-                    old.add(ev)
+                val allDay = c.getInt(4) == 1
+                val fmt = if (allDay) DateFormat.getDateInstance(DateFormat.MEDIUM).apply { timeZone = TimeZone.getTimeZone("UTC") }
+                else DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                val uri = ContentUris.withAppendedId(Events.CONTENT_URI, c.getLong(0))
+                val info = fmt.format(Date(start)) + " · " + c.getString(11).orEmpty()
+                val key = listOf(c.getLong(8), title.lowercase(), start, end, allDay, c.getString(9).orEmpty().trim(), c.getString(10).orEmpty().trim()).joinToString("\u0001")
+                val name = title.ifEmpty { tr("Ohne Titel") }
+                val original = seen[key]
+                val e = Entry(name, 0, start, Kind.EVENT, uri, info = info, keep = original)
+                if (original != null) dups.add(e) else {
+                    seen[key] = e
+                    if (end < limit) old.add(e)
                 }
             }
         }
-        return Result(dups, old, total)
-    }
-
-    fun delete(cr: ContentResolver, events: List<Event>): Int {
-        var n = 0
-        for (e in events) {
-            n += cr.delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, e.id), null, null)
-        }
-        return n
-    }
-}
-
-/** Speicher: in einem vom Nutzer gewählten Ordner alte APKs, Temp-Dateien, große Dateien und leere Ordner finden. */
-object StorageCleaner {
-    enum class Kind(val label: String) {
-        APK(tr("Alte APK-Dateien")),
-        TEMP(tr("Temporäre Dateien und Logs")),
-        LARGE(tr("Große Dateien (über 100 MB)")),
-        EMPTY(tr("Leere Ordner")),
-    }
-
-    data class Item(val uri: Uri, val name: String, val size: Long, val kind: Kind)
-
-    private const val LARGE = 100L * 1024 * 1024
-    private val TEMP_EXT = setOf("tmp", "temp", "log", "bak", "crdownload", "part")
-
-    fun scan(cr: ContentResolver, tree: Uri): List<Item> {
-        val out = ArrayList<Item>()
-        val root = DocumentsContract.getTreeDocumentId(tree)
-        walk(cr, tree, root, out, 0)
-        return out
-    }
-
-    private fun walk(cr: ContentResolver, tree: Uri, docId: String, out: MutableList<Item>, depth: Int): Boolean {
-        if (depth > 8) return false
-        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId)
-        val proj = arrayOf(
-            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
-            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
-            DocumentsContract.Document.COLUMN_MIME_TYPE,
-            DocumentsContract.Document.COLUMN_SIZE,
+        return Result(
+            listOf(
+                Group("👯", tr("Doppelte Termine"), tr("Das älteste Exemplar bleibt erhalten."), dups, safe = true),
+                Group("🕰", tr("Alte Termine (älter als 1 Jahr)"), tr("Du entscheidest, was gelöscht wird."), old),
+            ).filter { it.entries.isNotEmpty() }, total,
         )
-        var count = 0
-        cr.query(children, proj, null, null, null)?.use { c ->
-            while (c.moveToNext()) {
-                count++
-                val id = c.getString(0)
-                val name = c.getString(1) ?: continue
-                val mime = c.getString(2)
-                val size = if (c.isNull(3)) 0L else c.getLong(3)
-                val uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
-                if (mime == DocumentsContract.Document.MIME_TYPE_DIR) {
-                    val hasChildren = walk(cr, tree, id, out, depth + 1)
-                    if (!hasChildren) out.add(Item(uri, name, 0, Kind.EMPTY))
-                } else {
-                    val ext = name.substringAfterLast('.', "").lowercase()
-                    when {
-                        ext == "apk" -> out.add(Item(uri, name, size, Kind.APK))
-                        ext in TEMP_EXT -> out.add(Item(uri, name, size, Kind.TEMP))
-                        size >= LARGE -> out.add(Item(uri, name, size, Kind.LARGE))
-                    }
-                }
-            }
-        }
-        return count > 0
-    }
-
-    fun delete(cr: ContentResolver, items: List<Item>): Int {
-        var n = 0
-        for (i in items) {
-            try {
-                if (DocumentsContract.deleteDocument(cr, i.uri)) n++
-            } catch (_: Exception) {
-            }
-        }
-        return n
     }
 }
 
-/** Apps: lange nicht genutzte Apps mit Größe anzeigen und die Deinstallation anstoßen. */
-object AppCleaner {
-    data class App(val pkg: String, val label: String, val sizeBytes: Long, val daysUnused: Int)
+/** Löscht ausgewählte Einträge und meldet nur zurück, was wirklich weg ist. */
+object Deleter {
+    /** Kopien nur löschen, solange ihr Original noch da ist und nicht im selben Durchgang mitgelöscht wird. */
+    fun protectOriginals(ctx: Context, items: List<Entry>): List<Entry> {
+        val unique = items.distinctBy { it.key }
+        val keys = unique.mapTo(HashSet()) { it.key }
+        return unique.filter { it.keep == null || (it.keep.key !in keys && exists(ctx, it.keep)) }
+    }
 
+    private fun exists(ctx: Context, e: Entry): Boolean = try {
+        when {
+            e.kind == Kind.EVENT -> ctx.contentResolver.query(e.uri!!, arrayOf(Events.DELETED), null, null, null)?.use { it.moveToFirst() && it.getInt(0) == 0 } == true
+            e.uri != null -> ctx.contentResolver.openFileDescriptor(e.uri, "r")?.use { true } == true
+            else -> File(e.path!!).exists()
+        }
+    } catch (_: Exception) { false }
+
+    fun delete(ctx: Context, items: List<Entry>, job: Job): List<Entry> {
+        val done = ArrayList<Entry>()
+        items.forEachIndexed { i, e ->
+            val ok = try {
+                when (e.kind) {
+                    Kind.IMAGE, Kind.VIDEO, Kind.EVENT -> ctx.contentResolver.delete(e.uri!!, null, null) > 0
+                    Kind.DOC -> DocumentsContract.deleteDocument(ctx.contentResolver, e.uri!!)
+                    Kind.FILE -> File(e.path!!).delete()
+                    Kind.FOLDER -> deleteEmpty(File(e.path!!))
+                }
+            } catch (_: Exception) { false }
+            if (ok) done.add(e)
+            if (i % 20 == 0) job.progress("${(i + 1) * 100 / items.size} %")
+        }
+        if (Build.VERSION.SDK_INT < 30) {
+            val paths = done.filter { it.kind == Kind.FILE }.mapNotNull { it.path }
+            if (paths.isNotEmpty()) MediaScannerConnection.scanFile(ctx, paths.toTypedArray(), null, null)
+        }
+        return done
+    }
+
+    /** Entfernt nur Ordner. Liegt inzwischen doch eine Datei darin, schlägt delete() fehl und sie bleibt erhalten. */
+    private fun deleteEmpty(dir: File): Boolean {
+        dir.listFiles()?.forEach { if (it.isDirectory) deleteEmpty(it) }
+        return dir.delete()
+    }
+}
+
+/** Installierte Apps: Größe, letzte Nutzung und Zwischenspeicher. Braucht den Zugriff auf Nutzungsdaten. */
+object AppCleaner {
+    class App(val pkg: String, val label: String, val size: Long, val cache: Long, val daysUnused: Int, val system: Boolean)
+
+    @Suppress("DEPRECATION")
     fun hasUsageAccess(ctx: Context): Boolean {
         val ops = ctx.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-        @Suppress("DEPRECATION")
-        val mode = ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName)
-        return mode == AppOpsManager.MODE_ALLOWED
+        return ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), ctx.packageName) == AppOpsManager.MODE_ALLOWED
     }
 
-    fun scan(ctx: Context, minDays: Int = 30): List<App> {
+    fun scan(ctx: Context): List<App> {
         val pm = ctx.packageManager
         val usm = ctx.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val ssm = ctx.getSystemService(Context.STORAGE_STATS_SERVICE) as StorageStatsManager
         val now = System.currentTimeMillis()
-        val stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_YEARLY, now - 365L * 86400000, now)
-        val lastUsed = HashMap<String, Long>()
-        for (s in stats) {
-            val prev = lastUsed[s.packageName] ?: 0L
-            if (s.lastTimeUsed > prev) lastUsed[s.packageName] = s.lastTimeUsed
-        }
+        val used = usm.queryAndAggregateUsageStats(now - 365L * 86400_000, now)
         val launch = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val pkgs = pm.queryIntentActivities(launch, 0).map { it.activityInfo.packageName }.toSet()
-        val result = ArrayList<App>()
-        for (p in pkgs) {
-            if (p == ctx.packageName) continue
-            val info = try { pm.getApplicationInfo(p, 0) } catch (_: Exception) { continue }
-            if (info.flags and ApplicationInfo.FLAG_SYSTEM != 0) continue
-            val last = lastUsed[p] ?: 0L
-            val days = if (last == 0L) 365 else ((now - last) / 86400000L).toInt()
-            if (days < minDays) continue
-            val size = try { File(info.sourceDir).length() } catch (_: Exception) { 0L }
-            result.add(App(p, pm.getApplicationLabel(info).toString(), size, days))
+        return pm.queryIntentActivities(launch, 0).map { it.activityInfo.packageName }.distinct().filter { it != ctx.packageName }.mapNotNull { p ->
+            try {
+                val pi = pm.getPackageInfo(p, 0)
+                val ai = pi.applicationInfo ?: return@mapNotNull null
+                val st = ssm.queryStatsForPackage(StorageManager.UUID_DEFAULT, p, Process.myUserHandle())
+                // Frisch installierte Apps gelten nicht als ungenutzt
+                val last = maxOf(used[p]?.lastTimeUsed ?: 0L, pi.firstInstallTime)
+                val days = ((now - last) / 86400_000L).toInt().coerceIn(0, 365)
+                App(p, pm.getApplicationLabel(ai).toString(), st.appBytes + st.dataBytes, st.cacheBytes, days, ai.flags and ApplicationInfo.FLAG_SYSTEM != 0)
+            } catch (_: Exception) { null }
         }
-        return result.sortedByDescending { it.sizeBytes }
     }
+
+    /** Zwischenspeicher aller Apps zusammen; -1, wenn unbekannt. */
+    fun totalCache(ctx: Context): Long = try {
+        if (!hasUsageAccess(ctx)) -1 else (ctx.getSystemService(Context.STORAGE_STATS_SERVICE) as StorageStatsManager)
+            .queryStatsForUser(StorageManager.UUID_DEFAULT, Process.myUserHandle()).cacheBytes
+    } catch (_: Exception) { -1 }
 }
 
 fun formatSize(bytes: Long): String = when {

@@ -3,3 +3,7 @@ build/
 local.properties
 *.iml
 .idea/
+test/out/
+dist/
+testapk/
+__pycache__/

@@ -11,6 +11,7 @@ import java.util.Locale
  */
 object I18n {
     private var map: Map<String, String> = emptyMap()
+    private var english: Map<String, String> = emptyMap()
     @Volatile private var locale: Locale = Locale.GERMAN
     @Volatile var rtl: Boolean = false
         private set
@@ -43,6 +44,12 @@ object I18n {
     }
 
     fun init(ctx: Context) {
+        english = load(ctx, "en") ?: emptyMap()
+        select(ctx)
+        if (map.isEmpty()) english = emptyMap() // Deutsch: der Schlüssel ist schon der Text
+    }
+
+    private fun select(ctx: Context) {
         val forced = choice(ctx)
         if (forced != "auto" && LANGS.any { it.first == forced }) {
             locale = Locale.forLanguageTag(forced)
@@ -75,7 +82,7 @@ object I18n {
     } catch (_: Exception) { null }
 
     fun t(key: String, vararg a: Any?): String {
-        val s = map[key] ?: key
+        val s = map[key] ?: english[key] ?: key
         return if (a.isEmpty()) s else try { String.format(locale, s, *a) } catch (_: Exception) { String.format(Locale.GERMAN, key, *a) }
     }
 }

@@ -1,3 +1,9 @@
 <resources>
-    <color name="ic_background">#F4F5F7</color>
+    <color name="page">#F3F7FA</color>
+    <color name="card">#FFFFFF</color>
+    <color name="ink">#12304F</color>
+    <color name="muted">#566275</color>
+    <color name="accent">#0B7F74</color>
+    <color name="tint">#DFF3F0</color>
+    <color name="danger">#B3261E</color>
 </resources>

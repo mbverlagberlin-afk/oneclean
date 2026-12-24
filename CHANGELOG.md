@@ -1,0 +1,11 @@
+## Blitzputz 2.0.0 (bisher OneClean)
+
+- Neuer Name, neues Symbol, neue Oberfläche, auch in dunkel
+- Komplett kostenlos: keine Werbung, kein Pro, kein Tracking
+- Jede Datei einzeln auswählbar, Fotos und Videos mit Vorschaubild
+- Downloads und ganzer Speicher: doppelte Dateien, Reste, APK-Dateien, leere Ordner, alte Downloads
+- App-Zwischenspeicher aller Apps auf einmal leeren (ab Android 11)
+- Screenshots gelten nicht mehr als Müll, du entscheidest selbst
+- Löschen funktioniert jetzt auch auf Android 8 bis 10
+- Zurück-Taste führt zurück statt aus der App
+- Updates: Knopf „Nach Updates suchen“, geprüfte Downloads, automatische Suche abschaltbar

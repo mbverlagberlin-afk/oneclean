@@ -5,680 +5,653 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
-import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.storage.StorageManager
+import android.provider.MediaStore
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
-import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 
 class MainActivity : Activity() {
-
-    private val navy = Color.parseColor("#12304F")
-    private val teal = Color.parseColor("#2EC4B6")
-    private val grey = Color.parseColor("#5B6678")
-
     private lateinit var prefs: SharedPreferences
+    private lateinit var ui: Ui
+    private lateinit var root: FrameLayout
     private lateinit var content: LinearLayout
-    private var pendingAfterPermission: (() -> Unit)? = null
 
-    private val keyRe = Regex("^[A-Z0-9]{4,8}(-[A-Z0-9]{4,8}){2,5}$")
-    private val isPro: Boolean get() = prefs.getString("pro_key", null) != null
+    /** Offene Ansichten. Jede zeichnet sich aus vorhandenen Ergebnissen neu, „Zurück“ braucht also keine neue Suche. */
+    private val screens = ArrayList<() -> Unit>()
+    private var job: Job? = null
+    private var update: Updater.Update? = null
+
+    /** Wird beim Zurückkehren aus den Einstellungen fortgesetzt, sobald die Bedingung erfüllt ist. */
+    private var waiting: Pair<() -> Boolean, () -> Unit>? = null
+    private var onReturn: (() -> Unit)? = null
+    private var afterPermission: ((Boolean) -> Unit)? = null
+    private var afterResult: ((Int, Intent?) -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         I18n.init(this)
         prefs = getSharedPreferences("oneclean", Context.MODE_PRIVATE)
-        val scroll = ScrollView(this)
-        content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(32))
+        ui = Ui(this)
+        root = FrameLayout(this).apply {
+            setBackgroundColor(ui.page)
+            layoutDirection = if (I18n.rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            // Ab Android 15 zeichnen Apps hinter Status- und Navigationsleiste
+            setOnApplyWindowInsetsListener { v, i ->
+                @Suppress("DEPRECATION")
+                v.setPadding(i.systemWindowInsetLeft, i.systemWindowInsetTop, i.systemWindowInsetRight, i.systemWindowInsetBottom)
+                i
+            }
         }
-        scroll.addView(content)
-        scroll.layoutDirection = if (I18n.rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
-        // Android 15: Inhalt nicht unter Status- und Navigationsleiste zeichnen
-        scroll.setOnApplyWindowInsetsListener { v, insets ->
-            @Suppress("DEPRECATION")
-            v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
-            insets
-        }
-        setContentView(scroll)
-        showHome()
-        Thread {
-            val u = Updater.check(this)
-            if (u != null) runOnUiThread { update = u; showHome() }
-        }.start()
-        if (!isPro) Thread { Ads.refresh(this) }.start()
+        setContentView(root)
+        go { showHome() }
+        welcomeAfterUpdate()
+        if (Updater.ENABLED && prefs.getBoolean("auto_update", true)) searchUpdate(manual = false)
     }
 
-    /** Gekennzeichnete Partnerwerbung (Awin) am Ende einer Ansicht, nie neben Lösch-Schaltflächen. Mit Pro: keine. */
-    private fun adSlot() {
-        if (isPro) return
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            visibility = View.GONE
+    override fun onDestroy() {
+        job?.cancelled = true
+        super.onDestroy()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val w = waiting
+        if (w != null && w.first()) { waiting = null; w.second(); return }
+        onReturn?.let { onReturn = null; it() }
+    }
+
+    // ---------- Navigation ----------
+
+    private var backCallback: Any? = null
+
+    private fun go(screen: () -> Unit) { screens.add(screen); render() }
+
+    /** Ersetzt die aktuelle Ansicht, z. B. nach einer neuen Suche. */
+    private fun replace(screen: () -> Unit) { screens[screens.lastIndex] = screen; render() }
+
+    private fun render() { screens.last()(); updateBack() }
+
+    private fun goBack() {
+        val j = job
+        if (j != null) {
+            if (!j.cancellable) return
+            j.cancelled = true
+            job = null
+            render()
+            return
         }
-        box.addView(TextView(this).apply {
-            text = tr("Anzeige"); textSize = 11f; setTextColor(grey); gravity = Gravity.CENTER
-        })
-        val img = android.widget.ImageView(this).apply {
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+        waiting = null
+        onReturn = null
+        if (screens.size > 1) { screens.removeAt(screens.lastIndex); render() } else finish()
+    }
+
+    @Deprecated("Bis Android 12")
+    override fun onBackPressed() = goBack()
+
+    /** Ab Android 13 meldet das System die Zurück-Geste über einen Callback. Auf der Startseite schließt Android die App selbst. */
+    private fun updateBack() {
+        if (Build.VERSION.SDK_INT < 33) return
+        val need = screens.size > 1 || job != null
+        val cb = backCallback as OnBackInvokedCallback?
+        if (need && cb == null) {
+            backCallback = OnBackInvokedCallback { goBack() }.also {
+                onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, it)
+            }
+        } else if (!need && cb != null) {
+            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(cb)
+            backCallback = null
         }
-        box.addView(img, LinearLayout.LayoutParams(dp(300), dp(250)).apply { topMargin = dp(4) })
-        content.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
+    }
+
+    /** Führt [task] im Hintergrund aus und zeigt so lange den Fortschritt. [done] bekommt null, wenn etwas schiefging. */
+    private fun <T> work(msg: String, cancellable: Boolean = true, task: (Job) -> T, done: (T?) -> Unit) {
+        job?.cancelled = true
+        val j = Job(cancellable)
+        job = j
+        root.removeAllViews()
+        val status = ui.label("", 15f, ui.muted).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(ui.dp(32), 0, ui.dp(32), 0) }
+        col.addView(ProgressBar(this), LinearLayout.LayoutParams(ui.dp(72), ui.dp(72)))
+        col.addView(ui.label(msg, 18f, ui.ink, true).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, ui.dp(20), 0, ui.dp(6)) })
+        col.addView(status)
+        if (cancellable) col.addView(ui.button(tr("Abbrechen"), primary = false) { goBack() }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(28) })
+        root.addView(col, FrameLayout.LayoutParams(-1, -1))
+        updateBack()
+        j.progress = { runOnUiThread { status.text = it } }
         Thread {
-            val ad = Ads.pick()
-            val bmp = Ads.bitmap(ad) ?: return@Thread
+            val r = try { task(j) } catch (_: Throwable) { null }
             runOnUiThread {
-                if (box.parent == null) return@runOnUiThread
-                img.setImageBitmap(bmp)
-                img.contentDescription = tr("Anzeige: %1\$s", ad.alt)
-                img.setOnClickListener {
-                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ad.click))) } catch (_: Exception) {}
-                }
-                box.visibility = View.VISIBLE
+                if (!j.cancelled && !isDestroyed) { if (job === j) job = null; done(r); updateBack() }
             }
         }.start()
     }
 
-    private var update: Updater.Update? = null
-
-    private fun startUpdate(u: Updater.Update) {
-        Updater.begin(this, u, { busy(it) }) {
-            toast(tr("Das Update konnte nicht geladen werden.")); showHome()
-        }
-    }
-
-    // ---------- Ansichten ----------
-
-    private var lastFullAd = 0L
-    private var screenCount = 0
-
-    /** Vollbild-Anzeige zwischen den Ansichten (nach jeder zweiten Ergebnisansicht), nie bei einer Lösch-Bestätigung, sofort schließbar. Mit Pro nie. */
-    private fun maybeFullScreenAd() {
-        if (isPro || isFinishing) return
-        // jede zweite Ansicht, mit mindestens 15 Sekunden Abstand
-        screenCount++
-        if (screenCount % 2 != 0) return
-        if (System.currentTimeMillis() - lastFullAd < 15_000L) return
-        lastFullAd = System.currentTimeMillis()
-        Thread {
-            val ad = Ads.pickBig()
-            val bmp = Ads.bitmap(ad) ?: return@Thread
-            runOnUiThread {
-                if (isFinishing) return@runOnUiThread
-                val d = android.app.Dialog(this, android.R.style.Theme_Material_Light_NoActionBar_Fullscreen)
-                val col = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                    setBackgroundColor(Color.parseColor("#F5F8FC")); setPadding(dp(16), dp(16), dp(16), dp(16))
-                }
-                col.addView(TextView(this).apply { text = tr("Anzeige"); textSize = 12f; setTextColor(grey); gravity = Gravity.CENTER })
-                val img = android.widget.ImageView(this).apply {
-                    setImageBitmap(bmp); adjustViewBounds = true
-                    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-                    contentDescription = tr("Anzeige: %1\$s", ad.alt)
-                    setOnClickListener { try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ad.click))) } catch (_: Exception) {} }
-                }
-                col.addView(img, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8); bottomMargin = dp(12) })
-                col.addView(Button(this).apply {
-                    text = tr("✕  Schließen"); isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE)
-                    background = roundBg(navy); setOnClickListener { d.dismiss() }
-                }, LinearLayout.LayoutParams(-1, -2))
-                d.setContentView(col)
-                d.show()
-            }
-        }.start()
-    }
+    // ---------- Startseite ----------
 
     private fun showHome() {
-        content.removeAllViews()
-        heading("OneClean")
-        update?.let { u ->
-            menuButton(tr("⬆  Update %1\$s verfügbar – jetzt installieren", u.version)) { startUpdate(u) }
-            space(8)
-        }
-        text(
-            if (isPro) tr("Pro aktiv – ohne Werbung. Danke für deine Unterstützung!")
-            else tr("Kostenlos mit allen Funktionen. Dafür zeigen wir gekennzeichnete Partnerwerbung. Mit Pro (3,99 € einmalig) ohne Werbung."),
-            grey,
-        )
-        space(8)
-        StorageInfo.space().let { sp ->
-            text(tr("Speicher: %1\$s frei von %2\$s", formatSize(sp.free), formatSize(sp.total)), navy, 16f)
-        }
-        space(8)
-        space(8)
-        content.addView(Button(this).apply {
-            text = tr("🔍  Jetzt prüfen"); isAllCaps = false; textSize = 20f; setTextColor(Color.WHITE)
-            setTypeface(null, Typeface.BOLD)
-            background = roundBg(teal, 18)
-            setPadding(dp(18), dp(22), dp(18), dp(22))
-            setOnClickListener { withMediaPermission { showQuick() } }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-        text(tr("Ein Klick: OneClean sucht Müll auf deinem Handy und zeigt, wie viel Platz du gewinnst. Gelöscht wird erst nach deiner Bestätigung."), grey, 13f)
-        section(tr("Einzeln aufräumen"))
-        section(tr("Fotos und Videos"))
-        feature("📸", tr("Screenshots"), tr("Findet alle Screenshots. Die meisten werden nach einmaligem Ansehen nie wieder gebraucht.")) { withMediaPermission { showMedia(tr("Screenshots"), tr("Screenshots auf deinem Gerät.")) { MediaCleaner.screenshots(this) } } }
-        feature("👯", tr("Doppelte Fotos und Videos"), tr("Vergleicht den Inhalt der Dateien. Von jeder Datei bleibt das älteste Exemplar erhalten, nur die Kopien werden angeboten.")) { withMediaPermission { showMedia(tr("Doppelte Fotos und Videos"), tr("Gleicher Inhalt: das älteste Exemplar bleibt erhalten, die Kopien werden angezeigt.")) { MediaCleaner.duplicates(this) } } }
-        feature("🎬", tr("Große Videos"), tr("Videos über 100 MB, die größten zuerst. Hier gewinnst du am schnellsten Platz.")) { withMediaPermission { showMedia(tr("Große Videos"), tr("Videos über 100 MB, die größten zuerst.")) { MediaCleaner.bigVideos(this) } } }
-        feature("🎞", tr("Mittelgroße Videos"), tr("Videos zwischen 20 und 100 MB.")) { withMediaPermission { showMedia(tr("Mittelgroße Videos"), tr("Videos zwischen 20 und 100 MB.")) { MediaCleaner.mediumVideos(this) } } }
-        feature("🖼", tr("Große Fotos"), tr("Fotos über 8 MB, die größten zuerst.")) { withMediaPermission { showMedia(tr("Große Fotos"), tr("Fotos über 8 MB, die größten zuerst.")) { MediaCleaner.bigPhotos(this) } } }
-        feature("🕰", tr("Alte Fotos und Videos"), tr("Dateien über 5 MB, die älter als ein Jahr sind. Du entscheidest vor dem Löschen.")) { withMediaPermission { showMedia(tr("Alte Fotos und Videos"), tr("Dateien über 5 MB, die älter als ein Jahr sind.")) { MediaCleaner.oldMedia(this) } } }
-        feature("💬", tr("WhatsApp, Telegram & Co."), tr("Empfangene Fotos und Videos aus Messengern, die größten zuerst.")) { withMediaPermission { showMedia(tr("Messenger-Medien"), tr("Fotos und Videos aus WhatsApp, Telegram, Signal und Messenger, die größten zuerst.")) { MediaCleaner.messenger(this) } } }
-        if (android.os.Build.VERSION.SDK_INT >= 30)
-            feature("♻", tr("Papierkorb der Galerie"), tr("Gelöschte Fotos und Videos liegen noch bis zu 30 Tage im Papierkorb und belegen Platz. Hier leerst du ihn endgültig.")) { withMediaPermission { showMedia(tr("Papierkorb der Galerie"), tr("Gelöschte Fotos und Videos, die noch im Papierkorb liegen.")) { MediaCleaner.trash(this) } } }
-        section(tr("Dateien und Apps"))
-        feature("📥", tr("Downloads aufräumen"), tr("Öffnet den Download-Ordner. Gefunden werden alte APK-Dateien, temporäre Dateien, große Dateien und leere Ordner.")) { pickFolder(downloads = true) }
-        feature("🧹", tr("Beliebigen Ordner aufräumen"), tr("Du wählst einen Ordner, OneClean durchsucht ihn nur lesend und zeigt, was entfernt werden kann.")) { pickFolder() }
-        feature("📱", tr("Ungenutzte Apps"), tr("Apps, die du seit 30 Tagen nicht geöffnet hast, nach Größe sortiert. Deinstalliert wird nur, wenn du es bestätigst.")) { showApps() }
-        feature("🧽", tr("OneClean-Zwischenspeicher"), tr("Leert den eigenen Zwischenspeicher von OneClean (%1\$s).", formatSize(OwnCache.size(this)))) { toast(tr("%1\$s freigegeben", formatSize(OwnCache.clear(this)))); showHome() }
-        section(tr("Kalender"))
-        feature("📅", tr("Kalender aufräumen"), tr("Findet doppelte Termine und Termine, die älter als ein Jahr sind. Serientermine bleiben unberührt.")) { withCalendarPermission { showCalendar() } }
-        section(tr("Gerät"))
-        feature("📊", tr("Geräte-Check"), tr("Android-Version, Sicherheitsupdate, Arbeitsspeicher, Speicher und Akku auf einen Blick, mit Hinweis, wenn dein Sicherheitsupdate veraltet ist.")) { showDevice() }
-        space(8)
-        if (!isPro) menuButton(tr("⭐  Werbefrei mit Pro (3,99 € einmalig)")) { showPro() }
-        adSlot()
-        space(12)
-        text(
-            if (isPro) tr("Kein Tracking. Alles bleibt auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung.")
-            else tr("Deine Kalender-, Speicher- und App-Daten bleiben auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung. Für die Werbung werden Banner von Partnern (Awin) aus dem Internet geladen."),
-            grey, 13f,
-        )
-        link(tr("Datenschutzerklärung"), "https://oneberlinmedia.de/app-store/oneclean/datenschutz/")
-        link("OneMultimedia", "https://oneberlinmedia.de/onemultimedia/")
-        menuButton("🌐  Sprache / Language") { showLanguages() }
-        text(tr("Version %1\$s", Updater.currentVersion(this)), grey, 12f)
-    }
-
-    private fun showLanguages() {
-        val cur = I18n.choice(this)
-        val codes = listOf("auto") + I18n.LANGS.map { it.first }
-        val names = listOf("Automatisch / Automatic") + I18n.LANGS.map { it.second }
-        AlertDialog.Builder(this)
-            .setTitle("Sprache / Language")
-            .setSingleChoiceItems(names.toTypedArray(), codes.indexOf(cur).coerceAtLeast(0)) { d, i ->
-                I18n.setChoice(this, codes[i])
-                d.dismiss()
-                recreate()
-            }
-            .setNegativeButton("✕", null)
-            .show()
-    }
-
-    private fun showCalendar() {
-        busy(tr("Kalender wird geprüft …"))
-        Thread {
-            val r = try { CalendarCleaner.scan(contentResolver) } catch (e: Exception) { null }
-            runOnUiThread {
-                content.removeAllViews()
-                back()
-                heading(tr("Kalender"))
-                if (r == null) {
-                    text(tr("Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen."), grey)
-                    return@runOnUiThread
-                }
-                text(tr("%1\$s Termine geprüft. Serientermine bleiben unberührt.", r.total), grey)
-                space(8)
-                card(tr("Doppelte Termine"), tr("%1\$s gefunden", r.duplicates.size)) {
-                    if (r.duplicates.isEmpty()) toast(tr("Keine doppelten Termine."))
-                    else confirm(tr("%1\$s doppelte Termine löschen? Je ein Original bleibt erhalten.", r.duplicates.size)) {
-                        toast(tr("%1\$s Termine gelöscht", CalendarCleaner.delete(contentResolver, r.duplicates)))
-                        showCalendar()
-                    }
-                }
-                card(tr("Alte Termine (älter als 1 Jahr)"), tr("%1\$s gefunden", r.old.size)) {
-                    if (r.old.isEmpty()) toast(tr("Keine alten Termine."))
-                    else confirm(tr("%1\$s alte Termine löschen?", r.old.size)) {
-                        toast(tr("%1\$s Termine gelöscht", CalendarCleaner.delete(contentResolver, r.old)))
-                        showCalendar()
-                    }
-                }
-                adSlot()
-            }
-        }.start()
-    }
-
-    private var pickedTree: Uri? = null
-
-    private fun pickFolder(downloads: Boolean = false) {
-        val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-        if (downloads && android.os.Build.VERSION.SDK_INT >= 26)
-            i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,
-                android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download"))
-        startActivityForResult(i, REQ_TREE)
-    }
-
-    private fun showStorage(tree: Uri) {
-        busy(tr("Ordner wird geprüft …"))
-        Thread {
-            val items = try { StorageCleaner.scan(contentResolver, tree) } catch (e: Exception) { emptyList() }
-            runOnUiThread {
-                content.removeAllViews()
-                back()
-                heading(tr("Speicher"))
-                text(tr("Gewählter Ordner geprüft. Nichts wird ohne Bestätigung gelöscht."), grey)
-                space(8)
-                if (items.isEmpty()) text(tr("Hier gibt es nichts aufzuräumen. 🎉"), grey)
-                for (kind in StorageCleaner.Kind.values()) {
-                    val group = items.filter { it.kind == kind }
-                    if (group.isEmpty()) continue
-                    val size = group.sumOf { it.size }
-                    val sub = tr("%1\$s Einträge", group.size) + (if (size > 0) " · ${formatSize(size)}" else "")
-                    card(kind.label, sub) {
-                        confirm(tr("%1\$s Einträge (%2\$s) löschen?", group.size, formatSize(size))) {
-                            toast(tr("%1\$s gelöscht", StorageCleaner.delete(contentResolver, group)))
-                            showStorage(tree)
-                        }
-                    }
-                }
-                adSlot()
-            }
-        }.start()
-    }
-
-    private fun showApps() {
-        if (!AppCleaner.hasUsageAccess(this)) {
-            content.removeAllViews()
-            back()
-            heading(tr("Ungenutzte Apps"))
-            text(tr("Damit OneClean sieht, wann du Apps zuletzt geöffnet hast, braucht es den Zugriff auf die Nutzungsdaten. Die Daten verlassen dein Gerät nicht."), grey)
-            space(8)
-            menuButton(tr("Zugriff in den Einstellungen erlauben")) {
-                startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-            }
-            return
-        }
-        busy(tr("Apps werden geprüft …"))
-        Thread {
-            val apps = try { AppCleaner.scan(this) } catch (e: Exception) { emptyList() }
-            runOnUiThread {
-                content.removeAllViews()
-                back()
-                heading(tr("Ungenutzte Apps"))
-                text(tr("Apps, die du seit mindestens 30 Tagen nicht geöffnet hast – nach Größe sortiert."), grey)
-                space(8)
-                if (apps.isEmpty()) text(tr("Keine ungenutzten Apps gefunden."), grey)
-                for (a in apps) {
-                    card(a.label, tr("%1\$s · seit %2\$s Tagen nicht genutzt", formatSize(a.sizeBytes), a.daysUnused)) {
-                        startActivity(Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}")))
-                    }
-                }
-                adSlot()
-            }
-        }.start()
-    }
-
-    private var pendingDelete: List<MediaCleaner.Item> = emptyList()
-
-    private fun showQuick() {
-        busy(tr("Dein Handy wird geprüft … das kann bei vielen Fotos etwas dauern."))
-        Thread {
-            fun scan(f: () -> List<MediaCleaner.Item>) = try { f() } catch (_: Exception) { emptyList() }
-            val shots = scan { MediaCleaner.screenshots(this) }
-            val trash = scan { MediaCleaner.trash(this) }
-            val dups = scan { MediaCleaner.duplicates(this) }
-            val junk = (shots + trash + dups).distinctBy { it.uri }
-            val cacheSize = OwnCache.size(this)
-            val big = listOf(
-                Triple(tr("Große Videos"), tr("Videos über 100 MB."), scan { MediaCleaner.bigVideos(this) }),
-                Triple(tr("Große Fotos"), tr("Fotos über 8 MB."), scan { MediaCleaner.bigPhotos(this) }),
-                Triple(tr("Messenger-Medien"), tr("Fotos und Videos aus WhatsApp, Telegram, Signal und Messenger."), scan { MediaCleaner.messenger(this) }),
-                Triple(tr("Alte Fotos und Videos"), tr("Dateien über 5 MB, älter als ein Jahr."), scan { MediaCleaner.oldMedia(this) }),
-            ).filter { it.third.isNotEmpty() }
-            val junkSize = junk.sumOf { it.size } + cacheSize
-            runOnUiThread {
-                content.removeAllViews()
-                back()
-                heading(tr("Ergebnis"))
-                text(formatSize(junkSize), teal, 40f)
-                text(if (junkSize > 0) tr("Müll gefunden, den du sicher löschen kannst.") else tr("Auf deinem Handy ist nichts Überflüssiges. 🎉"), navy, 16f)
-                space(8)
-                if (shots.isNotEmpty()) card(tr("Screenshots"), tr("%1\$s Dateien · %2\$s", shots.size, formatSize(shots.sumOf { it.size }))) { renderMedia(tr("Screenshots"), tr("Screenshots auf deinem Gerät."), shots) }
-                if (trash.isNotEmpty()) card(tr("Papierkorb der Galerie"), tr("%1\$s Dateien · %2\$s", trash.size, formatSize(trash.sumOf { it.size }))) { renderMedia(tr("Papierkorb der Galerie"), tr("Gelöschte Fotos und Videos."), trash) }
-                if (dups.isNotEmpty()) card(tr("Doppelte Fotos und Videos"), tr("%1\$s Kopien · %2\$s", dups.size, formatSize(dups.sumOf { it.size }))) { renderMedia(tr("Doppelte Fotos und Videos"), tr("Das älteste Exemplar bleibt erhalten."), dups) }
-                if (cacheSize > 0) card(tr("OneClean-Zwischenspeicher"), formatSize(cacheSize)) {}
-                if (junkSize > 0) {
-                    space(8)
-                    content.addView(Button(this).apply {
-                        text = tr("🧹  Jetzt bereinigen (%1\$s)", formatSize(junkSize)); isAllCaps = false; textSize = 18f
-                        setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD)
-                        background = roundBg(teal, 18)
-                        setPadding(dp(18), dp(20), dp(18), dp(20))
-                        setOnClickListener {
-                            confirm(tr("%1\$s Dateien (%2\$s) löschen? Je ein Original der Doppelten bleibt erhalten.", junk.size, formatSize(junk.sumOf { it.size }))) {
-                                OwnCache.clear(this@MainActivity)
-                                if (junk.isEmpty()) { toast(tr("Zwischenspeicher geleert")); showHome() } else deleteMedia(junk)
-                            }
-                        }
-                    }, LinearLayout.LayoutParams(-1, -2))
-                }
-                if (big.isNotEmpty()) {
-                    section(tr("Große Platzfresser – du entscheidest"))
-                    for ((t, h, l) in big) card(t, tr("%1\$s Dateien · %2\$s", l.size, formatSize(l.sumOf { it.size }))) { renderMedia(t, h, l) }
-                }
-                adSlot()
-            }
-        }.start()
-    }
-
-    private fun showMedia(title: String, hint: String, scan: () -> List<MediaCleaner.Item>) {
-        busy(tr("%1\$s werden gesucht …", title))
-        Thread {
-            val items = try { scan() } catch (e: Exception) { emptyList() }
-            runOnUiThread { renderMedia(title, hint, items) }
-        }.start()
-    }
-
-    private fun renderMedia(title: String, hint: String, items: List<MediaCleaner.Item>) {
-        run {
-            run {
-                content.removeAllViews()
-                back()
-                heading(title)
-                text(hint, grey)
-                space(8)
-                if (items.isEmpty()) {
-                    text(tr("Nichts gefunden. 🎉"), grey)
-                } else {
-                    val total = items.sumOf { it.size }
-                    text(tr("%1\$s Dateien · %2\$s", items.size, formatSize(total)), navy, 16f)
-                    menuButton(tr("Alle %1\$s löschen (%2\$s)", items.size, formatSize(total))) {
-                        confirm(tr("%1\$s Dateien (%2\$s) löschen?", items.size, formatSize(total))) { deleteMedia(items) }
-                    }
-                    for (it in items.take(40)) card(it.name, formatSize(it.size)) {}
-                    if (items.size > 40) text(tr("… und %1\$s weitere", items.size - 40), grey)
-                }
-                adSlot()
-            }
-        }
-    }
-
-    private fun deleteMedia(items: List<MediaCleaner.Item>) {
-        pendingDelete = items
-        if (android.os.Build.VERSION.SDK_INT >= 30) {
-            try {
-                val pi = android.provider.MediaStore.createDeleteRequest(contentResolver, items.map { it.uri })
-                startIntentSenderForResult(pi.intentSender, REQ_DEL, null, 0, 0, 0)
-            } catch (e: Exception) { toast(tr("Löschen nicht möglich.")) }
-        } else {
-            var n = 0
-            for (it in items) try { n += contentResolver.delete(it.uri, null, null) } catch (_: Exception) {}
-            toast(tr("%1\$s Dateien gelöscht", n)); showHome()
-        }
-    }
-
-    private fun showCache() {
-        if (!AppCleaner.hasUsageAccess(this)) {
-            content.removeAllViews()
-            back()
-            heading(tr("App-Zwischenspeicher"))
-            text(tr("Damit OneClean sehen kann, wie viel Zwischenspeicher jede App belegt, braucht es den Zugriff auf die Nutzungsdaten. Die Daten verlassen dein Gerät nicht."), grey)
-            space(8)
-            menuButton(tr("Zugriff in den Einstellungen erlauben")) { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
-            return
-        }
-        busy(tr("Apps werden geprüft …"))
-        Thread {
-            val apps = try { StorageInfo.cacheApps(this) } catch (e: Exception) { emptyList() }
-            runOnUiThread {
-                content.removeAllViews()
-                back()
-                heading(tr("App-Zwischenspeicher"))
-                text(tr("Apps mit mehr als 5 MB Zwischenspeicher. Tippe eine App an und wähle dort Speicher > Cache leeren. Android erlaubt es Apps nicht, den Cache anderer Apps selbst zu leeren."), grey)
-                space(8)
-                if (apps.isEmpty()) text(tr("Nichts Auffälliges gefunden. 🎉"), grey)
-                else text(tr("Zusammen %1\$s", formatSize(apps.sumOf { it.cacheBytes })), navy, 16f)
-                for (a in apps) {
-                    card(a.label, formatSize(a.cacheBytes)) {
-                        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.pkg}")))
-                    }
-                }
-                adSlot()
-            }
-        }.start()
-    }
-
-    private fun withMediaPermission(action: () -> Unit) {
-        val perms = if (android.os.Build.VERSION.SDK_INT >= 33)
-            arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
-        else arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-        if (perms.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) action()
-        else { pendingAfterPermission = action; requestPermissions(perms, REQ_MEDIA) }
-    }
-
-    private fun showPro() {
-        content.removeAllViews()
-        back()
-        heading(tr("OneClean Pro"))
-        text(tr("OneClean ist kostenlos mit allen Funktionen und gekennzeichneter Partnerwerbung.\n\nMit Pro (einmalig 3,99 €, kein Abo) nutzt du OneClean komplett ohne Werbung und es werden keine Werbebanner aus dem Internet geladen."), navy)
-        space(12)
-        if (isPro) {
-            text(tr("Pro ist aktiv. Vielen Dank!"), teal, 16f)
-            return
-        }
-        link(tr("Pro-Schlüssel kaufen"), "https://oneberlinmedia.de/shop/oneclean/")
-        space(8)
-        text(tr("Schon einen Schlüssel?"), grey)
-        val input = EditText(this).apply {
-            hint = "XXXX-XXXX-XXXX"
-            setSingleLine()
-            isAllCaps = true
-        }
-        content.addView(input)
-        menuButton(tr("Freischalten")) {
-            val key = input.text.toString().replace("\\s".toRegex(), "").uppercase()
-            if (keyRe.matches(key)) {
-                prefs.edit().putString("pro_key", key).apply()
-                toast(tr("Pro freigeschaltet"))
-                showHome()
-            } else toast(tr("Der Schlüssel hat ein ungültiges Format."))
-        }
-    }
-
-    // ---------- Berechtigungen / Ergebnisse ----------
-
-    private fun withCalendarPermission(action: () -> Unit) {
-        val perms = arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
-        if (perms.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }) {
-            action()
-        } else {
-            pendingAfterPermission = action
-            requestPermissions(perms, REQ_CAL)
-        }
-    }
-
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQ_MEDIA) {
-            if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) pendingAfterPermission?.invoke()
-            else toast(tr("Ohne Zugriff auf Fotos und Videos kann OneClean sie nicht prüfen."))
-            pendingAfterPermission = null
-            return
-        }
-        if (requestCode == REQ_CAL) {
-            if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
-                pendingAfterPermission?.invoke()
-            } else toast(tr("Ohne Kalender-Zugriff kann OneClean den Kalender nicht prüfen."))
-            pendingAfterPermission = null
-        }
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQ_DEL) {
-            if (resultCode == RESULT_OK) toast(tr("%1\$s Dateien gelöscht", pendingDelete.size))
-            pendingDelete = emptyList(); showHome(); return
-        }
-        if (requestCode == REQ_TREE && resultCode == RESULT_OK) {
-            val uri = data?.data ?: return
-            val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            try { contentResolver.takePersistableUriPermission(uri, flags) } catch (_: Exception) {}
-            pickedTree = uri
-            showStorage(uri)
-        }
-    }
-
-    // ---------- Bausteine ----------
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-
-    private fun heading(t: String) {
-        content.addView(TextView(this).apply {
-            text = t; textSize = 28f; setTypeface(null, Typeface.BOLD); setTextColor(navy)
-            setPadding(0, 0, 0, dp(8))
-        })
-    }
-
-    private fun text(t: String, color: Int, size: Float = 15f) {
-        content.addView(TextView(this).apply {
-            text = t; textSize = size; setTextColor(color); setLineSpacing(0f, 1.2f)
-            setPadding(0, dp(4), 0, dp(4))
-        })
-    }
-
-    private fun space(h: Int) {
-        content.addView(View(this), LinearLayout.LayoutParams(1, dp(h)))
-    }
-
-    private fun roundBg(color: Int, radius: Int = 14) = GradientDrawable().apply {
-        setColor(color); cornerRadius = dp(radius).toFloat()
-    }
-
-    private fun menuButton(label: String, onClick: () -> Unit) {
-        content.addView(Button(this).apply {
-            text = label; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE)
-            gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            background = roundBg(navy)
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-            setOnClickListener { onClick() }
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
-    }
-
-    private fun card(title: String, sub: String, onClick: () -> Unit) {
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = roundBg(Color.WHITE)
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            elevation = dp(2).toFloat()
-            setOnClickListener { onClick() }
-        }
-        box.addView(TextView(this).apply { text = title; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(navy) })
-        box.addView(TextView(this).apply { text = sub; textSize = 14f; setTextColor(grey) })
-        content.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-    }
-
-    private fun section(t: String) {
-        content.addView(TextView(this).apply {
-            text = t.uppercase(); textSize = 12f; setTypeface(null, Typeface.BOLD); setTextColor(teal)
-            letterSpacing = 0.08f
-            setPadding(dp(4), dp(22), 0, dp(2))
-        })
-    }
-
-    private fun feature(icon: String, title: String, desc: String, onClick: () -> Unit) {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = roundBg(Color.WHITE)
-            setPadding(dp(14), dp(14), dp(14), dp(14))
-            elevation = dp(2).toFloat()
-            setOnClickListener { onClick() }
-        }
-        row.addView(TextView(this).apply {
-            text = icon; textSize = 26f; gravity = Gravity.CENTER
-            background = roundBg(Color.parseColor("#E8F6F4"), 12)
-        }, LinearLayout.LayoutParams(dp(52), dp(52)))
-        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, 0, 0) }
-        col.addView(TextView(this).apply { text = title; textSize = 16f; setTypeface(null, Typeface.BOLD); setTextColor(navy) })
-        col.addView(TextView(this).apply { text = desc; textSize = 13f; setTextColor(grey); setLineSpacing(0f, 1.15f) })
-        row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
-        row.addView(TextView(this).apply { text = "›"; textSize = 24f; setTextColor(grey) })
-        content.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-    }
-
-    private fun showDevice() {
-        content.removeAllViews()
-        back()
-        heading(tr("Geräte-Check"))
-        val sdk = android.os.Build.VERSION.SDK_INT
-        text("${android.os.Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${android.os.Build.MODEL}", navy, 17f)
-        space(6)
-        card(tr("Android %1\$s", android.os.Build.VERSION.RELEASE), tr("API-Stufe %1\$s", sdk)) {}
-        val patch = if (sdk >= 23) android.os.Build.VERSION.SECURITY_PATCH else ""
-        var warn = ""
-        val patchText = try {
-            val d = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(patch)!!
-            val days = ((System.currentTimeMillis() - d.time) / 86400000L).toInt()
-            warn = if (days > 180) tr("Dein Sicherheitsupdate ist über %1\$s Tage alt. Prüfe, ob ein Update bereitsteht.", days) else tr("Sicherheitsupdate ist aktuell genug.")
-            java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(d)
-        } catch (_: Exception) { tr("unbekannt") }
-        card(tr("Sicherheitsupdate: %1\$s", patchText), warn.ifEmpty { tr("Stand deiner Systemsicherheit") }) {}
-        val am = getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
-        val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
-        card(tr("Arbeitsspeicher"), tr("%1\$s frei von %2\$s", formatSize(mi.availMem), formatSize(mi.totalMem))) {}
+        page(null)
         val sp = StorageInfo.space()
-        card(tr("Speicher"), tr("%1\$s frei von %2\$s", formatSize(sp.free), formatSize(sp.total))) {}
-        val bi = registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        if (bi != null) {
-            val lvl = bi.getIntExtra("level", -1) * 100 / bi.getIntExtra("scale", 100).coerceAtLeast(1)
-            val charging = bi.getIntExtra("status", 0).let { it == 2 || it == 5 }
-            val temp = bi.getIntExtra("temperature", 0) / 10.0
-            card(tr("Akku: %1\$s %%", lvl), (if (charging) tr("wird geladen") else tr("nicht am Ladegerät")) + " · ${"%.1f".format(temp)} °C") {}
+        val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = ui.bg(ui.card, 24); setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(18)) }
+        head.addView(Ring(this, ui, 1f - sp.free.toFloat() / sp.total.coerceAtLeast(1)), LinearLayout.LayoutParams(ui.dp(112), ui.dp(112)).apply { marginEnd = ui.dp(18) })
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(ui.label("Blitzputz", 27f, ui.ink, true))
+        col.addView(ui.label(tr("%1\$s frei von %2\$s", formatSize(sp.free), formatSize(sp.total)), 15f, ui.muted))
+        col.addView(ui.label(tr("Kostenlos und ohne Werbung"), 14f, ui.accent, true).apply { setPadding(0, ui.dp(6), 0, 0) })
+        head.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+        add(head, 0)
+
+        update?.let { u -> add(ui.row("⬆", tr("Update %1\$s ist da", u.version), tr("Antippen, um es zu installieren.")) { startUpdate(u) }, 12) }
+
+        add(ui.button(tr("Jetzt prüfen"), size = 20f) { startQuick() }, 16)
+        text(tr("Ein Klick: Blitzputz sucht Müll auf deinem Handy und zeigt, wie viel Platz du gewinnst. Gelöscht wird erst nach deiner Bestätigung."), 13.5f)
+
+        section(tr("Fotos und Videos"))
+        media("👯", tr("Doppelte Fotos und Videos"), tr("Vergleicht den Inhalt der Dateien. Von jeder Datei bleibt das älteste Exemplar erhalten, nur die Kopien werden angeboten.")) { it.duplicates() }
+        media("📸", tr("Screenshots"), tr("Findet alle Screenshots. Die meisten werden nach einmaligem Ansehen nie wieder gebraucht.")) { it.screenshots() }
+        media("🎬", tr("Große Videos"), tr("Videos über 100 MB.")) { it.bigVideos() }
+        media("🎞", tr("Mittelgroße Videos"), tr("Videos zwischen 20 und 100 MB.")) { it.mediumVideos() }
+        media("🖼", tr("Große Fotos"), tr("Fotos über 8 MB.")) { it.bigPhotos() }
+        media("🕰", tr("Alte Fotos und Videos"), tr("Dateien über 5 MB, älter als ein Jahr.")) { it.old() }
+        media("💬", tr("WhatsApp, Telegram & Co."), tr("Empfangene Fotos und Videos aus Messengern, die größten zuerst.")) { it.messenger() }
+        if (Build.VERSION.SDK_INT >= 30) media("♻", tr("Papierkorb der Galerie"), tr("Gelöschte Fotos und Videos, die noch im Papierkorb liegen.")) { it.trash() }
+
+        section(tr("Dateien und Apps"))
+        if (Access.filesPossible) {
+            feature("📥", tr("Downloads aufräumen"), tr("Alte, doppelte und große Dateien im Download-Ordner.")) {
+                withFiles { files(tr("Downloads aufräumen")) { j -> FileScan(this, j).downloads() } }
+            }
+            feature("🗂", tr("Ganzen Speicher aufräumen"), listOf(tr("Temporäre Dateien und Logs"), tr("Alte APK-Dateien"), tr("Leere Ordner"), tr("Große Dateien (über 100 MB)")).joinToString(" · ")) {
+                withFiles { files(tr("Ganzen Speicher aufräumen")) { j -> FileScan(this, j).all() } }
+            }
         }
-        space(6)
-        text(tr("Die Werte werden nur auf deinem Gerät gelesen und nirgendwohin gesendet."), grey, 13f)
-        adSlot()
+        feature("🧹", tr("Beliebigen Ordner aufräumen"), tr("Du wählst einen Ordner, Blitzputz durchsucht ihn nur lesend und zeigt, was entfernt werden kann.")) { pickFolder() }
+        feature("🧽", tr("App-Zwischenspeicher"), "") { openCache() }
+        feature("📱", tr("Ungenutzte Apps"), tr("Apps, die du seit 30 Tagen nicht geöffnet hast, nach Größe sortiert. Deinstalliert wird nur, wenn du es bestätigst.")) { openApps() }
+
+        section(tr("Kalender"))
+        feature("📅", tr("Kalender aufräumen"), tr("Findet doppelte Termine und Termine, die älter als ein Jahr sind. Serientermine bleiben unberührt.")) { openCalendar() }
+
+        section(tr("Gerät"))
+        feature("📊", tr("Geräte-Check"), tr("Android-Version, Sicherheitsupdate, Arbeitsspeicher, Speicher und Akku auf einen Blick, mit Hinweis, wenn dein Sicherheitsupdate veraltet ist.")) { go { showDevice() } }
+
+        section(tr("Einstellungen"))
+        if (Updater.ENABLED) {
+            feature("⬆", tr("Nach Updates suchen"), tr("Version %1\$s", version())) { searchUpdate(manual = true) }
+            val auto = prefs.getBoolean("auto_update", true)
+            feature("🔔", tr("Beim Start nach Updates suchen"), if (auto) tr("Eingeschaltet") else tr("Ausgeschaltet")) {
+                prefs.edit().putBoolean("auto_update", !auto).apply(); keepScroll { render() }
+            }
+        }
+        feature("🌐", "Sprache / Language", I18n.LANGS.firstOrNull { it.first == I18n.choice(this) }?.second ?: "Automatisch / Automatic") { chooseLanguage() }
+        feature("🔒", tr("Datenschutzerklärung"), tr("Kein Tracking. Alles bleibt auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung.")) { browse("https://oneberlinmedia.de/app-store/oneclean/datenschutz/") }
+        text("Blitzputz ${version()} · OneBerlinMedia", 12.5f)
     }
 
-    private fun link(label: String, url: String) {
-        content.addView(TextView(this).apply {
-            text = label; textSize = 15f; setTextColor(teal); setTypeface(null, Typeface.BOLD)
-            setPadding(0, dp(10), 0, dp(4))
-            setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-        })
+    private fun version() = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+
+    private fun media(icon: String, title: String, desc: String, scan: (MediaScan) -> Group) = feature(icon, title, desc) {
+        withMedia {
+            work(tr("%1\$s werden gesucht …", title), task = { j -> scan(MediaScan(this, j)) }) { g ->
+                if (g == null) failed() else go { showEntries(g) }
+            }
+        }
     }
 
-    private fun back() {
-        maybeFullScreenAd()
-        content.addView(TextView(this).apply {
-            text = tr("‹ Zurück"); textSize = 15f; setTextColor(teal); setTypeface(null, Typeface.BOLD)
-            setPadding(0, 0, 0, dp(12))
-            setOnClickListener { showHome() }
-        })
+    private fun files(title: String, scan: (Job) -> List<Group>) =
+        work(tr("Ordner wird geprüft …"), task = scan) { g -> if (g == null) failed() else go { showGroups(title, g) } }
+
+    private fun failed() { render(); toast(tr("Bitte versuche es später noch einmal.")) }
+
+    // ---------- Schnellprüfung ----------
+
+    private fun startQuick() {
+        if (!Access.filesPossible || Access.files(this)) { quickScan(); return }
+        withFiles(fallback = { withMedia { quickScan() } }) { quickScan() }
     }
 
-    private fun busy(msg: String) {
-        content.removeAllViews()
-        text(msg, grey, 16f)
+    private class Quick(val groups: List<Group>, val cache: Long)
+
+    private fun quickScan() = work(tr("Dein Handy wird geprüft … das kann bei vielen Fotos etwas dauern."), task = { j ->
+        OwnCache.clear(this)
+        val m = MediaScan(this, j)
+        val groups = listOf(m.trash(), m.duplicates()) +
+            (if (Access.files(this)) FileScan(this, j).all() else emptyList()) +
+            listOf(m.bigVideos(), m.screenshots(), m.messenger(), m.bigPhotos(), m.old())
+        Quick(groups.filter { it.entries.isNotEmpty() }, AppCleaner.totalCache(this))
+    }) { q -> if (q == null) failed() else go { showQuick(q) } }
+
+    private fun showQuick(q: Quick) {
+        val safe = q.groups.filter { it.safe && it.entries.isNotEmpty() }
+        val other = q.groups.filter { !it.safe && it.entries.isNotEmpty() }
+        val chosen = safe.flatMap { it.selected }.distinctBy { it.key }
+        page(tr("Ergebnis"))
+        if (safe.isEmpty()) text(tr("Auf deinem Handy ist nichts Überflüssiges. 🎉"), 17f, ui.ink)
+        else {
+            add(ui.label(formatSize(chosen.sumOf { it.size }), 42f, ui.accent, true), 0)
+            text(tr("%1\$s Einträge ausgewählt. Antippen, um einzelne abzuwählen.", chosen.size), 15f)
+            safe.forEach { groupRow(it, q.groups) }
+            if (chosen.isNotEmpty()) add(ui.button(tr("Jetzt bereinigen (%1\$s)", formatSize(chosen.sumOf { it.size })), size = 18f) { confirmDelete(chosen, q.groups) }, 16)
+        }
+        if (q.cache > 0) {
+            section(tr("App-Zwischenspeicher"))
+            add(ui.row("🧽", tr("App-Zwischenspeicher"), "", formatSize(q.cache)) { openCache() }, 10)
+        }
+        if (other.isNotEmpty()) {
+            section(tr("Große Platzfresser – du entscheidest"))
+            other.forEach { groupRow(it, q.groups) }
+        }
     }
 
-    private fun confirm(msg: String, onYes: () -> Unit) {
+    private fun showGroups(title: String, groups: List<Group>, hint: String? = null) {
+        page(title)
+        if (hint != null) text(hint)
+        val left = groups.filter { it.entries.isNotEmpty() }
+        if (left.isEmpty()) text(tr("Hier gibt es nichts aufzuräumen. 🎉"), 17f, ui.ink)
+        left.forEach { groupRow(it, groups) }
+    }
+
+    private fun groupRow(g: Group, all: List<Group>) {
+        val sel = g.selected.size
+        val sub = tr("%1\$s Einträge", g.entries.size) + if (sel > 0) " · " + tr("%1\$s ausgewählt", sel) else ""
+        add(ui.row(g.icon, g.title, sub, if (g.size > 0) formatSize(g.size) else null) { go { showEntries(g, all) } }, 10)
+    }
+
+    // ---------- Auswahlliste ----------
+
+    private fun showEntries(g: Group, all: List<Group> = listOf(g)) {
+        root.removeAllViews()
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val head = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(8), ui.dp(20), ui.dp(10)) }
+        head.addView(backLink())
+        head.addView(ui.label(g.title, 24f, ui.ink, true))
+        head.addView(ui.label(g.hint, 14f, ui.muted))
+        col.addView(head)
+        root.addView(col, FrameLayout.LayoutParams(-1, -1))
+        if (g.entries.isEmpty()) {
+            head.addView(ui.label(tr("Nichts gefunden. 🎉"), 17f, ui.ink).apply { setPadding(0, ui.dp(20), 0, 0) })
+            return
+        }
+        val event = g.entries[0].kind == Kind.EVENT
+        val tools = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.dp(10), 0, 0) }
+        val pick = ui.button("", primary = false, size = 14f) {}
+        val sort = ui.button("", primary = false, size = 14f) {}
+        for (b in listOf(pick, sort)) b.minHeight = ui.dp(48)
+        tools.addView(pick, LinearLayout.LayoutParams(0, -2, 1f))
+        if (!event) tools.addView(sort, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = ui.dp(10) })
+        head.addView(tools)
+
+        val list = ListView(this).apply { divider = null; isVerticalScrollBarEnabled = true; isFastScrollEnabled = g.entries.size > 100 }
+        val delete = ui.button("", size = 17f) { confirmDelete(g.selected, all) }
+        fun refresh() {
+            val s = g.selected
+            pick.text = if (s.size == g.entries.size) tr("Auswahl aufheben") else tr("Alle auswählen")
+            val bytes = s.sumOf { it.size }
+            delete.text = if (bytes > 0) tr("%1\$s löschen (%2\$s)", s.size, formatSize(bytes)) else tr("%1\$s löschen", s.size)
+            delete.isEnabled = s.isNotEmpty()
+            delete.alpha = if (s.isEmpty()) 0.45f else 1f
+        }
+        val adapter = EntryAdapter(ui, g.entries, ::refresh, ::preview)
+        var byDate = false
+        sort.text = tr("Größte zuerst")
+        sort.setOnClickListener {
+            byDate = !byDate
+            sort.text = if (byDate) tr("Älteste zuerst") else tr("Größte zuerst")
+            adapter.items = if (byDate) g.entries.sortedBy { it.date } else g.entries.sortedByDescending { it.size }
+            adapter.notifyDataSetChanged()
+        }
+        pick.setOnClickListener {
+            val on = g.selected.size != g.entries.size
+            g.entries.forEach { it.selected = on }
+            adapter.notifyDataSetChanged(); refresh()
+        }
+        list.adapter = adapter
+        col.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
+        col.addView(FrameLayout(this).apply { setPadding(ui.dp(20), ui.dp(10), ui.dp(20), ui.dp(12)); addView(delete, FrameLayout.LayoutParams(-1, -2)) })
+        refresh()
+    }
+
+    private fun preview(e: Entry) {
+        val type = if (e.kind == Kind.VIDEO) "video/*" else "image/*"
+        launch(Intent(Intent.ACTION_VIEW).setDataAndType(e.uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+    }
+
+    // ---------- Löschen ----------
+
+    private fun confirmDelete(items: List<Entry>, groups: List<Group>) {
+        val bytes = items.sumOf { it.size }
         AlertDialog.Builder(this)
-            .setMessage(msg)
-            .setPositiveButton(tr("Ja, löschen")) { _, _ -> onYes() }
+            .setTitle(if (bytes > 0) tr("%1\$s Einträge (%2\$s) löschen?", items.size, formatSize(bytes)) else tr("%1\$s löschen", items.size) + "?")
+            .setMessage(tr("Das lässt sich nicht rückgängig machen."))
+            .setPositiveButton(tr("Ja, löschen")) { _, _ -> delete(items, groups) }
             .setNegativeButton(tr("Abbrechen"), null)
             .show()
     }
 
-    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-
-    companion object {
-        private const val REQ_CAL = 1
-        private const val REQ_TREE = 2
-        private const val REQ_MEDIA = 3
-        private const val REQ_DEL = 4
+    private fun delete(items: List<Entry>, groups: List<Group>) = work(tr("Wird gelöscht …"), cancellable = false, task = { j ->
+        val ok = Deleter.protectOriginals(this, items)
+        // Ohne vollen Speicherzugriff muss Android das Löschen fremder Fotos und Videos selbst bestätigen lassen
+        val ask = if (Build.VERSION.SDK_INT >= 30 && !Access.files(this)) ok.filter { it.kind == Kind.IMAGE || it.kind == Kind.VIDEO } else emptyList()
+        val done = Deleter.delete(this, ok - ask.toSet(), j)
+        done to ask
+    }) { r ->
+        if (r == null) failed() else askSystem(r.second.chunked(500), r.first.toMutableList(), items.size, groups)
     }
+
+    private fun askSystem(chunks: List<List<Entry>>, done: MutableList<Entry>, wanted: Int, groups: List<Group>) {
+        if (chunks.isEmpty() || Build.VERSION.SDK_INT < 30) { deleted(done, wanted, groups); return }
+        val next = { ok: Boolean ->
+            if (ok) done.addAll(chunks[0])
+            if (ok) askSystem(chunks.drop(1), done, wanted, groups) else deleted(done, wanted, groups)
+        }
+        try {
+            val pi = MediaStore.createDeleteRequest(contentResolver, chunks[0].map { it.uri!! })
+            afterResult = { code, _ -> next(code == RESULT_OK) }
+            startIntentSenderForResult(pi.intentSender, REQ, null, 0, 0, 0)
+        } catch (_: Exception) { afterResult = null; next(false) }
+    }
+
+    private fun deleted(done: List<Entry>, wanted: Int, groups: List<Group>) {
+        val keys = done.mapTo(HashSet()) { it.key }
+        for (g in groups) g.entries.removeAll { it.key in keys }
+        // Leer gewordene Liste schließen, die Übersicht dahinter zeigt den neuen Stand
+        if (screens.size > 2 && keys.isNotEmpty()) screens.removeAt(screens.lastIndex)
+        render()
+        val bytes = done.sumOf { it.size }
+        var msg = if (bytes > 0) tr("%1\$s gelöscht", done.size) + " · " + tr("%1\$s freigegeben", formatSize(bytes)) else tr("%1\$s gelöscht", done.size)
+        if (done.size < wanted) msg += "\n" + tr("%1\$s blieben erhalten, weil sie geschützt sind oder schon weg waren.", wanted - done.size)
+        AlertDialog.Builder(this).setTitle(if (done.isEmpty()) tr("Löschen nicht möglich.") else tr("Ergebnis") + " ✨").setMessage(msg).setPositiveButton("OK", null).show()
+    }
+
+    // ---------- Ordnerauswahl ----------
+
+    private fun pickFolder() {
+        afterResult = result@{ code, data ->
+            val uri = data?.data
+            if (code != RESULT_OK || uri == null) return@result
+            work(tr("Ordner wird geprüft …"), task = { j -> TreeScan(contentResolver, uri, j).run() }) { g ->
+                if (g == null) failed() else go { showGroups(tr("Speicher"), g, tr("Gewählter Ordner geprüft. Nichts wird ohne Bestätigung gelöscht.")) }
+            }
+        }
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        if (!launch(i, forResult = true)) afterResult = null
+    }
+
+    // ---------- Apps ----------
+
+    private fun openApps() = withUsage(tr("Damit Blitzputz sieht, wann du Apps zuletzt geöffnet hast, braucht es den Zugriff auf die Nutzungsdaten. Die Daten verlassen dein Gerät nicht.")) {
+        work(tr("Apps werden geprüft …"), task = { AppCleaner.scan(this) }) { if (it == null) failed() else go { showApps(it) } }
+    }
+
+    private fun showApps(apps: List<AppCleaner.App>) {
+        page(tr("Ungenutzte Apps"))
+        text(tr("Apps, die du seit 30 Tagen nicht geöffnet hast, nach Größe sortiert. Deinstalliert wird nur, wenn du es bestätigst."))
+        val list = apps.filter { !it.system && it.daysUnused >= 30 }.sortedByDescending { it.size }
+        if (list.isEmpty()) text(tr("Keine ungenutzten Apps gefunden."), 17f, ui.ink)
+        for (a in list) add(ui.row(icon(a.pkg), a.label, tr("%1\$s · seit %2\$s Tagen nicht genutzt", formatSize(a.size), a.daysUnused)) {
+            onReturn = { val left = apps.filter { x -> installed(x.pkg) }; keepScroll { replace { showApps(left) } } }
+            launch(Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}")))
+        }, 10)
+    }
+
+    private fun installed(pkg: String) = try { packageManager.getPackageInfo(pkg, 0); true } catch (_: Exception) { false }
+    private fun icon(pkg: String) = try { packageManager.getApplicationIcon(pkg) } catch (_: Exception) { null }
+
+    private class Cache(val total: Long, val apps: List<AppCleaner.App>)
+
+    private fun openCache() = withUsage(tr("Damit Blitzputz sehen kann, wie viel Zwischenspeicher jede App belegt, braucht es den Zugriff auf die Nutzungsdaten. Die Daten verlassen dein Gerät nicht.")) { scanCache { c -> go { showCache(c) } } }
+
+    private fun scanCache(show: (Cache) -> Unit) = work(tr("Apps werden geprüft …"), task = {
+        Cache(AppCleaner.totalCache(this), AppCleaner.scan(this).filter { it.cache >= 5 * 1024 * 1024 }.sortedByDescending { it.cache })
+    }) { if (it == null) failed() else show(it) }
+
+    private fun showCache(c: Cache) {
+        page(tr("App-Zwischenspeicher"))
+        add(ui.label(formatSize(c.total.coerceAtLeast(0)), 42f, ui.accent, true), 0)
+        val rescan = { scanCache { n -> replace { showCache(n) } } }
+        if (Build.VERSION.SDK_INT >= 30 && Access.filesPossible) {
+            text(tr("Android leert den Zwischenspeicher aller Apps auf einmal. Deine Daten und Anmeldungen bleiben erhalten."))
+            add(ui.button(tr("Alle leeren")) {
+                withFiles {
+                    afterResult = { _, _ -> rescan() }
+                    if (!launch(Intent(StorageManager.ACTION_CLEAR_APP_CACHE), forResult = true)) afterResult = null
+                }
+            }, 12)
+        }
+        if (c.apps.isEmpty()) return
+        section(tr("Einzeln aufräumen"))
+        text(tr("Apps mit mehr als 5 MB Zwischenspeicher. Tippe eine App an und wähle dort Speicher > Cache leeren. Android erlaubt es Apps nicht, den Cache anderer Apps selbst zu leeren."))
+        for (a in c.apps) add(ui.row(icon(a.pkg), a.label, "", formatSize(a.cache)) {
+            onReturn = rescan
+            launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.pkg}")))
+        }, 10)
+    }
+
+    // ---------- Kalender ----------
+
+    private fun openCalendar() = withPermissions(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR), tr("Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.")) {
+        work(tr("Kalender wird geprüft …"), task = { CalendarCleaner.scan(this)!! }) { r ->
+            if (r == null) { render(); toast(tr("Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.")) }
+            else go { showGroups(tr("Kalender"), r.groups, tr("%1\$s Termine geprüft. Serientermine bleiben unberührt.", r.total)) }
+        }
+    }
+
+    // ---------- Gerät ----------
+
+    private fun showDevice() {
+        page(tr("Geräte-Check"))
+        text("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}", 17f, ui.ink)
+        fun info(icon: String, title: String, sub: String) = add(ui.row(icon, title, sub, null, null), 10)
+        info("🤖", tr("Android %1\$s", Build.VERSION.RELEASE), tr("API-Stufe %1\$s", Build.VERSION.SDK_INT))
+        val patch = try { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(Build.VERSION.SECURITY_PATCH) } catch (_: Exception) { null }
+        if (patch != null) {
+            val days = ((System.currentTimeMillis() - patch.time) / 86400_000L).toInt()
+            info("🛡", tr("Sicherheitsupdate: %1\$s", java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(patch)),
+                if (days > 180) tr("Dein Sicherheitsupdate ist über %1\$s Tage alt. Prüfe, ob ein Update bereitsteht.", days) else tr("Sicherheitsupdate ist aktuell genug."))
+        }
+        val mi = android.app.ActivityManager.MemoryInfo().also { (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(it) }
+        info("🧠", tr("Arbeitsspeicher"), tr("%1\$s frei von %2\$s", formatSize(mi.availMem), formatSize(mi.totalMem)))
+        val sp = StorageInfo.space()
+        info("💾", tr("Speicher"), tr("%1\$s frei von %2\$s", formatSize(sp.free), formatSize(sp.total)))
+        registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { b ->
+            val lvl = b.getIntExtra("level", 0) * 100 / b.getIntExtra("scale", 100).coerceAtLeast(1)
+            val charging = b.getIntExtra("status", 0).let { it == 2 || it == 5 }
+            info("🔋", tr("Akku: %1\$s %%", lvl), (if (charging) tr("wird geladen") else tr("nicht am Ladegerät")) + " · ${"%.1f".format(b.getIntExtra("temperature", 0) / 10.0)} °C")
+        }
+        text(tr("Die Werte werden nur auf deinem Gerät gelesen und nirgendwohin gesendet."), 13.5f)
+    }
+
+    // ---------- Updates ----------
+
+    private fun searchUpdate(manual: Boolean) {
+        if (manual) {
+            work(tr("Es wird nach Updates gesucht …"), task = { Result.success(Updater.check(this)) }) { r ->
+                update = r?.getOrNull() ?: update.takeIf { r == null }
+                render()
+                val u = r?.getOrNull()
+                when {
+                    r == null -> toast(tr("Keine Verbindung. Bitte prüfe dein Internet."))
+                    u == null -> toast(tr("Du hast die neueste Version."))
+                    else -> startUpdate(u)
+                }
+            }
+            return
+        }
+        Thread {
+            val u = try { Updater.check(this) } catch (_: Exception) { null } ?: return@Thread
+            runOnUiThread { if (!isDestroyed) { update = u; if (screens.size == 1 && job == null) keepScroll { render() } } }
+        }.start()
+    }
+
+    private fun startUpdate(u: Updater.Update) {
+        AlertDialog.Builder(this)
+            .setTitle(tr("Update %1\$s ist da", u.version))
+            .setMessage(tr("Blitzputz lädt das Update und installiert es. Die App schließt sich dabei kurz, öffne sie danach einfach wieder."))
+            .setPositiveButton(tr("Installieren")) { _, _ ->
+                if (Updater.allowed(this)) installUpdate(u) else {
+                    toast(tr("Bitte erlaube Blitzputz einmalig, Updates zu installieren."))
+                    waiting = { Updater.allowed(this) } to { installUpdate(u) }
+                    Updater.askPermission(this)
+                }
+            }
+            .setNegativeButton(tr("Später"), null)
+            .show()
+    }
+
+    private fun installUpdate(u: Updater.Update) = work(tr("Update %1\$s wird geladen …", u.version), task = { j ->
+        Updater.install(this, u, j) { error -> if (!error.isNullOrEmpty() && !isDestroyed) message(tr("Das Update konnte nicht installiert werden."), error) }
+        true
+    }) { ok -> render(); if (ok == null) message(tr("Das Update konnte nicht geladen werden."), tr("Bitte versuche es später noch einmal.")) }
+
+    /** Einmaliger Hinweis für alle, die von OneClean kommen. Alte Werbe- und Pro-Daten werden entfernt. */
+    private fun welcomeAfterUpdate() {
+        if (prefs.getBoolean("renamed", false)) return
+        val pi = packageManager.getPackageInfo(packageName, 0)
+        prefs.edit().remove("ads_json").remove("banners_txt").remove("pro_key").putBoolean("renamed", true).apply()
+        if (pi.lastUpdateTime - pi.firstInstallTime > 1000) message(tr("OneClean heißt jetzt Blitzputz"), tr("Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei."))
+    }
+
+    private fun chooseLanguage() {
+        val codes = listOf("auto") + I18n.LANGS.map { it.first }
+        val names = listOf("Automatisch / Automatic") + I18n.LANGS.map { it.second }
+        AlertDialog.Builder(this).setTitle("Sprache / Language")
+            .setSingleChoiceItems(names.toTypedArray(), codes.indexOf(I18n.choice(this)).coerceAtLeast(0)) { d, i ->
+                I18n.setChoice(this, codes[i]); d.dismiss(); recreate()
+            }.setNegativeButton("✕", null).show()
+    }
+
+    // ---------- Berechtigungen ----------
+
+    private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+
+    private fun withPermissions(perms: Array<String>, why: String, enough: () -> Boolean = { perms.all(::granted) }, action: () -> Unit) {
+        if (perms.all(::granted)) { action(); return }
+        afterPermission = { if (enough()) action() else denied(why, enough, action) }
+        requestPermissions(perms, REQ)
+    }
+
+    private fun denied(why: String, enough: () -> Boolean, action: () -> Unit) {
+        AlertDialog.Builder(this).setMessage(why)
+            .setPositiveButton(tr("Erlauben")) { _, _ ->
+                waiting = enough to action
+                launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            }.setNegativeButton(tr("Abbrechen"), null).show()
+    }
+
+    private fun withMedia(action: () -> Unit) {
+        if (Access.files(this)) { action(); return }
+        val why = tr("Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.")
+        when {
+            Build.VERSION.SDK_INT >= 34 -> withPermissions(
+                arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED), why,
+                { granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) || granted(Manifest.permission.READ_MEDIA_IMAGES) },
+            ) {
+                if (!granted(Manifest.permission.READ_MEDIA_IMAGES)) toast(tr("Geprüft werden nur die Fotos und Videos, die du freigegeben hast."))
+                action()
+            }
+            Build.VERSION.SDK_INT >= 33 -> withPermissions(arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO), why, action = action)
+            Build.VERSION.SDK_INT >= 30 -> withPermissions(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE), why, action = action)
+            else -> withPermissions(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE), why, action = action)
+        }
+    }
+
+    /** Voller Speicherzugriff. Mit [fallback] kann der Nutzer auch nur mit Fotos und Videos weitermachen. */
+    private fun withFiles(fallback: (() -> Unit)? = null, action: () -> Unit) {
+        if (Access.files(this)) { action(); return }
+        if (Build.VERSION.SDK_INT < 30) { withMedia(action); return }
+        val b = AlertDialog.Builder(this).setTitle(tr("Zugriff auf den Speicher"))
+            .setMessage(tr("Damit Blitzputz Downloads, Reste und leere Ordner findet, erlaube bitte im nächsten Fenster den Zugriff auf alle Dateien. Nichts verlässt dein Gerät."))
+            .setPositiveButton(tr("Erlauben")) { _, _ ->
+                waiting = { Access.files(this) } to action
+                val uri = Uri.parse("package:$packageName")
+                try { startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, uri)) }
+                catch (_: Exception) { launch(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+            }
+        if (fallback != null) b.setNegativeButton(tr("Fotos und Videos")) { _, _ -> fallback() } else b.setNegativeButton(tr("Abbrechen"), null)
+        b.show()
+    }
+
+    private fun withUsage(why: String, action: () -> Unit) {
+        if (AppCleaner.hasUsageAccess(this)) { action(); return }
+        AlertDialog.Builder(this).setTitle(tr("Zugriff in den Einstellungen erlauben")).setMessage(why)
+            .setPositiveButton(tr("Erlauben")) { _, _ ->
+                waiting = { AppCleaner.hasUsageAccess(this) } to action
+                try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName"))) }
+                catch (_: Exception) { launch(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+            }.setNegativeButton(tr("Abbrechen"), null).show()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        val f = afterPermission
+        afterPermission = null
+        f?.invoke(grantResults.isNotEmpty())
+    }
+
+    @Deprecated("Ohne Zusatzbibliothek der einzige Weg")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val f = afterResult
+        afterResult = null
+        f?.invoke(resultCode, data)
+    }
+
+    // ---------- Bausteine ----------
+
+    private fun page(title: String?) {
+        root.removeAllViews()
+        val scroll = ScrollView(this)
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(12), ui.dp(20), ui.dp(32)) }
+        scroll.addView(content)
+        root.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+        if (title != null) {
+            content.addView(backLink())
+            content.addView(ui.label(title, 26f, ui.ink, true).apply { setPadding(0, 0, 0, ui.dp(4)) })
+        }
+    }
+
+    private fun backLink(): TextView = ui.label(tr("‹ Zurück"), 16f, ui.accent, true).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        minHeight = ui.dp(48)
+        setPadding(0, 0, ui.dp(24), 0)
+        layoutParams = LinearLayout.LayoutParams(-2, -2)
+        setOnClickListener { goBack() }
+    }
+
+    private fun add(v: View, top: Int) = content.addView(v, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(top) })
+    private fun text(t: String, size: Float = 14.5f, color: Int = ui.muted) = add(ui.label(t, size, color), 8)
+    private fun section(t: String) = add(ui.label(t, 17f, ui.ink, true), 26)
+    private fun feature(icon: String, title: String, desc: String, onClick: () -> Unit) = add(ui.row(icon, title, desc, null, onClick), 10)
+
+    private fun keepScroll(f: () -> Unit) {
+        val y = (root.getChildAt(0) as? ScrollView)?.scrollY ?: 0
+        f()
+        (root.getChildAt(0) as? ScrollView)?.let { s -> s.post { s.scrollTo(0, y) } }
+    }
+
+    private fun launch(i: Intent, forResult: Boolean = false): Boolean = try {
+        if (forResult) startActivityForResult(i, REQ) else startActivity(i)
+        true
+    } catch (_: Exception) { toast(tr("Das wird auf diesem Gerät nicht unterstützt.")); false }
+
+    private fun browse(url: String) { launch(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    private fun message(title: String, msg: String) { AlertDialog.Builder(this).setTitle(title).setMessage(msg).setPositiveButton("OK", null).show() }
+    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+
+    private companion object { const val REQ = 1 }
 }
