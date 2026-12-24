@@ -165,7 +165,7 @@ def seed():
     sh(f"touch -d 2025-01-01T10:00:00 {S}/Download/leer/tief {S}/Download/voll/leer2; touch -d 2025-01-01T10:00:00 {S}/Download/leer")
     sh(f"dd if=/dev/zero of={S}/Download/abbild.iso bs=1048576 count=101")
     scan()
-    for _ in range(15):
+    for _ in range(60):
         if media_known() >= 6:
             return
         time.sleep(1)
