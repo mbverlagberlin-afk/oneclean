@@ -159,7 +159,7 @@ class MainActivity : Activity() {
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         top.addView(Ring(this, ui, 1f - sp.free.toFloat() / sp.total.coerceAtLeast(1)), LinearLayout.LayoutParams(ui.dp(108), ui.dp(108)).apply { marginEnd = ui.dp(20) })
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(ui.label(tr("%1\$s frei von %2\$s", formatSize(sp.free), formatSize(sp.total)), 21f, white, true))
+        col.addView(ui.label(tr("%1\$s frei von %2\$s", formatSize(sp.free).replace(' ', '\u00A0'), formatSize(sp.total).replace(' ', '\u00A0')), 21f, white, true))
         col.addView(ui.label(tr("Kostenlos und ohne Werbung"), 14f, white).apply { alpha = 0.9f; setPadding(0, ui.dp(6), 0, 0) })
         top.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
         hero.addView(top)
