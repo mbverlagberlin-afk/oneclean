@@ -407,7 +407,7 @@ def t_sms():
             break
         ns = nodes()
         weg.append([n["text"] for n in ns if n["text"]][:12])
-        n = next((x for x in (find(s, ns, True) for s in ("Yes", "Set as default", "Messages", "SMS app", T("Weiter"))) if x and x["enabled"] == "true"), None)
+        n = next((x for x in (find(s, ns, True) for s in ("OK", "Yes", "Set as default", "Messages", "SMS app", T("Weiter"))) if x and x["enabled"] == "true"), None)
         if n and n["text"] == "Set as default" and find("Messages", ns, True):
             touch(find("Messages", ns, True))
             n = find("Set as default", nodes(), True)
