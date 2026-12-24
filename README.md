@@ -10,7 +10,8 @@ Ohne Werbung, ohne Pro-Version, ohne Tracking. Bis Version 1.4.0 hieß die App O
 
 ## Neue Version veröffentlichen
 1. `VERSION` und `CHANGELOG.md` anpassen und auf `main` bringen
-2. Tag setzen, z. B. `v2.0.1`. GitHub baut, testet auf Android 10, 14 und 16 und veröffentlicht nur bei bestandenem Test.
+2. GitHub baut, testet auf Android 10, 14 und 16 und veröffentlicht die neue Nummer nur bei bestandenem Test. Den Tag setzt GitHub selbst.
+   Bleibt `VERSION` gleich, wird nichts veröffentlicht.
    Installierte Apps bieten das Update beim nächsten Start an.
 
 ## Texte

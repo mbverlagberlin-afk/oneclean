@@ -1,7 +1,8 @@
 name: Build
 
 # Jeder Stand wird gebaut und auf echten Android-Versionen getestet.
-# Ein Tag wie v2.0.0 veröffentlicht die Version. Installierte Apps bekommen sie dann als Update angeboten.
+# Steht auf main in VERSION eine neue Nummer, wird sie nach bestandenem Test veröffentlicht (ein Tag wie v2.0.0 geht auch).
+# Installierte Apps bekommen sie dann als Update angeboten.
 on:
   push:
     branches: [main, "claude/**"]
@@ -97,15 +98,30 @@ jobs:
 
   veroeffentlichen:
     needs: [bauen, testen]
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'push' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    env:
+      TAG: v${{ needs.bauen.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+      - name: Prüfen, ob es diese Version schon gibt
+        id: neu
+        run: |
+          CODE=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/${{ github.repository }}/releases/tags/$TAG")
+          echo "$TAG: $CODE"
+          case "$CODE" in
+            404) echo "ja=1" >> "$GITHUB_OUTPUT" ;;
+            200) echo "Schon veröffentlicht, nichts zu tun." ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/download-artifact@v4
         with: { name: dist, path: dist }
       - run: cp dist/Blitzputz.apk dist/OneClean.apk # alter Download-Name, damit bestehende Links weiter funktionieren
       - uses: softprops/action-gh-release@v2
+        if: steps.neu.outputs.ja == '1'
         with:
+          tag_name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
           name: Blitzputz ${{ needs.bauen.outputs.version }}
           body_path: CHANGELOG.md
           files: dist/*
