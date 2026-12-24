@@ -168,5 +168,6 @@
  "Android erlaubt das Löschen von SMS nur der eingestellten SMS-App. Wähle im nächsten Fenster Blitzputz aus. Danach stellst du deine bisherige SMS-App wieder ein. Neue SMS werden in dieser Zeit gespeichert, MMS können verloren gehen.": "Android에서는 기본 문자 앱만 문자를 삭제할 수 있습니다. 다음 창에서 Blitzputz를 선택하세요. 그런 다음 이전 문자 앱으로 되돌립니다. 그동안 새 문자는 저장되지만 MMS는 손실될 수 있습니다.",
  "Weiter": "계속",
  "SMS-App zurückstellen": "문자 앱 되돌리기",
- "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "아직 Blitzputz가 문자 앱으로 설정되어 있습니다. 지금 이전 문자 앱으로 되돌리세요. 그렇지 않으면 새 문자 알림이 오지 않습니다."
+ "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "아직 Blitzputz가 문자 앱으로 설정되어 있습니다. 지금 이전 문자 앱으로 되돌리세요. 그렇지 않으면 새 문자 알림이 오지 않습니다.",
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "다음 창에서 ‘SMS 앱’을 누르고 ‘%1$s’을(를) 선택하세요."
 }

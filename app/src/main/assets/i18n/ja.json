@@ -168,5 +168,6 @@
  "Android erlaubt das Löschen von SMS nur der eingestellten SMS-App. Wähle im nächsten Fenster Blitzputz aus. Danach stellst du deine bisherige SMS-App wieder ein. Neue SMS werden in dieser Zeit gespeichert, MMS können verloren gehen.": "AndroidでSMSを削除できるのは、既定のSMSアプリだけです。次の画面でBlitzputzを選んでください。その後、元のSMSアプリに戻します。その間の新しいSMSは保存されますが、MMSは失われることがあります。",
  "Weiter": "続ける",
  "SMS-App zurückstellen": "SMSアプリを元に戻す",
- "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "BlitzputzがまだSMSアプリに設定されています。今すぐ元のSMSアプリに戻してください。戻さないと新しいSMSが通知されません。"
+ "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "BlitzputzがまだSMSアプリに設定されています。今すぐ元のSMSアプリに戻してください。戻さないと新しいSMSが通知されません。",
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "次の画面で「SMSアプリ」をタップし、「%1$s」を選んでください。"
 }

@@ -168,5 +168,6 @@
  "Android erlaubt das Löschen von SMS nur der eingestellten SMS-App. Wähle im nächsten Fenster Blitzputz aus. Danach stellst du deine bisherige SMS-App wieder ein. Neue SMS werden in dieser Zeit gespeichert, MMS können verloren gehen.": "Android permite ștergerea SMS-urilor doar aplicației SMS implicite. Alege Blitzputz în fereastra următoare. Apoi revii la aplicația SMS anterioară. SMS-urile noi se salvează între timp, MMS-urile se pot pierde.",
  "Weiter": "Continuă",
  "SMS-App zurückstellen": "Revino la aplicația SMS",
- "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz este încă aplicația ta SMS. Revino acum la aplicația SMS anterioară, altfel telefonul nu te va anunța despre SMS-uri noi."
+ "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz este încă aplicația ta SMS. Revino acum la aplicația SMS anterioară, altfel telefonul nu te va anunța despre SMS-uri noi.",
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "În fereastra următoare, atinge „Aplicație pentru SMS” și alege „%1$s”."
 }

@@ -168,5 +168,6 @@
  "Android erlaubt das Löschen von SMS nur der eingestellten SMS-App. Wähle im nächsten Fenster Blitzputz aus. Danach stellst du deine bisherige SMS-App wieder ein. Neue SMS werden in dieser Zeit gespeichert, MMS können verloren gehen.": "Android chỉ cho phép ứng dụng SMS mặc định xóa SMS. Hãy chọn Blitzputz trong cửa sổ tiếp theo. Sau đó bạn đặt lại ứng dụng SMS trước đây. SMS mới vẫn được lưu trong thời gian này, MMS có thể bị mất.",
  "Weiter": "Tiếp tục",
  "SMS-App zurückstellen": "Đặt lại ứng dụng SMS",
- "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz vẫn là ứng dụng SMS của bạn. Hãy đặt lại ứng dụng SMS trước đây ngay, nếu không điện thoại sẽ không báo SMS mới."
+ "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz vẫn là ứng dụng SMS của bạn. Hãy đặt lại ứng dụng SMS trước đây ngay, nếu không điện thoại sẽ không báo SMS mới.",
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Trong cửa sổ tiếp theo, chạm vào “Ứng dụng SMS” và chọn “%1$s”."
 }

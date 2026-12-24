@@ -496,21 +496,27 @@ class MainActivity : Activity() {
             }.setNegativeButton(tr("Abbrechen"), null).show()
     }
 
-    /** Erst fragt Android direkt nach der bisherigen SMS-App. Klappt das nicht, führt der Weg über die Liste der Standard-Apps. */
+    /** Bis Android 9 fragt das System direkt nach der bisherigen SMS-App, danach geht es nur über die Liste der Standard-Apps. */
     private fun restoreSmsApp() {
         val old = SmsCleaner.previous(this)?.takeIf(::installed)
         AlertDialog.Builder(this).setTitle(tr("SMS-App zurückstellen")).setCancelable(false)
-            .setMessage(tr("Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht."))
+            .setMessage(tr("Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.") +
+                if (old != null && Build.VERSION.SDK_INT >= 29) "\n\n" + tr("Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.", appName(old)) else "")
             .setPositiveButton(tr("Weiter")) { _, _ ->
+                if (Build.VERSION.SDK_INT >= 29) { openDefaultApps(); return@setPositiveButton }
                 afterResult = { _, _ -> if (SmsCleaner.isDefault(this)) openDefaultApps() else smsAppRestored() }
                 val ok = old != null && try { startActivityForResult(SmsCleaner.changeTo(old), REQ); true } catch (_: Exception) { false }
                 if (!ok) { afterResult = null; openDefaultApps() }
             }.show()
     }
 
+    private fun appName(pkg: String): String =
+        try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg }
+
     private fun openDefaultApps() {
         onReturn = { if (SmsCleaner.isDefault(this)) restoreSmsApp() else smsAppRestored() }
-        launch(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+        // Eigene Aufgabe, damit das Symbol von Blitzputz wieder die App öffnet und nicht diese Liste
+        launch(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     }
 
     private fun smsAppRestored() { SmsCleaner.enableParts(this, false); keepScroll { render() } }

@@ -168,5 +168,6 @@
  "Android erlaubt das Löschen von SMS nur der eingestellten SMS-App. Wähle im nächsten Fenster Blitzputz aus. Danach stellst du deine bisherige SMS-App wieder ein. Neue SMS werden in dieser Zeit gespeichert, MMS können verloren gehen.": "Android 只允许默认短信应用删除短信。请在下一个窗口中选择 Blitzputz，之后再恢复原来的短信应用。期间的新短信会被保存，彩信可能会丢失。",
  "Weiter": "继续",
  "SMS-App zurückstellen": "恢复短信应用",
- "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz 仍是你的短信应用。请立即恢复原来的短信应用，否则手机不会提醒新短信。"
+ "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz 仍是你的短信应用。请立即恢复原来的短信应用，否则手机不会提醒新短信。",
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "请在下一个窗口中点按“短信应用”，然后选择“%1$s”。"
 }

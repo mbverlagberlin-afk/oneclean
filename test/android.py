@@ -407,6 +407,12 @@ def t_sms():
     shot("28-zurueckgestellt")
     print("Weg zurück:", weg, flush=True)
     assert halter() == vorher, f"SMS-App ist {halter()} statt {vorher}. Weg: {weg}"
+    for _ in range(4):  # Zurück führt aus den Einstellungen wieder in die App
+        if find(T("SMS aufräumen"), nodes()):
+            break
+        back()
+    assert find(T("SMS aufräumen"), nodes()), "Zurück führt nicht wieder zu Blitzputz"
+    assert not find(T("SMS-App zurückstellen"), nodes()), "fragt trotz Rückstellung noch einmal"
     start()
     wait(T("Kostenlos und ohne Werbung"))
     assert not find(T("SMS-App zurückstellen"), nodes()), "Hinweis bleibt stehen"

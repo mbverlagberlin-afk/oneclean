@@ -168,5 +168,6 @@
  "Android erlaubt das Löschen von SMS nur der eingestellten SMS-App. Wähle im nächsten Fenster Blitzputz aus. Danach stellst du deine bisherige SMS-App wieder ein. Neue SMS werden in dieser Zeit gespeichert, MMS können verloren gehen.": "Android дозволяє видаляти SMS лише стандартному додатку для SMS. У наступному вікні виберіть Blitzputz. Потім поверніть попередній додаток для SMS. Нові SMS у цей час зберігаються, MMS можуть загубитися.",
  "Weiter": "Далі",
  "SMS-App zurückstellen": "Повернути додаток для SMS",
- "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz досі вибраний додатком для SMS. Поверніть попередній додаток зараз, інакше телефон не сповіщатиме про нові SMS."
+ "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz досі вибраний додатком для SMS. Поверніть попередній додаток зараз, інакше телефон не сповіщатиме про нові SMS.",
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "У наступному вікні натисніть «Додаток для SMS» і виберіть «%1$s»."
 }

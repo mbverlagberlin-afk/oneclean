@@ -168,5 +168,6 @@
  "Android erlaubt das Löschen von SMS nur der eingestellten SMS-App. Wähle im nächsten Fenster Blitzputz aus. Danach stellst du deine bisherige SMS-App wieder ein. Neue SMS werden in dieser Zeit gespeichert, MMS können verloren gehen.": "Android solo permite eliminar SMS a la app de SMS predeterminada. Elige Blitzputz en la siguiente ventana. Después vuelves a poner tu app de SMS anterior. Los SMS nuevos se guardan mientras tanto; los MMS pueden perderse.",
  "Weiter": "Continuar",
  "SMS-App zurückstellen": "Restablecer la app de SMS",
- "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz sigue siendo tu app de SMS. Vuelve a poner ahora tu app de SMS anterior; si no, tu teléfono no avisará de los SMS nuevos."
+ "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz sigue siendo tu app de SMS. Vuelve a poner ahora tu app de SMS anterior; si no, tu teléfono no avisará de los SMS nuevos.",
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "En la siguiente ventana, toca «Aplicación de SMS» y elige «%1$s»."
 }
