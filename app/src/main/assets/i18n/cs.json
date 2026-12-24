@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Bez přístupu ke kalendáři ho Blitzputz nemůže zkontrolovat.",
  "Kalender wird geprüft …": "Kontrola kalendáře …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Kalendář se nepodařilo načíst. Zkontrolujte oprávnění.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "Zkontrolováno událostí: %1$s. Opakující se události zůstanou nedotčeny.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "Úroveň API %1$s",
  "Sicherheitsupdate: %1$s": "Aktualizace zabezpečení: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Bez názvu",
  "Doppelte Termine": "Duplicitní události",
  "Das älteste Exemplar bleibt erhalten.": "Nejstarší kopie zůstane zachována.",
- "Alte Termine (älter als 1 Jahr)": "Staré události (starší než 1 rok)",
  "Du entscheidest, was gelöscht wird.": "Ty rozhoduješ, co se smaže.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Zbytky po stahování a aplikacích starší než 7 dní.",
  "Doppelte Dateien": "Duplicitní soubory",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Nic nebylo smazáno, protože Blitzputz nebyl nastaven jako aplikace pro SMS.",
  "Dateien": "Soubory",
  "Anrufe": "Hovory",
- "Was möchtest du aufräumen?": "Co chcete vyčistit?"
+ "Was möchtest du aufräumen?": "Co chcete vyčistit?",
+ "Alle vergangenen Termine": "Všechny minulé události",
+ "Vergangene Termine (älter als 1 Monat)": "Minulé události (starší než 1 měsíc)",
+ "Vergangene Termine (älter als 6 Monate)": "Minulé události (starší než 6 měsíců)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Všechny jsou vybrané. Klepněte na události, které chcete ponechat. Pokud je kalendář propojený s účtem, události zmizí i z ostatních zařízení.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Zkontrolováno událostí: %1$s. Budoucí události a probíhající série zůstanou zachovány.",
+ "Vergangene Termine (älter als 1 Jahr)": "Minulé události (starší než 1 rok)"
 }

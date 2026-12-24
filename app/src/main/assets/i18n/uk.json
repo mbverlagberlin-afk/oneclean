@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Без доступу до календаря Blitzputz не може його перевірити.",
  "Kalender wird geprüft …": "Перевірка календаря …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Не вдалося прочитати календар. Перевірте дозвіл.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "Перевірено подій: %1$s. Повторювані події не чіпаємо.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "Рівень API %1$s",
  "Sicherheitsupdate: %1$s": "Оновлення безпеки: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Без назви",
  "Doppelte Termine": "Дублікати подій",
  "Das älteste Exemplar bleibt erhalten.": "Найстаріша копія зберігається.",
- "Alte Termine (älter als 1 Jahr)": "Старі події (старші за 1 рік)",
  "Du entscheidest, was gelöscht wird.": "Ти вирішуєш, що видалити.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Залишки завантажень і застосунків, старші за 7 днів.",
  "Doppelte Dateien": "Повторювані файли",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Нічого не видалено, бо Blitzputz не було вибрано додатком для SMS.",
  "Dateien": "Файли",
  "Anrufe": "Дзвінки",
- "Was möchtest du aufräumen?": "Що ви хочете очистити?"
+ "Was möchtest du aufräumen?": "Що ви хочете очистити?",
+ "Alle vergangenen Termine": "Усі минулі події",
+ "Vergangene Termine (älter als 1 Monat)": "Минулі події (старші за 1 місяць)",
+ "Vergangene Termine (älter als 6 Monate)": "Минулі події (старші за 6 місяців)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Вибрано всі. Торкніться подій, які хочете залишити. Якщо календар пов'язаний з обліковим записом, події зникнуть і на інших ваших пристроях.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Перевірено подій: %1$s. Майбутні події та поточні серії зберігаються.",
+ "Vergangene Termine (älter als 1 Jahr)": "Минулі події (старші за 1 рік)"
 }

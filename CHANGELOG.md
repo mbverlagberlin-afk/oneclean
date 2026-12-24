@@ -1,3 +1,9 @@
+## Blitzputz 2.3.0
+
+- Kalender: alle vergangenen Termine auf einmal löschen, auf Wunsch nur Termine, die älter als 1 Monat, 6 Monate oder 1 Jahr sind
+- Einzelne Termine lassen sich vorher abwählen, zukünftige Termine und laufende Serien bleiben erhalten
+- Beendete Terminserien werden jetzt mit aufgeräumt
+
 ## Blitzputz 2.2.0
 
 - Komplett neues Design: übersichtliche Startseite mit Kacheln statt langer Liste

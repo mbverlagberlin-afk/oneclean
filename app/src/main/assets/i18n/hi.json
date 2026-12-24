@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "कैलेंडर तक पहुँच के बिना Blitzputz उसकी जाँच नहीं कर सकता।",
  "Kalender wird geprüft …": "कैलेंडर की जाँच हो रही है …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "कैलेंडर पढ़ा नहीं जा सका। कृपया अनुमति जाँचें।",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "%1$s इवेंट जाँचे गए। दोहराए जाने वाले इवेंट को छुआ नहीं जाता।",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "API स्तर %1$s",
  "Sicherheitsupdate: %1$s": "सुरक्षा अपडेट: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "कोई शीर्षक नहीं",
  "Doppelte Termine": "डुप्लिकेट इवेंट",
  "Das älteste Exemplar bleibt erhalten.": "सबसे पुरानी कॉपी रखी जाती है।",
- "Alte Termine (älter als 1 Jahr)": "पुराने इवेंट (1 साल से पुराने)",
  "Du entscheidest, was gelöscht wird.": "आप तय करते हैं कि क्या हटाया जाए।",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "डाउनलोड और ऐप के 7 दिन से पुराने अवशेष।",
  "Doppelte Dateien": "डुप्लिकेट फ़ाइलें",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "कुछ नहीं हटाया गया, क्योंकि Blitzputz को SMS ऐप नहीं बनाया गया।",
  "Dateien": "फ़ाइलें",
  "Anrufe": "कॉल",
- "Was möchtest du aufräumen?": "आप क्या साफ़ करना चाहते हैं?"
+ "Was möchtest du aufräumen?": "आप क्या साफ़ करना चाहते हैं?",
+ "Alle vergangenen Termine": "सभी बीते इवेंट",
+ "Vergangene Termine (älter als 1 Monat)": "बीते इवेंट (1 महीने से पुराने)",
+ "Vergangene Termine (älter als 6 Monate)": "बीते इवेंट (6 महीने से पुराने)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "सभी चुने गए हैं। जो इवेंट रखना चाहते हैं उन पर टैप करें। अगर आपका कैलेंडर किसी खाते से जुड़ा है, तो इवेंट आपके दूसरे डिवाइस से भी हट जाएँगे।",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s इवेंट जाँचे गए। आने वाले इवेंट और जारी सीरीज़ बने रहते हैं।",
+ "Vergangene Termine (älter als 1 Jahr)": "बीते इवेंट (1 साल से पुराने)"
 }

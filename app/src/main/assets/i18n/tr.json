@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Takvim erişimi olmadan Blitzputz takvimi kontrol edemez.",
  "Kalender wird geprüft …": "Takvim kontrol ediliyor …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Takvim okunamadı. Lütfen izni kontrol edin.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "%1$s etkinlik kontrol edildi. Tekrarlayan etkinliklere dokunulmaz.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "API düzeyi %1$s",
  "Sicherheitsupdate: %1$s": "Güvenlik güncellemesi: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Başlıksız",
  "Doppelte Termine": "Yinelenen etkinlikler",
  "Das älteste Exemplar bleibt erhalten.": "En eski kopya korunur.",
- "Alte Termine (älter als 1 Jahr)": "Eski etkinlikler (1 yıldan eski)",
  "Du entscheidest, was gelöscht wird.": "Neyin silineceğine sen karar verirsin.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "İndirmelerden ve uygulamalardan kalan, 7 günden eski dosyalar.",
  "Doppelte Dateien": "Yinelenen dosyalar",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Blitzputz SMS uygulaması olarak ayarlanmadığı için hiçbir şey silinmedi.",
  "Dateien": "Dosyalar",
  "Anrufe": "Aramalar",
- "Was möchtest du aufräumen?": "Neyi temizlemek istersin?"
+ "Was möchtest du aufräumen?": "Neyi temizlemek istersin?",
+ "Alle vergangenen Termine": "Tüm geçmiş etkinlikler",
+ "Vergangene Termine (älter als 1 Monat)": "Geçmiş etkinlikler (1 aydan eski)",
+ "Vergangene Termine (älter als 6 Monate)": "Geçmiş etkinlikler (6 aydan eski)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Hepsi seçili. Saklamak istediğin etkinliklere dokun. Takvimin bir hesaba bağlıysa etkinlikler diğer cihazlarından da silinir.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s etkinlik kontrol edildi. Gelecekteki etkinlikler ve devam eden seriler korunur.",
+ "Vergangene Termine (älter als 1 Jahr)": "Geçmiş etkinlikler (1 yıldan eski)"
 }

@@ -298,6 +298,14 @@ def t_kalender():
         ev("Zahnarzt", now + 86400000)
     ev("Uralt", now - 800 * 86400000)
     ev("Neu", now + 2 * 86400000)
+    ev("Gestern", now - 86400000)
+    ev("Vorhin", now - 3 * 3600000)
+    heute = now // 86400000 * 86400000
+    ev("Heute", heute, f"--bind dtend:l:{heute + 86400000} --bind allDay:i:1")
+    ev("Kurs", now - 300 * 86400000, "--bind duration:s:PT1H --bind rrule:s:'FREQ=WEEKLY;COUNT=5'")
+    ev("Umzug", now - 200 * 86400000, "--bind duration:s:PT1H --bind rrule:s:'FREQ=WEEKLY;COUNT=2'")
+    umzug = re.search(r"_id=(\d+)", sh("content query --uri content://com.android.calendar/events --projection _id --where \"title='Umzug'\"")).group(1)
+    ev("Verlegt", now + 5 * 86400000, f"--bind dtend:l:{now + 5 * 86400000 + 3600000} --bind original_id:i:{umzug} --bind originalInstanceTime:l:{now - 193 * 86400000}")
     for _ in range(2):
         ev("Serie", now - 900 * 86400000, "--bind duration:s:PT1H --bind rrule:s:FREQ=WEEKLY")
     titles = lambda: sorted(re.findall(r"title=(\w+)", sh("content query --uri content://com.android.calendar/events --projection title --where 'deleted=0'")))
@@ -312,6 +320,17 @@ def t_kalender():
     tap("OK", 40, exact=True)
     t = titles()
     assert t.count("Zahnarzt") == 1 and t.count("Uralt") == 1 and t.count("Neu") == 1 and t.count("Serie") == 2, t
+    tap(T("Alle vergangenen Termine"), exact=True)
+    wait("Gestern")
+    shot("10b-vergangen")
+    ns = nodes()
+    assert not any(find(x, ns) for x in ("Zahnarzt", "Neu", "Heute", "Serie", "Umzug", "Verlegt")), "Zukünftige Termine oder laufende Serien angeboten"
+    tap("Gestern")  # abwählen, der Termin muss bleiben
+    tap(T("%1$s löschen", 3), exact=True)
+    tap(T("Ja, löschen"))
+    tap("OK", 40, exact=True)
+    t = titles()
+    assert t == ["Gestern", "Heute", "Neu", "Serie", "Serie", "Umzug", "Verlegt", "Zahnarzt"], t
 
 
 def t_anrufe():

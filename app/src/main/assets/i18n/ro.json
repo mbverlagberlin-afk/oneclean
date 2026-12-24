@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Fără acces la calendar, Blitzputz nu îl poate verifica.",
  "Kalender wird geprüft …": "Se verifică calendarul …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Calendarul nu a putut fi citit. Verifică permisiunea.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "%1$s evenimente verificate. Evenimentele recurente nu sunt atinse.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "Nivel API %1$s",
  "Sicherheitsupdate: %1$s": "Actualizare de securitate: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Fără titlu",
  "Doppelte Termine": "Evenimente duplicate",
  "Das älteste Exemplar bleibt erhalten.": "Se păstrează cea mai veche copie.",
- "Alte Termine (älter als 1 Jahr)": "Evenimente vechi (mai vechi de 1 an)",
  "Du entscheidest, was gelöscht wird.": "Tu decizi ce se șterge.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Resturi de la descărcări și aplicații mai vechi de 7 zile.",
  "Doppelte Dateien": "Fișiere duplicate",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Nu s-a șters nimic, deoarece Blitzputz nu a fost setat ca aplicație SMS.",
  "Dateien": "Fișiere",
  "Anrufe": "Apeluri",
- "Was möchtest du aufräumen?": "Ce vrei să cureți?"
+ "Was möchtest du aufräumen?": "Ce vrei să cureți?",
+ "Alle vergangenen Termine": "Toate evenimentele trecute",
+ "Vergangene Termine (älter als 1 Monat)": "Evenimente trecute (mai vechi de 1 lună)",
+ "Vergangene Termine (älter als 6 Monate)": "Evenimente trecute (mai vechi de 6 luni)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Toate sunt selectate. Atinge evenimentele pe care vrei să le păstrezi. Dacă calendarul este legat de un cont, evenimentele dispar și de pe celelalte dispozitive.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s evenimente verificate. Evenimentele viitoare și seriile în curs se păstrează.",
+ "Vergangene Termine (älter als 1 Jahr)": "Evenimente trecute (mai vechi de 1 an)"
 }

@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "A naptárhoz való hozzáférés nélkül a Blitzputz nem tudja ellenőrizni azt.",
  "Kalender wird geprüft …": "Naptár ellenőrzése …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "A naptár nem olvasható. Ellenőrizze az engedélyt.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "%1$s esemény ellenőrizve. Az ismétlődő sorozatokhoz nem nyúl.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "API-szint %1$s",
  "Sicherheitsupdate: %1$s": "Biztonsági frissítés: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Cím nélkül",
  "Doppelte Termine": "Ismétlődő események",
  "Das älteste Exemplar bleibt erhalten.": "A legrégebbi másolat megmarad.",
- "Alte Termine (älter als 1 Jahr)": "Régi események (1 évnél régebbiek)",
  "Du entscheidest, was gelöscht wird.": "Te döntöd el, mi törlődik.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Letöltések és alkalmazások 7 napnál régebbi maradványai.",
  "Doppelte Dateien": "Ismétlődő fájlok",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Semmi sem törlődött, mert a Blitzputz nem lett beállítva SMS-alkalmazásként.",
  "Dateien": "Fájlok",
  "Anrufe": "Hívások",
- "Was möchtest du aufräumen?": "Mit szeretnél kitakarítani?"
+ "Was möchtest du aufräumen?": "Mit szeretnél kitakarítani?",
+ "Alle vergangenen Termine": "Minden múltbeli esemény",
+ "Vergangene Termine (älter als 1 Monat)": "Múltbeli események (1 hónapnál régebbiek)",
+ "Vergangene Termine (älter als 6 Monate)": "Múltbeli események (6 hónapnál régebbiek)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Mind ki van jelölve. Koppints azokra, amelyeket meg szeretnél tartani. Ha a naptárad fiókhoz kapcsolódik, az események a többi eszközödről is eltűnnek.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s esemény ellenőrizve. A jövőbeli események és a futó sorozatok megmaradnak.",
+ "Vergangene Termine (älter als 1 Jahr)": "Múltbeli események (1 évnél régebbiek)"
 }

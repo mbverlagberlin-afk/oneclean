@@ -299,7 +299,10 @@ class MainActivity : Activity() {
     private fun groupRow(g: Group, all: List<Group>) {
         val sel = g.selected.size
         val sub = (if (g.entries.size == 1) tr("1 Eintrag") else tr("%1\$s Einträge", g.entries.size)) + if (sel > 0) " · " + tr("%1\$s ausgewählt", sel) else ""
-        addRow(ui.row(g.icon, g.title, sub, if (g.size > 0) formatSize(g.size) else null) { go { showEntries(g, all) } })
+        addRow(ui.row(g.icon, g.title, sub, if (g.size > 0) formatSize(g.size) else null) {
+            if (g.selectOnOpen) g.entries.forEach { it.selected = true }
+            go { showEntries(g, all) }
+        })
     }
 
     // ---------- Auswahlliste ----------
@@ -482,7 +485,7 @@ class MainActivity : Activity() {
     private fun openCalendar() = withPermissions(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR), tr("Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.")) {
         work(tr("Kalender wird geprüft …"), task = { CalendarCleaner.scan(this)!! }) { r ->
             if (r == null) { render(); toast(tr("Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.")) }
-            else go { showGroups(tr("Kalender"), r.groups, tr("%1\$s Termine geprüft. Serientermine bleiben unberührt.", r.total)) }
+            else go { showGroups(tr("Kalender"), r.groups, tr("%1\$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.", r.total)) }
         }
     }
 

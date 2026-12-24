@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Senza accesso al calendario Blitzputz non può controllarlo.",
  "Kalender wird geprüft …": "Controllo del calendario …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Impossibile leggere il calendario. Controlla l'autorizzazione.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "%1$s eventi controllati. Gli eventi ricorrenti non vengono toccati.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "Livello API %1$s",
  "Sicherheitsupdate: %1$s": "Aggiornamento di sicurezza: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Senza titolo",
  "Doppelte Termine": "Eventi duplicati",
  "Das älteste Exemplar bleibt erhalten.": "Viene conservata la copia più vecchia.",
- "Alte Termine (älter als 1 Jahr)": "Eventi vecchi (più di 1 anno)",
  "Du entscheidest, was gelöscht wird.": "Decidi tu cosa eliminare.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Residui di download e app più vecchi di 7 giorni.",
  "Doppelte Dateien": "File duplicati",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Non è stato eliminato nulla perché Blitzputz non è stata impostata come app SMS.",
  "Dateien": "File",
  "Anrufe": "Chiamate",
- "Was möchtest du aufräumen?": "Cosa vuoi pulire?"
+ "Was möchtest du aufräumen?": "Cosa vuoi pulire?",
+ "Alle vergangenen Termine": "Tutti gli eventi passati",
+ "Vergangene Termine (älter als 1 Monat)": "Eventi passati (più di 1 mese)",
+ "Vergangene Termine (älter als 6 Monate)": "Eventi passati (più di 6 mesi)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Sono tutti selezionati. Tocca gli eventi che vuoi tenere. Se il calendario è collegato a un account, gli eventi spariranno anche dagli altri tuoi dispositivi.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s eventi controllati. Gli eventi futuri e le serie in corso vengono conservati.",
+ "Vergangene Termine (älter als 1 Jahr)": "Eventi passati (più di 1 anno)"
 }

@@ -3,6 +3,7 @@ package de.onemultimedia.oneclean
 import android.app.AppOpsManager
 import android.app.usage.StorageStatsManager
 import android.app.usage.UsageStatsManager
+import android.content.ContentProviderOperation
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
@@ -12,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Process
 import android.os.storage.StorageManager
+import android.provider.CalendarContract
 import android.provider.CalendarContract.Events
 import android.provider.CallLog
 import android.provider.DocumentsContract
@@ -21,19 +23,24 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.TimeZone
 
-/** Kalender: doppelte und alte Termine. Serientermine und schreibgeschützte Kalender (Feiertage) bleiben unberührt. */
+/**
+ * Kalender: vergangene und doppelte Termine. Zukünftige Termine, laufende Serien und schreibgeschützte Kalender
+ * (Feiertage) bleiben unberührt. Eine Serie gilt als vergangen, wenn auch ihr letzter Termin vorbei ist.
+ */
 object CalendarCleaner {
     class Result(val groups: List<Group>, val total: Int)
 
     fun scan(ctx: Context): Result? {
         val cols = arrayOf(
             Events._ID, Events.TITLE, Events.DTSTART, Events.DTEND, Events.ALL_DAY, Events.RRULE, Events.RDATE,
-            Events.ORIGINAL_ID, Events.CALENDAR_ID, Events.EVENT_LOCATION, Events.DESCRIPTION, Events.CALENDAR_DISPLAY_NAME,
+            Events.ORIGINAL_ID, Events.CALENDAR_ID, Events.EVENT_LOCATION, Events.DESCRIPTION, Events.CALENDAR_DISPLAY_NAME, Events.LAST_DATE,
         )
-        val limit = System.currentTimeMillis() - 365L * 86400_000
+        val now = System.currentTimeMillis()
+        val day = 86400_000L
         val seen = HashMap<String, Entry>()
         val dups = ArrayList<Entry>()
-        val old = ArrayList<Entry>()
+        val past = ArrayList<Pair<Entry, Long>>()
+        val alive = HashSet<Long>()
         var total = 0
         val cursor = ctx.contentResolver.query(
             Events.CONTENT_URI, cols, "${Events.DELETED}=0 AND ${Events.CALENDAR_ACCESS_LEVEL}>=${Events.CAL_ACCESS_CONTRIBUTOR}",
@@ -42,29 +49,48 @@ object CalendarCleaner {
         cursor.use { c ->
             while (c.moveToNext()) {
                 total++
-                if (!c.getString(5).isNullOrEmpty() || !c.getString(6).isNullOrEmpty() || !c.isNull(7)) continue
+                if (!c.isNull(7)) { // einzelner verschobener Termin einer Serie: liegt er in der Zukunft, bleibt die ganze Serie
+                    if (maxOf(c.getLong(2), c.getLong(3)) >= now - day) alive.add(c.getLong(7))
+                    continue
+                }
+                val series = !c.getString(5).isNullOrEmpty() || !c.getString(6).isNullOrEmpty()
                 val title = c.getString(1)?.trim().orEmpty()
                 val start = c.getLong(2)
                 val end = if (c.isNull(3)) start else c.getLong(3)
                 val allDay = c.getInt(4) == 1
+                val last = if (c.isNull(12)) 0L else c.getLong(12)
+                if (series && last <= 0) continue // endlose Serie
+                var over = if (series) maxOf(last, end) else end
+                // Ganztägige Termine stehen in UTC und enden erst um Mitternacht in der Zeitzone des Handys
+                if (allDay) over = maxOf(over, start + day).let { it - TimeZone.getDefault().getOffset(it) }
                 val fmt = if (allDay) DateFormat.getDateInstance(DateFormat.MEDIUM).apply { timeZone = TimeZone.getTimeZone("UTC") }
                 else DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
                 val uri = ContentUris.withAppendedId(Events.CONTENT_URI, c.getLong(0))
                 val info = fmt.format(Date(start)) + " · " + c.getString(11).orEmpty()
                 val key = listOf(c.getLong(8), title.lowercase(), start, end, allDay, c.getString(9).orEmpty().trim(), c.getString(10).orEmpty().trim()).joinToString("\u0001")
                 val name = title.ifEmpty { tr("Ohne Titel") }
+                if (over < now) past.add(Entry(name, 0, start, Kind.EVENT, uri, info = info) to over)
+                if (series) continue
                 val original = seen[key]
                 val e = Entry(name, 0, start, Kind.EVENT, uri, info = info, keep = original)
-                if (original != null) dups.add(e) else {
-                    seen[key] = e
-                    if (end < limit) old.add(e)
-                }
+                if (original != null) dups.add(e) else seen[key] = e
             }
         }
+        past.removeAll { ContentUris.parseId(it.first.uri!!) in alive }
+        past.reverse() // neueste zuerst
+        // Jede Gruppe bekommt eigene Einträge, damit die Auswahl in einer Gruppe die anderen nicht verändert
+        fun older(title: String, days: Int) = Group(
+            Icons.old, title,
+            tr("Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten."),
+            past.filter { it.second < now - days * day }.map { (e, _) -> Entry(e.name, 0, e.date, e.kind, e.uri, info = e.info) }, selectOnOpen = true,
+        )
         return Result(
             listOf(
+                older(tr("Alle vergangenen Termine"), 0),
+                older(tr("Vergangene Termine (älter als 1 Monat)"), 30),
+                older(tr("Vergangene Termine (älter als 6 Monate)"), 182),
+                older(tr("Vergangene Termine (älter als 1 Jahr)"), 365),
                 Group(Icons.copies, tr("Doppelte Termine"), tr("Das älteste Exemplar bleibt erhalten."), dups, safe = true),
-                Group(Icons.old, tr("Alte Termine (älter als 1 Jahr)"), tr("Du entscheidest, was gelöscht wird."), old),
             ).filter { it.entries.isNotEmpty() }, total,
         )
     }
@@ -89,18 +115,20 @@ object Deleter {
 
     fun delete(ctx: Context, items: List<Entry>, job: Job): List<Entry> {
         val done = ArrayList<Entry>()
-        val (rows, items) = items.partition { it.kind == Kind.CALL || it.kind == Kind.SMS }
+        val (rows, others) = items.partition { it.kind == Kind.CALL || it.kind == Kind.SMS }
+        val (events, items) = others.partition { it.kind == Kind.EVENT }
+        deleteEvents(ctx, events, job, done)
         rows.groupBy { it.kind }.forEach { (kind, list) ->
             deleteRows(ctx, if (kind == Kind.CALL) CallLog.Calls.CONTENT_URI else Telephony.Sms.CONTENT_URI, list, job, done)
         }
         items.forEachIndexed { i, e ->
             val ok = try {
                 when (e.kind) {
-                    Kind.IMAGE, Kind.VIDEO, Kind.EVENT -> ctx.contentResolver.delete(e.uri!!, null, null) > 0
+                    Kind.IMAGE, Kind.VIDEO -> ctx.contentResolver.delete(e.uri!!, null, null) > 0
                     Kind.DOC -> DocumentsContract.deleteDocument(ctx.contentResolver, e.uri!!)
                     Kind.FILE -> File(e.path!!).delete()
                     Kind.FOLDER -> deleteEmpty(File(e.path!!))
-                    Kind.CALL, Kind.SMS -> false // schon oben erledigt
+                    Kind.EVENT, Kind.CALL, Kind.SMS -> false // schon oben erledigt
                 }
             } catch (_: Exception) { false }
             if (ok) done.add(e)
@@ -111,6 +139,21 @@ object Deleter {
             if (paths.isNotEmpty()) MediaScannerConnection.scanFile(ctx, paths.toTypedArray(), null, null)
         }
         return done
+    }
+
+    /** Termine in Blöcken löschen, das geht bei vielen hundert Terminen deutlich schneller als einzeln. */
+    private fun deleteEvents(ctx: Context, items: List<Entry>, job: Job, done: ArrayList<Entry>) {
+        items.chunked(50).forEachIndexed { i, chunk ->
+            val gone = try {
+                val ops = chunk.mapTo(ArrayList()) { ContentProviderOperation.newDelete(it.uri!!).build() }
+                val r = ctx.contentResolver.applyBatch(CalendarContract.AUTHORITY, ops)
+                chunk.filterIndexed { n, _ -> (r[n].count ?: 0) > 0 }
+            } catch (_: Exception) {
+                chunk.filter { e -> try { ctx.contentResolver.delete(e.uri!!, null, null) > 0 } catch (_: Exception) { false } }
+            }
+            done.addAll(gone)
+            job.progress("${minOf(items.size, (i + 1) * 50) * 100 / items.size} %")
+        }
     }
 
     /** Anrufe und SMS in Blöcken löschen und danach nachsehen, was wirklich weg ist. */

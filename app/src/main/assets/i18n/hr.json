@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Bez pristupa kalendaru Blitzputz ga ne može provjeriti.",
  "Kalender wird geprüft …": "Provjera kalendara …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Kalendar nije moguće pročitati. Provjerite dopuštenje.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "Provjereno događaja: %1$s. Ponavljajući događaji ne diraju se.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "API razina %1$s",
  "Sicherheitsupdate: %1$s": "Sigurnosno ažuriranje: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Bez naslova",
  "Doppelte Termine": "Duplicirani događaji",
  "Das älteste Exemplar bleibt erhalten.": "Zadržava se najstarija kopija.",
- "Alte Termine (älter als 1 Jahr)": "Stari događaji (stariji od 1 godine)",
  "Du entscheidest, was gelöscht wird.": "Ti odlučuješ što se briše.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Ostaci preuzimanja i aplikacija stariji od 7 dana.",
  "Doppelte Dateien": "Duplicirane datoteke",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Ništa nije izbrisano jer Blitzputz nije postavljen kao SMS aplikacija.",
  "Dateien": "Datoteke",
  "Anrufe": "Pozivi",
- "Was möchtest du aufräumen?": "Što želite očistiti?"
+ "Was möchtest du aufräumen?": "Što želite očistiti?",
+ "Alle vergangenen Termine": "Svi prošli događaji",
+ "Vergangene Termine (älter als 1 Monat)": "Prošli događaji (stariji od 1 mjeseca)",
+ "Vergangene Termine (älter als 6 Monate)": "Prošli događaji (stariji od 6 mjeseci)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Svi su odabrani. Dodirnite događaje koje želite zadržati. Ako je kalendar povezan s računom, događaji će nestati i s drugih uređaja.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Provjereno događaja: %1$s. Budući događaji i serije u tijeku ostaju sačuvani.",
+ "Vergangene Termine (älter als 1 Jahr)": "Prošli događaji (stariji od 1 godine)"
 }

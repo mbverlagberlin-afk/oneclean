@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Zonder toegang tot de agenda kan Blitzputz die niet controleren.",
  "Kalender wird geprüft …": "Agenda controleren …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Agenda kon niet worden gelezen. Controleer de toestemming.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "%1$s afspraken gecontroleerd. Terugkerende afspraken blijven ongemoeid.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "API-niveau %1$s",
  "Sicherheitsupdate: %1$s": "Beveiligingsupdate: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Zonder titel",
  "Doppelte Termine": "Dubbele afspraken",
  "Das älteste Exemplar bleibt erhalten.": "Het oudste exemplaar blijft bewaard.",
- "Alte Termine (älter als 1 Jahr)": "Oude afspraken (ouder dan 1 jaar)",
  "Du entscheidest, was gelöscht wird.": "Jij beslist wat wordt verwijderd.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Resten van downloads en apps die ouder zijn dan 7 dagen.",
  "Doppelte Dateien": "Dubbele bestanden",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Er is niets verwijderd, omdat Blitzputz niet als sms-app is ingesteld.",
  "Dateien": "Bestanden",
  "Anrufe": "Oproepen",
- "Was möchtest du aufräumen?": "Wat wil je opruimen?"
+ "Was möchtest du aufräumen?": "Wat wil je opruimen?",
+ "Alle vergangenen Termine": "Alle voorbije afspraken",
+ "Vergangene Termine (älter als 1 Monat)": "Voorbije afspraken (ouder dan 1 maand)",
+ "Vergangene Termine (älter als 6 Monate)": "Voorbije afspraken (ouder dan 6 maanden)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Alles is geselecteerd. Tik op afspraken die je wilt bewaren. Is je agenda aan een account gekoppeld, dan verdwijnen de afspraken ook van je andere apparaten.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s afspraken gecontroleerd. Toekomstige afspraken en lopende reeksen blijven bewaard.",
+ "Vergangene Termine (älter als 1 Jahr)": "Voorbije afspraken (ouder dan 1 jaar)"
 }

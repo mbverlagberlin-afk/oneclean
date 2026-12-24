@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "بدون الوصول إلى التقويم لا يستطيع Blitzputz فحصه.",
  "Kalender wird geprüft …": "جارٍ فحص التقويم …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "تعذّرت قراءة التقويم. يُرجى التحقق من الإذن.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "تم فحص %1$s حدث. لا تُمَسّ الأحداث المتكررة.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "مستوى API %1$s",
  "Sicherheitsupdate: %1$s": "تحديث الأمان: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "بدون عنوان",
  "Doppelte Termine": "أحداث مكررة",
  "Das älteste Exemplar bleibt erhalten.": "يُحتفظ بأقدم نسخة.",
- "Alte Termine (älter als 1 Jahr)": "أحداث قديمة (أقدم من سنة)",
  "Du entscheidest, was gelöscht wird.": "أنت تقرر ما يتم حذفه.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "بقايا التنزيلات والتطبيقات الأقدم من 7 أيام.",
  "Doppelte Dateien": "ملفات مكررة",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "لم يُحذف شيء لأن Blitzputz لم يُعيَّن كتطبيق للرسائل القصيرة.",
  "Dateien": "الملفات",
  "Anrufe": "المكالمات",
- "Was möchtest du aufräumen?": "ماذا تريد أن تنظف؟"
+ "Was möchtest du aufräumen?": "ماذا تريد أن تنظف؟",
+ "Alle vergangenen Termine": "كل الأحداث الماضية",
+ "Vergangene Termine (älter als 1 Monat)": "أحداث ماضية (أقدم من شهر)",
+ "Vergangene Termine (älter als 6 Monate)": "أحداث ماضية (أقدم من 6 أشهر)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "كلها محددة. انقر على الأحداث التي تريد الاحتفاظ بها. إذا كان تقويمك مرتبطًا بحساب، فستختفي الأحداث من أجهزتك الأخرى أيضًا.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "تم فحص %1$s حدث. تبقى الأحداث القادمة والسلاسل الجارية محفوظة.",
+ "Vergangene Termine (älter als 1 Jahr)": "أحداث ماضية (أقدم من سنة)"
 }

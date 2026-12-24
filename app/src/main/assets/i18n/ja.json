@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "カレンダーへのアクセスがないと、Blitzputz はカレンダーを確認できません。",
  "Kalender wird geprüft …": "カレンダーを確認中 …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "カレンダーを読み取れませんでした。権限を確認してください。",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "%1$s 件の予定を確認しました。繰り返しの予定には触れません。",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "API レベル %1$s",
  "Sicherheitsupdate: %1$s": "セキュリティ アップデート：%1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "タイトルなし",
  "Doppelte Termine": "重複した予定",
  "Das älteste Exemplar bleibt erhalten.": "最も古いコピーが残されます。",
- "Alte Termine (älter als 1 Jahr)": "古い予定（1年以上前）",
  "Du entscheidest, was gelöscht wird.": "何を削除するかはあなたが決めます。",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "7 日以上前のダウンロードやアプリの残りファイル。",
  "Doppelte Dateien": "重複ファイル",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "BlitzputzがSMSアプリに設定されなかったため、何も削除されませんでした。",
  "Dateien": "ファイル",
  "Anrufe": "通話",
- "Was möchtest du aufräumen?": "何を整理しますか？"
+ "Was möchtest du aufräumen?": "何を整理しますか？",
+ "Alle vergangenen Termine": "過去の予定すべて",
+ "Vergangene Termine (älter als 1 Monat)": "過去の予定（1か月以上前）",
+ "Vergangene Termine (älter als 6 Monate)": "過去の予定（6か月以上前）",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "すべて選択されています。残したい予定をタップしてください。カレンダーがアカウントと連携している場合、他の端末からも予定が消えます。",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s 件の予定を確認しました。今後の予定と継続中の繰り返しは残ります。",
+ "Vergangene Termine (älter als 1 Jahr)": "過去の予定（1年以上前）"
 }

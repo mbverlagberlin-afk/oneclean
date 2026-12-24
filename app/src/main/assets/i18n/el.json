@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Χωρίς πρόσβαση στο ημερολόγιο, το Blitzputz δεν μπορεί να το ελέγξει.",
  "Kalender wird geprüft …": "Έλεγχος ημερολογίου …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Δεν ήταν δυνατή η ανάγνωση του ημερολογίου. Ελέγξτε την άδεια.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "Ελέγχθηκαν %1$s συμβάντα. Τα επαναλαμβανόμενα συμβάντα δεν επηρεάζονται.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "Επίπεδο API %1$s",
  "Sicherheitsupdate: %1$s": "Ενημέρωση ασφαλείας: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Χωρίς τίτλο",
  "Doppelte Termine": "Διπλότυπα συμβάντα",
  "Das älteste Exemplar bleibt erhalten.": "Διατηρείται το παλαιότερο αντίγραφο.",
- "Alte Termine (älter als 1 Jahr)": "Παλιά συμβάντα (άνω του 1 έτους)",
  "Du entscheidest, was gelöscht wird.": "Εσύ αποφασίζεις τι θα διαγραφεί.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Υπολείμματα λήψεων και εφαρμογών παλαιότερα των 7 ημερών.",
  "Doppelte Dateien": "Διπλά αρχεία",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Δεν διαγράφηκε τίποτα, επειδή το Blitzputz δεν ορίστηκε ως εφαρμογή SMS.",
  "Dateien": "Αρχεία",
  "Anrufe": "Κλήσεις",
- "Was möchtest du aufräumen?": "Τι θέλετε να καθαρίσετε;"
+ "Was möchtest du aufräumen?": "Τι θέλετε να καθαρίσετε;",
+ "Alle vergangenen Termine": "Όλα τα περασμένα συμβάντα",
+ "Vergangene Termine (älter als 1 Monat)": "Περασμένα συμβάντα (άνω του 1 μήνα)",
+ "Vergangene Termine (älter als 6 Monate)": "Περασμένα συμβάντα (άνω των 6 μηνών)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Είναι όλα επιλεγμένα. Πατήστε τα συμβάντα που θέλετε να κρατήσετε. Αν το ημερολόγιο είναι συνδεδεμένο με λογαριασμό, τα συμβάντα θα εξαφανιστούν και από τις άλλες συσκευές σας.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Ελέγχθηκαν %1$s συμβάντα. Τα μελλοντικά συμβάντα και οι τρέχουσες σειρές διατηρούνται.",
+ "Vergangene Termine (älter als 1 Jahr)": "Περασμένα συμβάντα (άνω του 1 έτους)"
 }

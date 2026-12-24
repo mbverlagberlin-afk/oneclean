@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Bez dostępu do kalendarza Blitzputz nie może go sprawdzić.",
  "Kalender wird geprüft …": "Sprawdzanie kalendarza …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Nie można odczytać kalendarza. Sprawdź uprawnienie.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "Sprawdzono wydarzeń: %1$s. Wydarzenia cykliczne pozostają nietknięte.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "Poziom API %1$s",
  "Sicherheitsupdate: %1$s": "Aktualizacja zabezpieczeń: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Bez tytułu",
  "Doppelte Termine": "Zduplikowane wydarzenia",
  "Das älteste Exemplar bleibt erhalten.": "Najstarsza kopia zostaje zachowana.",
- "Alte Termine (älter als 1 Jahr)": "Stare wydarzenia (starsze niż rok)",
  "Du entscheidest, was gelöscht wird.": "Ty decydujesz, co zostanie usunięte.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Pozostałości po pobieraniu i aplikacjach starsze niż 7 dni.",
  "Doppelte Dateien": "Zduplikowane pliki",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Nic nie usunięto, bo Blitzputz nie został ustawiony jako aplikacja SMS.",
  "Dateien": "Pliki",
  "Anrufe": "Połączenia",
- "Was möchtest du aufräumen?": "Co chcesz wyczyścić?"
+ "Was möchtest du aufräumen?": "Co chcesz wyczyścić?",
+ "Alle vergangenen Termine": "Wszystkie minione wydarzenia",
+ "Vergangene Termine (älter als 1 Monat)": "Minione wydarzenia (starsze niż 1 miesiąc)",
+ "Vergangene Termine (älter als 6 Monate)": "Minione wydarzenia (starsze niż 6 miesięcy)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Wszystkie są zaznaczone. Dotknij wydarzeń, które chcesz zachować. Jeśli kalendarz jest połączony z kontem, wydarzenia znikną też z innych urządzeń.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Sprawdzono wydarzeń: %1$s. Przyszłe wydarzenia i trwające serie zostają zachowane.",
+ "Vergangene Termine (älter als 1 Jahr)": "Minione wydarzenia (starsze niż rok)"
 }

@@ -21,8 +21,11 @@ class Entry(
     val key: String get() = path ?: uri.toString()
 }
 
-/** [safe] = wird bei „Jetzt bereinigen“ vorgeschlagen. Alles andere wählt der Nutzer selbst aus. */
-class Group(val icon: Icon, val title: String, val hint: String, entries: List<Entry>, val safe: Boolean = false) {
+/**
+ * [safe] = wird bei „Jetzt bereinigen“ vorgeschlagen. Alles andere wählt der Nutzer selbst aus.
+ * [selectOnOpen] = beim Antippen der Gruppe ist alles ausgewählt, einzelne Einträge lassen sich abwählen.
+ */
+class Group(val icon: Icon, val title: String, val hint: String, entries: List<Entry>, val safe: Boolean = false, val selectOnOpen: Boolean = false) {
     val entries: MutableList<Entry> = entries.toMutableList()
 
     init { if (safe) entries.forEach { it.selected = true } }

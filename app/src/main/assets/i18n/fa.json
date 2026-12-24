@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "بدون دسترسی به تقویم، Blitzputz نمی‌تواند آن را بررسی کند.",
  "Kalender wird geprüft …": "در حال بررسی تقویم …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "تقویم خوانده نشد. لطفاً مجوز را بررسی کنید.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "%1$s رویداد بررسی شد. رویدادهای تکرارشونده دست‌نخورده می‌مانند.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "سطح API %1$s",
  "Sicherheitsupdate: %1$s": "به‌روزرسانی امنیتی: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "بدون عنوان",
  "Doppelte Termine": "رویدادهای تکراری",
  "Das älteste Exemplar bleibt erhalten.": "قدیمی‌ترین نسخه نگه داشته می‌شود.",
- "Alte Termine (älter als 1 Jahr)": "رویدادهای قدیمی (بیش از ۱ سال)",
  "Du entscheidest, was gelöscht wird.": "تو تصمیم می‌گیری چه چیزی حذف شود.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "باقی‌مانده دانلودها و برنامه‌ها که بیش از 7 روز قدمت دارند.",
  "Doppelte Dateien": "فایل‌های تکراری",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "چیزی حذف نشد، چون Blitzputz به‌عنوان برنامه پیامک تنظیم نشد.",
  "Dateien": "فایل‌ها",
  "Anrufe": "تماس‌ها",
- "Was möchtest du aufräumen?": "چه چیزی را می‌خواهید پاک‌سازی کنید؟"
+ "Was möchtest du aufräumen?": "چه چیزی را می‌خواهید پاک‌سازی کنید؟",
+ "Alle vergangenen Termine": "همه رویدادهای گذشته",
+ "Vergangene Termine (älter als 1 Monat)": "رویدادهای گذشته (بیش از ۱ ماه)",
+ "Vergangene Termine (älter als 6 Monate)": "رویدادهای گذشته (بیش از ۶ ماه)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "همه انتخاب شده‌اند. روی رویدادهایی که می‌خواهید نگه دارید بزنید. اگر تقویم شما به حسابی متصل باشد، رویدادها از دستگاه‌های دیگرتان هم حذف می‌شوند.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s رویداد بررسی شد. رویدادهای آینده و سری‌های در جریان حفظ می‌شوند.",
+ "Vergangene Termine (älter als 1 Jahr)": "رویدادهای گذشته (بیش از ۱ سال)"
 }

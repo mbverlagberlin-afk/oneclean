@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Không có quyền truy cập lịch, Blitzputz không thể kiểm tra lịch.",
  "Kalender wird geprüft …": "Đang kiểm tra lịch …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Không đọc được lịch. Vui lòng kiểm tra quyền.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "Đã kiểm tra %1$s sự kiện. Sự kiện lặp lại không bị động đến.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "Mức API %1$s",
  "Sicherheitsupdate: %1$s": "Bản cập nhật bảo mật: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Không có tiêu đề",
  "Doppelte Termine": "Sự kiện trùng lặp",
  "Das älteste Exemplar bleibt erhalten.": "Bản sao cũ nhất được giữ lại.",
- "Alte Termine (älter als 1 Jahr)": "Sự kiện cũ (hơn 1 năm)",
  "Du entscheidest, was gelöscht wird.": "Bạn quyết định xóa những gì.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Tệp thừa từ tải xuống và ứng dụng cũ hơn 7 ngày.",
  "Doppelte Dateien": "Tệp trùng lặp",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Không có gì bị xóa vì Blitzputz chưa được đặt làm ứng dụng SMS.",
  "Dateien": "Tệp",
  "Anrufe": "Cuộc gọi",
- "Was möchtest du aufräumen?": "Bạn muốn dọn dẹp gì?"
+ "Was möchtest du aufräumen?": "Bạn muốn dọn dẹp gì?",
+ "Alle vergangenen Termine": "Tất cả sự kiện đã qua",
+ "Vergangene Termine (älter als 1 Monat)": "Sự kiện đã qua (hơn 1 tháng)",
+ "Vergangene Termine (älter als 6 Monate)": "Sự kiện đã qua (hơn 6 tháng)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Tất cả đã được chọn. Chạm vào sự kiện bạn muốn giữ lại. Nếu lịch được liên kết với tài khoản, các sự kiện cũng sẽ biến mất trên các thiết bị khác của bạn.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Đã kiểm tra %1$s sự kiện. Sự kiện sắp tới và chuỗi đang diễn ra được giữ lại.",
+ "Vergangene Termine (älter als 1 Jahr)": "Sự kiện đã qua (hơn 1 năm)"
 }

@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Без доступа к календарю Blitzputz не может его проверить.",
  "Kalender wird geprüft …": "Проверка календаря …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Не удалось прочитать календарь. Проверьте разрешение.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "Проверено событий: %1$s. Повторяющиеся события не затрагиваются.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "Уровень API %1$s",
  "Sicherheitsupdate: %1$s": "Обновление безопасности: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Без названия",
  "Doppelte Termine": "Дубликаты событий",
  "Das älteste Exemplar bleibt erhalten.": "Самая старая копия сохраняется.",
- "Alte Termine (älter als 1 Jahr)": "Старые события (старше 1 года)",
  "Du entscheidest, was gelöscht wird.": "Ты решаешь, что удалить.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Остатки загрузок и приложений старше 7 дней.",
  "Doppelte Dateien": "Повторяющиеся файлы",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Ничего не удалено, потому что Blitzputz не был выбран приложением для SMS.",
  "Dateien": "Файлы",
  "Anrufe": "Звонки",
- "Was möchtest du aufräumen?": "Что вы хотите очистить?"
+ "Was möchtest du aufräumen?": "Что вы хотите очистить?",
+ "Alle vergangenen Termine": "Все прошедшие события",
+ "Vergangene Termine (älter als 1 Monat)": "Прошедшие события (старше 1 месяца)",
+ "Vergangene Termine (älter als 6 Monate)": "Прошедшие события (старше 6 месяцев)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Выбраны все. Нажмите на события, которые хотите оставить. Если календарь связан с аккаунтом, события исчезнут и на других ваших устройствах.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Проверено событий: %1$s. Будущие события и текущие серии сохраняются.",
+ "Vergangene Termine (älter als 1 Jahr)": "Прошедшие события (старше 1 года)"
 }

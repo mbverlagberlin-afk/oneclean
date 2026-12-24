@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Without calendar access Blitzputz cannot check the calendar.",
  "Kalender wird geprüft …": "Checking calendar …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "The calendar could not be read. Please check the permission.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "%1$s events checked. Recurring events are left untouched.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "API level %1$s",
  "Sicherheitsupdate: %1$s": "Security update: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "No title",
  "Doppelte Termine": "Duplicate events",
  "Das älteste Exemplar bleibt erhalten.": "The oldest copy is kept.",
- "Alte Termine (älter als 1 Jahr)": "Old events (older than 1 year)",
  "Du entscheidest, was gelöscht wird.": "You decide what gets deleted.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Leftovers from downloads and apps that are older than 7 days.",
  "Doppelte Dateien": "Duplicate files",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Nothing was deleted because Blitzputz was not set as the SMS app.",
  "Dateien": "Files",
  "Anrufe": "Calls",
- "Was möchtest du aufräumen?": "What would you like to clean up?"
+ "Was möchtest du aufräumen?": "What would you like to clean up?",
+ "Alle vergangenen Termine": "All past events",
+ "Vergangene Termine (älter als 1 Monat)": "Past events (older than 1 month)",
+ "Vergangene Termine (älter als 6 Monate)": "Past events (older than 6 months)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "All are selected. Tap events you want to keep. If your calendar is linked to an account, the events will also disappear from your other devices.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s events checked. Future events and ongoing series are kept.",
+ "Vergangene Termine (älter als 1 Jahr)": "Past events (older than 1 year)"
 }

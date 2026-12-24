@@ -84,7 +84,6 @@
  "Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.": "Без достъп до календара Blitzputz не може да го провери.",
  "Kalender wird geprüft …": "Проверка на календара …",
  "Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.": "Календарът не можа да бъде прочетен. Проверете разрешението.",
- "%1$s Termine geprüft. Serientermine bleiben unberührt.": "Проверени събития: %1$s. Повтарящите се събития не се засягат.",
  "Android %1$s": "Android %1$s",
  "API-Stufe %1$s": "API ниво %1$s",
  "Sicherheitsupdate: %1$s": "Актуализация на сигурността: %1$s",
@@ -128,7 +127,6 @@
  "Ohne Titel": "Без заглавие",
  "Doppelte Termine": "Дублирани събития",
  "Das älteste Exemplar bleibt erhalten.": "Най-старото копие се запазва.",
- "Alte Termine (älter als 1 Jahr)": "Стари събития (над 1 година)",
  "Du entscheidest, was gelöscht wird.": "Ти решаваш какво да се изтрие.",
  "Reste von Downloads und Apps, die älter als 7 Tage sind.": "Остатъци от изтегляния и приложения, по-стари от 7 дни.",
  "Doppelte Dateien": "Дублирани файлове",
@@ -167,5 +165,11 @@
  "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Нищо не е изтрито, защото Blitzputz не беше зададен като SMS приложение.",
  "Dateien": "Файлове",
  "Anrufe": "Обаждания",
- "Was möchtest du aufräumen?": "Какво искате да почистите?"
+ "Was möchtest du aufräumen?": "Какво искате да почистите?",
+ "Alle vergangenen Termine": "Всички минали събития",
+ "Vergangene Termine (älter als 1 Monat)": "Минали събития (над 1 месец)",
+ "Vergangene Termine (älter als 6 Monate)": "Минали събития (над 6 месеца)",
+ "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Всички са избрани. Докоснете събитията, които искате да запазите. Ако календарът е свързан с акаунт, събитията ще изчезнат и от другите ви устройства.",
+ "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Проверени събития: %1$s. Бъдещите събития и текущите серии се запазват.",
+ "Vergangene Termine (älter als 1 Jahr)": "Минали събития (над 1 година)"
 }
