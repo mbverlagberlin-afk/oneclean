@@ -333,13 +333,17 @@ def t_anrufe():
 
 def t_sms():
     """Alte Codes löschen. Blitzputz wird dafür kurz SMS-App, speichert neue SMS und gibt die Rolle wieder ab."""
+    sh("cmd appops set com.android.shell WRITE_SMS allow")
     now = int(time.time() * 1000)
-    vorher = sh("settings get secure sms_default_application") if SDK < 29 else sh("cmd role get-role-holders android.app.role.SMS")
+    halter = lambda: sh("settings get secure sms_default_application") if SDK < 29 else sh("cmd role get-role-holders android.app.role.SMS")
+    vorher = halter()
     assert vorher and PKG not in vorher, f"Keine SMS-App: {vorher}"
     for wer, text, tage in (("MeineBank", "Ihr Code lautet 482913", 40), ("4915112345", "Your verification code is 7391", 3), ("MeineBank", "Ihr Code lautet 555111", 0),
                             ("Paketdienst", "Dein Paket kommt morgen", 60), ("4917655555", "Alles Gute zum Geburtstag", 500), ("4917655555", "Treffen um 1830 am Bahnhof", 10)):
-        sh(f"content insert --uri content://sms/inbox --bind address:s:{wer} --bind body:s:'{text}' --bind date:l:{now - tage * 86400000} --bind read:i:1 --bind type:i:1")
+        sh(f"su 2000 content insert --uri content://sms/inbox --bind address:s:{wer} --bind body:s:'{text}' --bind date:l:{now - tage * 86400000} --bind read:i:1 --bind type:i:1")
     texte = lambda: sh("content query --uri content://sms --projection body")
+    if texte().count("body=") != 6:
+        print("SMS-Einfügen:", sh("su 2000 content insert --uri content://sms/inbox --bind address:s:1 --bind body:s:x"), sh("cmd appops get com.android.shell"), flush=True)
     assert texte().count("body=") == 6, f"Test-SMS fehlen: {texte()}"
     start()
     scroll_tap(T("SMS aufräumen"))
@@ -367,7 +371,12 @@ def t_sms():
         tap("Set as default", exact=True)
     else:
         tap("Yes", exact=True)
-    wait(T("Ergebnis") + " ✨", 40)
+    time.sleep(1)
+    shot("25b-gewaehlt")
+    try:
+        wait(T("Ergebnis") + " ✨", 40)
+    except AssertionError as e:
+        raise AssertionError(f"{e} SMS-App: {halter()} " + sh("logcat -d -t 3000 | grep -iE 'role|SmsApplication|oneclean' | tail -25"))
     t = texte()
     assert t.count("body=") == 4 and "482913" not in t and "7391" not in t, t
     adb("emu", "sms", "send", "4917777777", "Neu waehrend des Aufraeumens", check=True)
@@ -382,7 +391,6 @@ def t_sms():
     tap(T("Weiter"), exact=True)
     time.sleep(2)
     shot("27-android-zurueck")
-    halter = lambda: sh("settings get secure sms_default_application") if SDK < 29 else sh("cmd role get-role-holders android.app.role.SMS")
     weg = []
     for i in range(12):  # Je nach Android-Version fragt das System direkt oder zeigt die Liste der Standard-Apps
         if PKG not in halter():

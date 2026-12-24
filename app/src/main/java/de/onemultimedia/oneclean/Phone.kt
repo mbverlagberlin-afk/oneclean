@@ -98,7 +98,7 @@ object SmsCleaner {
                 Group("🔑", tr("Alte Bestätigungscodes"), hint, codes),
                 Group("🏢", tr("Nachrichten von Firmen"), tr("SMS von Kurznummern und Firmennamen, älter als 30 Tage. Bitte prüfe, ob etwas Wichtiges dabei ist."), firms),
                 Group("🕰", tr("Alte SMS (älter als 1 Jahr)"), hint, old),
-                Group("✉", tr("Alle SMS"), hint, all),
+                Group("📩", tr("Alle SMS"), hint, all),
             ).filter { it.entries.isNotEmpty() }, all.size,
         )
     }
@@ -107,7 +107,15 @@ object SmsCleaner {
 
     private val PARTS = listOf("SmsReceiver", "MmsReceiver", "SmsReplyService", "SmsLinkActivity")
 
-    fun isDefault(ctx: Context) = Sms.getDefaultSmsPackage(ctx) == ctx.packageName
+    fun isDefault(ctx: Context): Boolean =
+        if (Build.VERSION.SDK_INT >= 29) ctx.getSystemService(RoleManager::class.java)?.isRoleHeld(RoleManager.ROLE_SMS) == true
+        else Sms.getDefaultSmsPackage(ctx) == ctx.packageName
+
+    /** Android übernimmt den Wechsel der SMS-App manchmal erst kurz nach der Bestätigung. */
+    fun awaitDefault(ctx: Context): Boolean {
+        repeat(20) { if (isDefault(ctx)) { Thread.sleep(500); return true }; Thread.sleep(250) }
+        return false
+    }
 
     fun enableParts(ctx: Context, on: Boolean) {
         val state = if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DEFAULT

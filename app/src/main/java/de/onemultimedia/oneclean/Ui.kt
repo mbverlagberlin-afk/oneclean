@@ -163,7 +163,7 @@ class EntryAdapter(private val ui: Ui, var items: List<Entry>, private val chang
         h.size.text = if (e.size > 0) formatSize(e.size) else ""
         h.image.visibility = if (media) View.VISIBLE else View.GONE
         h.icon.visibility = if (media) View.GONE else View.VISIBLE
-        h.icon.text = when (e.kind) { Kind.FOLDER -> "📁"; Kind.EVENT -> "📅"; Kind.CALL -> "📞"; Kind.SMS -> "✉"; else -> "📄" }
+        h.icon.text = when (e.kind) { Kind.FOLDER -> "📁"; Kind.EVENT -> "📅"; Kind.CALL -> "📞"; Kind.SMS -> "📩"; else -> "📄" }
         if (media) {
             Thumbs.load(e, h.image)
             h.image.contentDescription = tr("Vorschau")

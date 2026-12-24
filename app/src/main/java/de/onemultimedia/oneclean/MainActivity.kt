@@ -189,7 +189,7 @@ class MainActivity : Activity() {
 
         if (packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
             section(tr("SMS und Anrufe"))
-            feature("✉", tr("SMS aufräumen"), tr("Alte Bestätigungscodes, Nachrichten von Firmen und alte SMS. Du wählst aus, was gelöscht wird.")) { openSms() }
+            feature("📩", tr("SMS aufräumen"), tr("Alte Bestätigungscodes, Nachrichten von Firmen und alte SMS. Du wählst aus, was gelöscht wird.")) { openSms() }
             feature("📞", tr("Anrufliste aufräumen"), tr("Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.")) { openCalls() }
         }
 
@@ -485,9 +485,12 @@ class MainActivity : Activity() {
             .setMessage(tr("Android erlaubt das Löschen von SMS nur der eingestellten SMS-App. Wähle im nächsten Fenster Blitzputz aus. Danach stellst du deine bisherige SMS-App wieder ein. Neue SMS werden in dieser Zeit gespeichert, MMS können verloren gehen."))
             .setPositiveButton(tr("Weiter")) { _, _ ->
                 val i = SmsCleaner.requestIntent(this)
-                afterResult = { _, _ ->
-                    if (SmsCleaner.isDefault(this)) action()
-                    else { SmsCleaner.enableParts(this, false); toast(tr("Löschen nicht möglich.")) }
+                afterResult = { code, _ ->
+                    if (code != RESULT_OK && !SmsCleaner.isDefault(this)) SmsCleaner.enableParts(this, false)
+                    else work(tr("Wird gelöscht …"), cancellable = false, task = { SmsCleaner.awaitDefault(this) }) { ok ->
+                        if (ok == true) action()
+                        else { SmsCleaner.enableParts(this, false); render(); toast(tr("Löschen nicht möglich.")) }
+                    }
                 }
                 if (i == null || !launch(i, forResult = true)) { afterResult = null; SmsCleaner.enableParts(this, false) }
             }.setNegativeButton(tr("Abbrechen"), null).show()
