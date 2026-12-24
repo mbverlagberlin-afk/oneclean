@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Arama kaydını temizle",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Cevapsız, reddedilen ve eski aramalar. Neyin silineceğini sen seçersin.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Bu izin olmadan Blitzputz kontrol edemez.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Android kısıtlanmış ayar mı bildiriyor? Uygulama bilgisinde sağ üstteki ⋮ simgesine dokun ve kısıtlanmış ayarlara izin ver.",
  "Wird geprüft …": "Kontrol ediliyor …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "%1$s SMS kontrol edildi. MMS ve sohbetlere (RCS) dokunulmaz.",
  "Alte Bestätigungscodes": "Eski doğrulama kodları",
@@ -169,5 +168,11 @@
  "Weiter": "Devam",
  "SMS-App zurückstellen": "SMS uygulamasını geri al",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz hâlâ SMS uygulaman. Önceki SMS uygulamanı şimdi geri ayarla, yoksa telefonun yeni SMS'leri bildirmez.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Sonraki pencerede “SMS uygulaması”na dokun ve “%1$s” uygulamasını seç."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Sonraki pencerede “SMS uygulaması”na dokun ve “%1$s” uygulamasını seç.",
+ "Zugriff freischalten": "Erişimin kilidini aç",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android, Google Play'den gelmeyen uygulamalar için SMS ve aramaları sıkça engeller. Engeli böyle kaldırırsın:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Aşağıda “Uygulama bilgisini aç”a dokun.\n2. Sağ üstte ⋮ simgesine, sonra “Kısıtlanmış ayarlara izin ver”e dokun.\n3. Blitzputz'a geri dön.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "⋮ altında bu seçenek yok mu? “İzinler”e dokun ve orada SMS ile arama kayıtlarına izin ver.",
+ "App-Info öffnen": "Uygulama bilgisini aç",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Blitzputz SMS uygulaması olarak ayarlanmadığı için hiçbir şey silinmedi."
 }

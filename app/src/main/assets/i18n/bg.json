@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Почистване на списъка с обаждания",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Пропуснати, отхвърлени и стари обаждания. Вие избирате какво да се изтрие.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Без това разрешение Blitzputz не може да провери.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Android съобщава за ограничена настройка? В информацията за приложението докоснете ⋮ горе вдясно и разрешете ограничените настройки.",
  "Wird geprüft …": "Проверява се …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "Проверени SMS: %1$s. MMS и чатовете (RCS) остават непроменени.",
  "Alte Bestätigungscodes": "Стари кодове за потвърждение",
@@ -169,5 +168,11 @@
  "Weiter": "Напред",
  "SMS-App zurückstellen": "Връщане на SMS приложението",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz все още е вашето SMS приложение. Върнете сега предишното, иначе телефонът няма да известява за нови SMS.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "В следващия прозорец докоснете „Приложение за SMS“ и изберете „%1$s“."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "В следващия прозорец докоснете „Приложение за SMS“ и изберете „%1$s“.",
+ "Zugriff freischalten": "Отключване на достъпа",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android често блокира SMS и обаждания за приложения, които не са от Google Play. Така премахвате блокирането:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Докоснете долу „Отваряне на информацията“.\n2. Докоснете ⋮ горе вдясно, после „Разрешаване на ограничените настройки“.\n3. Върнете се в Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "Няма такава опция под ⋮? Докоснете „Разрешения“ и разрешете там SMS и списъка с обаждания.",
+ "App-Info öffnen": "Отваряне на информацията",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Нищо не е изтрито, защото Blitzputz не беше зададен като SMS приложение."
 }

@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "清理通话记录",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "未接、已拒接和旧通话。删除什么由你选择。",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "没有此权限，Blitzputz 无法检查。",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Android 提示受限制的设置？请在应用信息右上角点按 ⋮ 并允许受限制的设置。",
  "Wird geprüft …": "正在检查 …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "已检查 %1$s 条短信。彩信和聊天（RCS）保持不变。",
  "Alte Bestätigungscodes": "旧验证码",
@@ -169,5 +168,11 @@
  "Weiter": "继续",
  "SMS-App zurückstellen": "恢复短信应用",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz 仍是你的短信应用。请立即恢复原来的短信应用，否则手机不会提醒新短信。",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "请在下一个窗口中点按“短信应用”，然后选择“%1$s”。"
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "请在下一个窗口中点按“短信应用”，然后选择“%1$s”。",
+ "Zugriff freischalten": "解锁访问权限",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "对于不是来自 Google Play 的应用，Android 经常会阻止其访问短信和通话。解除方法：",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. 点按下方的“打开应用信息”。\n2. 点按右上角的 ⋮，然后点按“允许受限制的设置”。\n3. 返回 Blitzputz。",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "⋮ 中没有此选项？请点按“权限”，并在那里允许短信和通话记录。",
+ "App-Info öffnen": "打开应用信息",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "未删除任何内容，因为 Blitzputz 未被设为短信应用。"
 }

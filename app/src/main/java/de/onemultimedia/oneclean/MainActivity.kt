@@ -467,14 +467,35 @@ class MainActivity : Activity() {
 
     // ---------- SMS und Anrufe ----------
 
-    private fun phoneWhy() = tr("Ohne diese Berechtigung kann Blitzputz das nicht prüfen.") +
-        if (Build.VERSION.SDK_INT >= 33) "\n\n" + tr("Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.") else ""
+    /** Android sperrt SMS und Anrufe bei direkt geladenen Apps. Aufheben kann das nur der Nutzer selbst, hier steht wie. */
+    private fun unlockHelp(intro: String, again: () -> Unit) {
+        AlertDialog.Builder(this).setTitle(tr("Zugriff freischalten"))
+            .setMessage(listOf(
+                intro,
+                tr("Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:"),
+                tr("1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz."),
+                tr("Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste."),
+            ).joinToString("\n\n"))
+            .setPositiveButton(tr("App-Info öffnen")) { _, _ ->
+                onReturn = again
+                if (!launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))) onReturn = null
+            }.setNegativeButton(tr("Abbrechen"), null).show()
+    }
 
-    private fun openCalls() = withPermissions(arrayOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG), phoneWhy()) {
+    /** Nach der Rückkehr aus der App-Info wird automatisch noch einmal gefragt. */
+    private fun withPhone(vararg perms: String, action: () -> Unit) {
+        val why = tr("Ohne diese Berechtigung kann Blitzputz das nicht prüfen.")
+        if (Build.VERSION.SDK_INT < 33) { withPermissions(arrayOf(*perms), why, action = action); return }
+        if (perms.all(::granted)) { action(); return }
+        afterPermission = { if (perms.all(::granted)) action() else unlockHelp(why) { withPhone(*perms, action = action) } }
+        requestPermissions(arrayOf(*perms), REQ)
+    }
+
+    private fun openCalls() = withPhone(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG) {
         work(tr("Wird geprüft …"), task = { CallCleaner.scan(this) }) { g -> if (g == null) failed() else go { showGroups(tr("Anrufliste aufräumen"), g) } }
     }
 
-    private fun openSms() = withPermissions(arrayOf(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS), phoneWhy()) {
+    private fun openSms() = withPhone(Manifest.permission.READ_SMS, Manifest.permission.RECEIVE_SMS) {
         work(tr("Wird geprüft …"), task = { SmsCleaner.scan(this) }) { r ->
             if (r == null) failed() else go { showGroups(tr("SMS aufräumen"), r.groups, tr("%1\$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.", r.total)) }
         }
@@ -486,14 +507,20 @@ class MainActivity : Activity() {
             .setPositiveButton(tr("Weiter")) { _, _ ->
                 val i = SmsCleaner.requestIntent(this)
                 afterResult = { code, _ ->
-                    if (code != RESULT_OK && !SmsCleaner.isDefault(this)) SmsCleaner.enableParts(this, false)
+                    if (code != RESULT_OK && !SmsCleaner.isDefault(this)) notSmsApp(action)
                     else work(tr("Wird gelöscht …"), cancellable = false, task = { SmsCleaner.awaitDefault(this) }) { ok ->
                         if (ok == true) action()
-                        else { SmsCleaner.enableParts(this, false); render(); toast(tr("Löschen nicht möglich.")) }
+                        else { render(); notSmsApp(action) }
                     }
                 }
                 if (i == null || !launch(i, forResult = true)) { afterResult = null; SmsCleaner.enableParts(this, false) }
             }.setNegativeButton(tr("Abbrechen"), null).show()
+    }
+
+    private fun notSmsApp(action: () -> Unit) {
+        SmsCleaner.enableParts(this, false)
+        val msg = tr("Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.")
+        if (Build.VERSION.SDK_INT >= 33) unlockHelp(msg) { becomeSmsApp(action) } else message(tr("Löschen nicht möglich."), msg)
     }
 
     /** Bis Android 9 fragt das System direkt nach der bisherigen SMS-App, danach geht es nur über die Liste der Standard-Apps. */

@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Καθαρισμός αρχείου κλήσεων",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Αναπάντητες, απορριφθείσες και παλιές κλήσεις. Εσείς επιλέγετε τι θα διαγραφεί.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Χωρίς αυτή την άδεια το Blitzputz δεν μπορεί να κάνει τον έλεγχο.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Το Android αναφέρει περιορισμένη ρύθμιση; Στις πληροφορίες εφαρμογής πατήστε ⋮ πάνω δεξιά και επιτρέψτε τις περιορισμένες ρυθμίσεις.",
  "Wird geprüft …": "Γίνεται έλεγχος …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "Ελέγχθηκαν %1$s SMS. Τα MMS και οι συνομιλίες (RCS) δεν επηρεάζονται.",
  "Alte Bestätigungscodes": "Παλιοί κωδικοί επαλήθευσης",
@@ -169,5 +168,11 @@
  "Weiter": "Συνέχεια",
  "SMS-App zurückstellen": "Επαναφορά εφαρμογής SMS",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Το Blitzputz είναι ακόμη η εφαρμογή SMS. Επαναφέρετε τώρα την προηγούμενη εφαρμογή, αλλιώς το τηλέφωνο δεν θα σας ειδοποιεί για νέα SMS.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Στο επόμενο παράθυρο πατήστε «Εφαρμογή SMS» και επιλέξτε «%1$s»."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Στο επόμενο παράθυρο πατήστε «Εφαρμογή SMS» και επιλέξτε «%1$s».",
+ "Zugriff freischalten": "Ξεκλείδωμα πρόσβασης",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Το Android συχνά αποκλείει SMS και κλήσεις για εφαρμογές που δεν προέρχονται από το Google Play. Έτσι αίρετε τον αποκλεισμό:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Πατήστε κάτω «Άνοιγμα πληροφοριών εφαρμογής».\n2. Πατήστε ⋮ πάνω δεξιά και μετά «Να επιτρέπονται οι περιορισμένες ρυθμίσεις».\n3. Επιστρέψτε στο Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "Δεν υπάρχει η επιλογή στο ⋮; Πατήστε «Άδειες» και επιτρέψτε εκεί τα SMS και το αρχείο κλήσεων.",
+ "App-Info öffnen": "Άνοιγμα πληροφοριών εφαρμογής",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Δεν διαγράφηκε τίποτα, επειδή το Blitzputz δεν ορίστηκε ως εφαρμογή SMS."
 }

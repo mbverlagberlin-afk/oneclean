@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Curăță jurnalul de apeluri",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Apeluri pierdute, respinse și vechi. Tu alegi ce se șterge.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Fără această permisiune, Blitzputz nu poate verifica.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Android semnalează o setare restricționată? În informațiile aplicației, atinge ⋮ în dreapta sus și permite setările restricționate.",
  "Wird geprüft …": "Se verifică …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "SMS-uri verificate: %1$s. MMS-urile și chaturile (RCS) rămân neatinse.",
  "Alte Bestätigungscodes": "Coduri de verificare vechi",
@@ -169,5 +168,11 @@
  "Weiter": "Continuă",
  "SMS-App zurückstellen": "Revino la aplicația SMS",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz este încă aplicația ta SMS. Revino acum la aplicația SMS anterioară, altfel telefonul nu te va anunța despre SMS-uri noi.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "În fereastra următoare, atinge „Aplicație pentru SMS” și alege „%1$s”."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "În fereastra următoare, atinge „Aplicație pentru SMS” și alege „%1$s”.",
+ "Zugriff freischalten": "Deblochează accesul",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android blochează adesea SMS-urile și apelurile pentru aplicațiile care nu provin din Google Play. Așa elimini blocarea:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Atinge mai jos „Deschide informațiile aplicației”.\n2. Atinge ⋮ în dreapta sus, apoi „Permite setările restricționate”.\n3. Revino la Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "Opțiunea lipsește la ⋮? Atinge „Permisiuni” și permite acolo SMS și jurnalul de apeluri.",
+ "App-Info öffnen": "Deschide informațiile aplicației",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Nu s-a șters nimic, deoarece Blitzputz nu a fost setat ca aplicație SMS."
 }

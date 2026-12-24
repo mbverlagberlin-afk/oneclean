@@ -1,3 +1,9 @@
+## Blitzputz 2.1.1
+
+- Sperrt Android den Zugriff auf SMS oder Anrufe, zeigt Blitzputz jetzt Schritt für Schritt, wie du ihn freischaltest
+- Danach geht es automatisch weiter
+- Klare Meldung, wenn der Wechsel der SMS-App abgelehnt wurde
+
 ## Blitzputz 2.1.0
 
 - Neu: SMS aufräumen – alte Bestätigungscodes, Nachrichten von Firmen, SMS älter als ein Jahr

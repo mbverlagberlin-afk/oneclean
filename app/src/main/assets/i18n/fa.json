@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "پاک‌سازی فهرست تماس‌ها",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "تماس‌های بی‌پاسخ، ردشده و قدیمی. شما انتخاب می‌کنید چه چیزی حذف شود.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "بدون این مجوز، Blitzputz نمی‌تواند بررسی کند.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "اندروید از تنظیم محدودشده خبر می‌دهد؟ در اطلاعات برنامه روی ⋮ در بالا بزنید و تنظیمات محدودشده را مجاز کنید.",
  "Wird geprüft …": "در حال بررسی …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "%1$s پیامک بررسی شد. MMS و گفتگوها (RCS) دست‌نخورده می‌مانند.",
  "Alte Bestätigungscodes": "کدهای تأیید قدیمی",
@@ -169,5 +168,11 @@
  "Weiter": "ادامه",
  "SMS-App zurückstellen": "بازگرداندن برنامه پیامک",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz هنوز برنامه پیامک شماست. اکنون برنامه قبلی را برگردانید، وگرنه گوشی پیامک‌های جدید را اطلاع نمی‌دهد.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "در پنجره بعدی روی «برنامه پیامک» بزنید و «%1$s» را انتخاب کنید."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "در پنجره بعدی روی «برنامه پیامک» بزنید و «%1$s» را انتخاب کنید.",
+ "Zugriff freischalten": "باز کردن دسترسی",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "اندروید اغلب پیامک و تماس‌ها را برای برنامه‌هایی که از Google Play نیستند مسدود می‌کند. این‌گونه آن را بردارید:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. پایین روی «باز کردن اطلاعات برنامه» بزنید.\n2. بالا روی ⋮ و سپس روی «مجاز کردن تنظیمات محدودشده» بزنید.\n3. به Blitzputz برگردید.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "این گزینه در ⋮ نیست؟ روی «مجوزها» بزنید و پیامک و گزارش تماس را مجاز کنید.",
+ "App-Info öffnen": "باز کردن اطلاعات برنامه",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "چیزی حذف نشد، چون Blitzputz به‌عنوان برنامه پیامک تنظیم نشد."
 }

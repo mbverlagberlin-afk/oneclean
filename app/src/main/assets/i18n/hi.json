@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "कॉल सूची साफ़ करें",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "मिस्ड, अस्वीकृत और पुरानी कॉल। क्या हटाना है, यह आप चुनते हैं।",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "इस अनुमति के बिना Blitzputz जाँच नहीं कर सकता।",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "क्या Android प्रतिबंधित सेटिंग बता रहा है? ऐप जानकारी में ऊपर दाईं ओर ⋮ पर टैप करें और प्रतिबंधित सेटिंग की अनुमति दें।",
  "Wird geprüft …": "जाँच हो रही है …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "%1$s SMS जाँचे गए। MMS और चैट (RCS) वैसे ही रहते हैं।",
  "Alte Bestätigungscodes": "पुराने सत्यापन कोड",
@@ -169,5 +168,11 @@
  "Weiter": "आगे बढ़ें",
  "SMS-App zurückstellen": "SMS ऐप वापस बदलें",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz अभी भी आपका SMS ऐप है। अभी अपना पिछला SMS ऐप फिर से सेट करें, वरना फ़ोन नए SMS की सूचना नहीं देगा।",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "अगली विंडो में “SMS ऐप” पर टैप करें और “%1$s” चुनें।"
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "अगली विंडो में “SMS ऐप” पर टैप करें और “%1$s” चुनें।",
+ "Zugriff freischalten": "एक्सेस अनलॉक करें",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android अक्सर उन ऐप्स के लिए SMS और कॉल रोक देता है जो Google Play से नहीं हैं। रोक ऐसे हटाएँ:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. नीचे “ऐप जानकारी खोलें” पर टैप करें।\n2. ऊपर दाईं ओर ⋮ पर, फिर “प्रतिबंधित सेटिंग की अनुमति दें” पर टैप करें।\n3. Blitzputz पर वापस जाएँ।",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "⋮ में यह विकल्प नहीं है? तो “अनुमतियाँ” पर टैप करें और वहाँ SMS और कॉल लॉग की अनुमति दें।",
+ "App-Info öffnen": "ऐप जानकारी खोलें",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "कुछ नहीं हटाया गया, क्योंकि Blitzputz को SMS ऐप नहीं बनाया गया।"
 }

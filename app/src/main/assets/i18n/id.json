@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Bersihkan log panggilan",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Panggilan tak terjawab, ditolak, dan lama. Anda memilih apa yang dihapus.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Tanpa izin ini Blitzputz tidak dapat memeriksanya.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Android melaporkan setelan terbatas? Di info aplikasi, ketuk ⋮ di kanan atas dan izinkan setelan terbatas.",
  "Wird geprüft …": "Memeriksa …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "%1$s SMS diperiksa. MMS dan chat (RCS) tidak disentuh.",
  "Alte Bestätigungscodes": "Kode verifikasi lama",
@@ -169,5 +168,11 @@
  "Weiter": "Lanjutkan",
  "SMS-App zurückstellen": "Kembalikan aplikasi SMS",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz masih menjadi aplikasi SMS Anda. Kembalikan aplikasi SMS sebelumnya sekarang, jika tidak ponsel tidak akan memberi tahu SMS baru.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Di jendela berikutnya, ketuk “Aplikasi SMS” dan pilih “%1$s”."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Di jendela berikutnya, ketuk “Aplikasi SMS” dan pilih “%1$s”.",
+ "Zugriff freischalten": "Buka akses",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android sering memblokir SMS dan panggilan untuk aplikasi yang bukan dari Google Play. Begini cara membukanya:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Ketuk “Buka info aplikasi” di bawah.\n2. Ketuk ⋮ di kanan atas, lalu “Izinkan setelan terbatas”.\n3. Kembali ke Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "Tidak ada pilihan itu di ⋮? Ketuk “Izin” lalu izinkan SMS dan log panggilan di sana.",
+ "App-Info öffnen": "Buka info aplikasi",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Tidak ada yang dihapus karena Blitzputz tidak dijadikan aplikasi SMS."
 }

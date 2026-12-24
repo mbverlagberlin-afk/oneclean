@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Hívásnapló törlése",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Nem fogadott, elutasított és régi hívások. Te választod ki, mi törlődjön.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Enélkül az engedély nélkül a Blitzputz ezt nem tudja ellenőrizni.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Az Android korlátozott beállítást jelez? Az alkalmazásinfóban koppints jobb felül a ⋮ jelre, és engedélyezd a korlátozott beállításokat.",
  "Wird geprüft …": "Ellenőrzés …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "%1$s SMS ellenőrizve. Az MMS-ek és csevegések (RCS) érintetlenek maradnak.",
  "Alte Bestätigungscodes": "Régi ellenőrző kódok",
@@ -169,5 +168,11 @@
  "Weiter": "Tovább",
  "SMS-App zurückstellen": "SMS-alkalmazás visszaállítása",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Még a Blitzputz az SMS-alkalmazás. Állítsd vissza most a korábbi SMS-alkalmazást, különben a telefon nem jelzi az új SMS-eket.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "A következő ablakban koppints az „SMS-alkalmazás” pontra, és válaszd ezt: „%1$s”."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "A következő ablakban koppints az „SMS-alkalmazás” pontra, és válaszd ezt: „%1$s”.",
+ "Zugriff freischalten": "Hozzáférés feloldása",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Az Android gyakran letiltja az SMS-eket és hívásokat a nem Google Playről származó alkalmazásoknak. Így oldhatod fel:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Koppints lent az „Alkalmazásinfó megnyitása” gombra.\n2. Koppints jobb felül a ⋮ jelre, majd a „Korlátozott beállítások engedélyezése” pontra.\n3. Térj vissza a Blitzputzhoz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "Nincs ilyen pont a ⋮ alatt? Koppints az „Engedélyek” pontra, és engedélyezd az SMS-t és a hívásnaplót.",
+ "App-Info öffnen": "Alkalmazásinfó megnyitása",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Semmi sem törlődött, mert a Blitzputz nem lett beállítva SMS-alkalmazásként."
 }

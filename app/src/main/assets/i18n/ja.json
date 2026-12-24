@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "通話履歴を整理",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "不在着信、拒否した通話、古い通話。削除するものは自分で選べます。",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "この権限がないと、Blitzputzは確認できません。",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Androidに「制限付き設定」と表示されますか？アプリ情報の右上の⋮をタップし、制限付き設定を許可してください。",
  "Wird geprüft …": "確認中 …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "SMS %1$s件を確認しました。MMSとチャット（RCS）には触れません。",
  "Alte Bestätigungscodes": "古い認証コード",
@@ -169,5 +168,11 @@
  "Weiter": "続ける",
  "SMS-App zurückstellen": "SMSアプリを元に戻す",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "BlitzputzがまだSMSアプリに設定されています。今すぐ元のSMSアプリに戻してください。戻さないと新しいSMSが通知されません。",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "次の画面で「SMSアプリ」をタップし、「%1$s」を選んでください。"
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "次の画面で「SMSアプリ」をタップし、「%1$s」を選んでください。",
+ "Zugriff freischalten": "アクセスを許可する",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Androidは、Google Play以外のアプリに対してSMSと通話をブロックすることがよくあります。解除方法：",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. 下の「アプリ情報を開く」をタップします。\n2. 右上の⋮をタップし、「制限付き設定を許可」をタップします。\n3. Blitzputzに戻ります。",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "⋮にこの項目がない場合は、「権限」をタップし、SMSと通話履歴を許可してください。",
+ "App-Info öffnen": "アプリ情報を開く",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "BlitzputzがSMSアプリに設定されなかったため、何も削除されませんでした。"
 }

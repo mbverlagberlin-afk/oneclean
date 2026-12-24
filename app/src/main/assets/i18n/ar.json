@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "تنظيف سجل المكالمات",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "مكالمات فائتة ومرفوضة وقديمة. أنت تختار ما يُحذف.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "بدون هذا الإذن لا يمكن لتطبيق Blitzputz الفحص.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "هل يُبلغ Android عن إعداد محظور؟ في معلومات التطبيق اضغط على ⋮ في الأعلى واسمح بالإعدادات المحظورة.",
  "Wird geprüft …": "جارٍ الفحص …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "تم فحص %1$s رسالة قصيرة. لا يتم المساس برسائل MMS والدردشات (RCS).",
  "Alte Bestätigungscodes": "رموز تحقق قديمة",
@@ -169,5 +168,11 @@
  "Weiter": "متابعة",
  "SMS-App zurückstellen": "إعادة تطبيق الرسائل القصيرة",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "ما زال Blitzputz هو تطبيق الرسائل القصيرة. أعد الآن تعيين تطبيقك السابق، وإلا فلن ينبهك هاتفك إلى الرسائل الجديدة.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "في النافذة التالية اضغط على «تطبيق الرسائل القصيرة» واختر «%1$s»."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "في النافذة التالية اضغط على «تطبيق الرسائل القصيرة» واختر «%1$s».",
+ "Zugriff freischalten": "إلغاء حظر الوصول",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "غالبًا ما يحظر Android الرسائل القصيرة والمكالمات على التطبيقات التي ليست من Google Play. هكذا تلغي الحظر:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. اضغط في الأسفل على «فتح معلومات التطبيق».\n2. اضغط على ⋮ في الأعلى ثم على «السماح بالإعدادات المحظورة».\n3. ارجع إلى Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "لا يظهر هذا الخيار ضمن ⋮؟ اضغط على «الأذونات» واسمح هناك بالرسائل القصيرة وسجل المكالمات.",
+ "App-Info öffnen": "فتح معلومات التطبيق",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "لم يُحذف شيء لأن Blitzputz لم يُعيَّن كتطبيق للرسائل القصيرة."
 }

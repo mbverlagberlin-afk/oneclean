@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Clean up call log",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Missed, rejected and old calls. You choose what gets deleted.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Without this permission Blitzputz cannot check this.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Does Android report a restricted setting? Tap ⋮ at the top right of the app info and allow restricted settings.",
  "Wird geprüft …": "Checking …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "%1$s SMS checked. MMS and chats (RCS) are left untouched.",
  "Alte Bestätigungscodes": "Old verification codes",
@@ -169,5 +168,11 @@
  "Weiter": "Continue",
  "SMS-App zurückstellen": "Switch SMS app back",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz is still set as your SMS app. Switch back to your previous SMS app now, otherwise your phone will not notify you about new SMS.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "In the next window, tap “SMS app” and choose “%1$s”."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "In the next window, tap “SMS app” and choose “%1$s”.",
+ "Zugriff freischalten": "Unlock access",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android often blocks SMS and calls for apps that do not come from Google Play. This is how you lift the block:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Tap “Open app info” below.\n2. Tap ⋮ at the top right, then “Allow restricted settings”.\n3. Go back to Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "No such item under ⋮? Then tap “Permissions” and allow SMS and call logs there.",
+ "App-Info öffnen": "Open app info",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Nothing was deleted because Blitzputz was not set as the SMS app."
 }

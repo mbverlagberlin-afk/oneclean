@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Očisti popis poziva",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Propušteni, odbijeni i stari pozivi. Vi birate što se briše.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Bez ovog dopuštenja Blitzputz to ne može provjeriti.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Javlja li Android ograničenu postavku? U informacijama o aplikaciji dodirnite ⋮ gore desno i dopustite ograničene postavke.",
  "Wird geprüft …": "Provjera …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "Provjereno SMS-ova: %1$s. MMS i chatovi (RCS) ostaju netaknuti.",
  "Alte Bestätigungscodes": "Stari kodovi za potvrdu",
@@ -169,5 +168,11 @@
  "Weiter": "Nastavi",
  "SMS-App zurückstellen": "Vrati SMS aplikaciju",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz je još postavljen kao SMS aplikacija. Vratite sada svoju prijašnju SMS aplikaciju, inače vas telefon neće obavijestiti o novim SMS-ovima.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "U sljedećem prozoru dodirnite „Aplikacija za SMS” i odaberite „%1$s”."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "U sljedećem prozoru dodirnite „Aplikacija za SMS” i odaberite „%1$s”.",
+ "Zugriff freischalten": "Otključaj pristup",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android često blokira SMS i pozive aplikacijama koje nisu s Google Playa. Ovako uklanjate blokadu:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Dodirnite dolje „Otvori informacije o aplikaciji”.\n2. Dodirnite ⋮ gore desno, a zatim „Dopusti ograničene postavke”.\n3. Vratite se u Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "Nema te stavke pod ⋮? Dodirnite „Dopuštenja” i ondje dopustite SMS i popis poziva.",
+ "App-Info öffnen": "Otvori informacije o aplikaciji",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Ništa nije izbrisano jer Blitzputz nije postavljen kao SMS aplikacija."
 }

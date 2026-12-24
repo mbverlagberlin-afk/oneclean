@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Oproeplijst opruimen",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Gemiste, geweigerde en oude oproepen. Jij kiest wat wordt verwijderd.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Zonder deze toestemming kan Blitzputz dit niet controleren.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Meldt Android een beperkte instelling? Tik in de app-info rechtsboven op ⋮ en sta beperkte instellingen toe.",
  "Wird geprüft …": "Bezig met controleren …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "%1$s sms'jes gecontroleerd. Mms en chats (RCS) blijven ongemoeid.",
  "Alte Bestätigungscodes": "Oude verificatiecodes",
@@ -169,5 +168,11 @@
  "Weiter": "Doorgaan",
  "SMS-App zurückstellen": "Sms-app terugzetten",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz is nog je sms-app. Stel nu je vorige sms-app weer in, anders meldt je telefoon nieuwe sms'jes niet.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Tik in het volgende venster op ‘Sms-app’ en kies ‘%1$s’."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Tik in het volgende venster op ‘Sms-app’ en kies ‘%1$s’.",
+ "Zugriff freischalten": "Toegang vrijgeven",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android blokkeert sms en oproepen vaak voor apps die niet uit Google Play komen. Zo hef je de blokkering op:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Tik hieronder op ‘App-info openen’.\n2. Tik rechtsboven op ⋮ en dan op ‘Beperkte instellingen toestaan’.\n3. Ga terug naar Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "Staat dat niet onder ⋮? Tik dan op ‘Rechten’ en sta daar sms en gesprekslijst toe.",
+ "App-Info öffnen": "App-info openen",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Er is niets verwijderd, omdat Blitzputz niet als sms-app is ingesteld."
 }

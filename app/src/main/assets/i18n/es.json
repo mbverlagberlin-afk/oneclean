@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Limpiar el registro de llamadas",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Llamadas perdidas, rechazadas y antiguas. Tú eliges qué se elimina.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Sin este permiso, Blitzputz no puede comprobarlo.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "¿Android avisa de un ajuste restringido? En la información de la app, toca ⋮ arriba a la derecha y permite los ajustes restringidos.",
  "Wird geprüft …": "Comprobando …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "%1$s SMS comprobados. Los MMS y chats (RCS) no se tocan.",
  "Alte Bestätigungscodes": "Códigos de verificación antiguos",
@@ -169,5 +168,11 @@
  "Weiter": "Continuar",
  "SMS-App zurückstellen": "Restablecer la app de SMS",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz sigue siendo tu app de SMS. Vuelve a poner ahora tu app de SMS anterior; si no, tu teléfono no avisará de los SMS nuevos.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "En la siguiente ventana, toca «Aplicación de SMS» y elige «%1$s»."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "En la siguiente ventana, toca «Aplicación de SMS» y elige «%1$s».",
+ "Zugriff freischalten": "Desbloquear el acceso",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android suele bloquear los SMS y las llamadas en apps que no vienen de Google Play. Así quitas el bloqueo:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Toca abajo «Abrir información de la app».\n2. Toca ⋮ arriba a la derecha y luego «Permitir ajustes restringidos».\n3. Vuelve a Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "¿No aparece esa opción en ⋮? Entonces toca «Permisos» y permite allí SMS y registro de llamadas.",
+ "App-Info öffnen": "Abrir información de la app",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "No se ha eliminado nada porque Blitzputz no se ha definido como app de SMS."
 }

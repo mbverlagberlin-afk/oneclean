@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "통화 기록 정리",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "부재중, 거절한 통화 및 오래된 통화. 삭제할 항목은 직접 선택합니다.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "이 권한이 없으면 Blitzputz가 확인할 수 없습니다.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Android에 제한된 설정이라고 표시되나요? 앱 정보에서 오른쪽 위의 ⋮를 누르고 제한된 설정을 허용하세요.",
  "Wird geprüft …": "확인 중 …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "문자 %1$s개를 확인했습니다. MMS와 채팅(RCS)은 건드리지 않습니다.",
  "Alte Bestätigungscodes": "오래된 인증번호",
@@ -169,5 +168,11 @@
  "Weiter": "계속",
  "SMS-App zurückstellen": "문자 앱 되돌리기",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "아직 Blitzputz가 문자 앱으로 설정되어 있습니다. 지금 이전 문자 앱으로 되돌리세요. 그렇지 않으면 새 문자 알림이 오지 않습니다.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "다음 창에서 ‘SMS 앱’을 누르고 ‘%1$s’을(를) 선택하세요."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "다음 창에서 ‘SMS 앱’을 누르고 ‘%1$s’을(를) 선택하세요.",
+ "Zugriff freischalten": "액세스 잠금 해제",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android는 Google Play에서 받지 않은 앱의 문자와 통화 접근을 자주 차단합니다. 차단을 푸는 방법:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. 아래의 ‘앱 정보 열기’를 누르세요.\n2. 오른쪽 위의 ⋮를 누른 다음 ‘제한된 설정 허용’을 누르세요.\n3. Blitzputz로 돌아오세요.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "⋮에 이 항목이 없나요? ‘권한’을 누르고 문자와 통화 기록을 허용하세요.",
+ "App-Info öffnen": "앱 정보 열기",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Blitzputz가 문자 앱으로 설정되지 않아 아무것도 삭제되지 않았습니다."
 }

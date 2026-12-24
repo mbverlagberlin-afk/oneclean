@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Nettoyer le journal d'appels",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Appels manqués, refusés et anciens. Vous choisissez ce qui est supprimé.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Sans cette autorisation, Blitzputz ne peut pas effectuer la vérification.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Android signale un paramètre restreint ? Dans les infos de l'appli, touchez ⋮ en haut à droite et autorisez les paramètres restreints.",
  "Wird geprüft …": "Vérification …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "%1$s SMS vérifiés. Les MMS et les chats (RCS) ne sont pas touchés.",
  "Alte Bestätigungscodes": "Anciens codes de vérification",
@@ -169,5 +168,11 @@
  "Weiter": "Continuer",
  "SMS-App zurückstellen": "Rétablir l'appli SMS",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz est encore votre appli SMS. Rétablissez maintenant votre appli SMS habituelle, sinon votre téléphone ne signalera pas les nouveaux SMS.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Dans la fenêtre suivante, touchez « Application SMS » et choisissez « %1$s »."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Dans la fenêtre suivante, touchez « Application SMS » et choisissez « %1$s ».",
+ "Zugriff freischalten": "Débloquer l'accès",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android bloque souvent les SMS et les appels pour les applis qui ne viennent pas de Google Play. Pour lever le blocage :",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Touchez « Ouvrir les infos de l'appli » ci-dessous.\n2. Touchez ⋮ en haut à droite, puis « Autoriser les paramètres restreints ».\n3. Revenez à Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "Cette option n'apparaît pas sous ⋮ ? Touchez « Autorisations » et autorisez les SMS et le journal d'appels.",
+ "App-Info öffnen": "Ouvrir les infos de l'appli",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Rien n'a été supprimé, car Blitzputz n'a pas été défini comme appli SMS."
 }

@@ -430,6 +430,47 @@ def t_sms():
     assert len(an) < 2 or "SmsReceiver" not in an[1][:400], "SMS-Bausteine sind noch eingeschaltet"
 
 
+def t_gesperrt():
+    """Zugriff verweigert: Blitzputz erklärt das Freischalten und macht nach der Rückkehr von selbst weiter."""
+    if SDK < 33:
+        return
+    for p in ("READ_SMS", "RECEIVE_SMS"):
+        sh(f"pm revoke {PKG} android.permission.{p}")
+        sh(f"pm clear-permission-flags {PKG} android.permission.{p} user-set user-fixed")
+    # So sperrt Android Apps, die als Datei geladen wurden
+    print("Sperre:", sh(f"cmd appops set {PKG} ACCESS_RESTRICTED_SETTINGS deny"), sh(f"cmd appops get {PKG} ACCESS_RESTRICTED_SETTINGS"), flush=True)
+    start()
+    scroll_tap(T("SMS aufräumen"))
+    time.sleep(2)
+    shot("30-gesperrt")
+    ns = nodes()
+    print("Android zeigt:", [n["text"] for n in ns if n["text"]][:10], flush=True)
+    n = find("Don’t allow", ns, True) or find("Don't allow", ns, True) or find("OK", ns, True) or find("Close", ns, True)
+    if n:
+        touch(n)
+    wait(T("Zugriff freischalten"))
+    shot("31-anleitung")
+    tap(T("App-Info öffnen"), exact=True)
+    time.sleep(2)
+    shot("32-app-info")
+    sh(f"cmd appops set {PKG} ACCESS_RESTRICTED_SETTINGS allow")
+    for p in ("READ_SMS", "RECEIVE_SMS"):
+        sh(f"pm grant {PKG} android.permission.{p}")
+    back()
+    wait(T("Alle SMS"))
+    tap(T("Alte SMS (älter als 1 Jahr)"))
+    tap(T("Alle auswählen"))
+    tap(T("%1$s löschen", 1), exact=True)
+    tap(T("Ja, löschen"))
+    tap(T("Weiter"), exact=True)
+    time.sleep(2)
+    tap("Cancel", exact=True)
+    wait(T("Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde."))
+    shot("33-abgelehnt")
+    tap(T("Abbrechen"))
+    assert "Geburtstag" in sh("content query --uri content://sms --projection body"), "trotz Ablehnung gelöscht"
+
+
 def t_apps_und_cache():
     sh(f"appops set {PKG} GET_USAGE_STATS allow")
     start()
@@ -531,7 +572,7 @@ adb("wait-for-device")
 sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0")
 sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
 bad = 0
-for f in (t_umstieg, t_schnellpruefung, t_einzelauswahl, t_nur_fotos, t_kalender, t_anrufe, t_sms, t_apps_und_cache, t_update, t_sprache_dunkel, t_kein_absturz):
+for f in (t_umstieg, t_schnellpruefung, t_einzelauswahl, t_nur_fotos, t_kalender, t_anrufe, t_sms, t_gesperrt, t_apps_und_cache, t_update, t_sprache_dunkel, t_kein_absturz):
     t0 = time.time()
     try:
         f()

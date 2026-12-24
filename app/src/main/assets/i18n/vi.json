@@ -151,7 +151,6 @@
  "Anrufliste aufräumen": "Dọn dẹp nhật ký cuộc gọi",
  "Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.": "Cuộc gọi nhỡ, bị từ chối và cũ. Bạn chọn nội dung cần xóa.",
  "Ohne diese Berechtigung kann Blitzputz das nicht prüfen.": "Nếu không có quyền này, Blitzputz không thể kiểm tra.",
- "Meldet Android eine eingeschränkte Einstellung? Tippe in der App-Info oben rechts auf ⋮ und lass eingeschränkte Einstellungen zu.": "Android báo cài đặt bị hạn chế? Trong thông tin ứng dụng, chạm vào ⋮ ở góc trên bên phải và cho phép cài đặt bị hạn chế.",
  "Wird geprüft …": "Đang kiểm tra …",
  "%1$s SMS geprüft. MMS und Chats (RCS) bleiben unberührt.": "Đã kiểm tra %1$s SMS. MMS và trò chuyện (RCS) được giữ nguyên.",
  "Alte Bestätigungscodes": "Mã xác minh cũ",
@@ -169,5 +168,11 @@
  "Weiter": "Tiếp tục",
  "SMS-App zurückstellen": "Đặt lại ứng dụng SMS",
  "Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.": "Blitzputz vẫn là ứng dụng SMS của bạn. Hãy đặt lại ứng dụng SMS trước đây ngay, nếu không điện thoại sẽ không báo SMS mới.",
- "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Trong cửa sổ tiếp theo, chạm vào “Ứng dụng SMS” và chọn “%1$s”."
+ "Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.": "Trong cửa sổ tiếp theo, chạm vào “Ứng dụng SMS” và chọn “%1$s”.",
+ "Zugriff freischalten": "Mở khóa quyền truy cập",
+ "Android sperrt SMS und Anrufe oft für Apps, die nicht aus Google Play kommen. So hebst du die Sperre auf:": "Android thường chặn SMS và cuộc gọi với ứng dụng không đến từ Google Play. Cách bỏ chặn:",
+ "1. Tippe unten auf „App-Info öffnen“.\n2. Tippe oben rechts auf ⋮ und dann auf „Eingeschränkte Einstellungen zulassen“.\n3. Geh zurück zu Blitzputz.": "1. Chạm vào “Mở thông tin ứng dụng” bên dưới.\n2. Chạm vào ⋮ ở góc trên bên phải, rồi “Cho phép chế độ cài đặt bị hạn chế”.\n3. Quay lại Blitzputz.",
+ "Fehlt der Punkt bei ⋮? Dann tippe auf „Berechtigungen“ und erlaube dort SMS und Anrufliste.": "Không có mục đó trong ⋮? Hãy chạm vào “Quyền” và cho phép SMS và nhật ký cuộc gọi.",
+ "App-Info öffnen": "Mở thông tin ứng dụng",
+ "Es wurde nichts gelöscht, weil Blitzputz nicht als SMS-App eingestellt wurde.": "Không có gì bị xóa vì Blitzputz chưa được đặt làm ứng dụng SMS."
 }
