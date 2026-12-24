@@ -579,6 +579,14 @@ def t_kein_absturz():
 adb("root")
 time.sleep(3)
 adb("wait-for-device")
+# Der Emulator meldet sich oft als gestartet, bevor Installationen und Speicher bereit sind
+for _ in range(90):
+    if sh("getprop sys.boot_completed") == "1" and "package:" in sh("pm path android") and sh("touch /sdcard/bereit && rm /sdcard/bereit && echo ja") == "ja" and "mCurrentFocus=Window" in sh("dumpsys window | grep mCurrentFocus"):
+        break
+    time.sleep(1)
+else:
+    print("::warning::Emulator ist nach 90 Abfragen nicht bereit", flush=True)
+time.sleep(10)
 sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0")
 sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
 bad = 0
