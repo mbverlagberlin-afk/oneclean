@@ -22,7 +22,7 @@ class Entry(
 }
 
 /** [safe] = wird bei „Jetzt bereinigen“ vorgeschlagen. Alles andere wählt der Nutzer selbst aus. */
-class Group(val icon: String, val title: String, val hint: String, entries: List<Entry>, val safe: Boolean = false) {
+class Group(val icon: Icon, val title: String, val hint: String, entries: List<Entry>, val safe: Boolean = false) {
     val entries: MutableList<Entry> = entries.toMutableList()
 
     init { if (safe) entries.forEach { it.selected = true } }

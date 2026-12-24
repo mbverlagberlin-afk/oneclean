@@ -1,9 +1,12 @@
 <resources>
-    <color name="page">#F3F7FA</color>
+    <color name="page">#F4F6FB</color>
     <color name="card">#FFFFFF</color>
-    <color name="ink">#12304F</color>
-    <color name="muted">#566275</color>
-    <color name="accent">#0B7F74</color>
-    <color name="tint">#DFF3F0</color>
+    <color name="ink">#101C2E</color>
+    <color name="muted">#5B677A</color>
+    <color name="accent">#0A7D73</color>
+    <color name="tint">#DDF2EF</color>
     <color name="danger">#B3261E</color>
+    <color name="line">#E8ECF3</color>
+    <color name="hero1">#0B9184</color>
+    <color name="hero2">#0A5C8C</color>
 </resources>

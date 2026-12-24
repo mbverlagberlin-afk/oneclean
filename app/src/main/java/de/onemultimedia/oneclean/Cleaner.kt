@@ -63,8 +63,8 @@ object CalendarCleaner {
         }
         return Result(
             listOf(
-                Group("👯", tr("Doppelte Termine"), tr("Das älteste Exemplar bleibt erhalten."), dups, safe = true),
-                Group("🕰", tr("Alte Termine (älter als 1 Jahr)"), tr("Du entscheidest, was gelöscht wird."), old),
+                Group(Icons.copies, tr("Doppelte Termine"), tr("Das älteste Exemplar bleibt erhalten."), dups, safe = true),
+                Group(Icons.old, tr("Alte Termine (älter als 1 Jahr)"), tr("Du entscheidest, was gelöscht wird."), old),
             ).filter { it.entries.isNotEmpty() }, total,
         )
     }

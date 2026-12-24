@@ -1,3 +1,10 @@
+## Blitzputz 2.2.0
+
+- Komplett neues Design: übersichtliche Startseite mit Kacheln statt langer Liste
+- Neue farbige Symbole, aufgeräumte Unterseiten und eine eigene Seite für Einstellungen
+- Auswahl beim Löschen besser zu erkennen, Lösch-Knopf immer im Blick
+- Bessere Darstellung bei großer Schrift
+
 ## Blitzputz 2.1.1
 
 - Sperrt Android den Zugriff auf SMS oder Anrufe, zeigt Blitzputz jetzt Schritt für Schritt, wie du ihn freischaltest

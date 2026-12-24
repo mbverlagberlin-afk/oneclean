@@ -58,13 +58,13 @@ class FileScan(private val ctx: Context, private val job: Job) {
         val dups = findDuplicates(documents, job) { File(it.path!!).inputStream() }
         fun List<Entry>.bySize() = sortedByDescending { it.size }
         return listOf(
-            Group("🗑", tr("Temporäre Dateien und Logs"), tr("Reste von Downloads und Apps, die älter als 7 Tage sind."), temp.bySize(), safe = true),
-            Group("📄", tr("Doppelte Dateien"), tr("Gleicher Inhalt: das älteste Exemplar bleibt erhalten, die Kopien werden angezeigt."), dups, safe = true),
-            Group("📦", tr("Installierte APK-Dateien"), tr("Installationsdateien von Apps, die schon in dieser oder einer neueren Version installiert sind."), apkInstalled.bySize(), safe = true),
-            Group("📁", tr("Leere Ordner"), tr("Du entscheidest, was gelöscht wird."), empty, safe = true),
-            Group("📦", tr("Alte APK-Dateien"), tr("Installationsdateien von Apps, die nicht installiert sind."), apkOther.bySize()),
-            Group("🐘", tr("Große Dateien (über 100 MB)"), tr("Du entscheidest, was gelöscht wird."), large.bySize()),
-            Group("📥", tr("Alte Downloads"), tr("Dateien im Download-Ordner, die älter als 90 Tage sind."), oldDownloads.bySize()),
+            Group(Icons.trash, tr("Temporäre Dateien und Logs"), tr("Reste von Downloads und Apps, die älter als 7 Tage sind."), temp.bySize(), safe = true),
+            Group(Icons.files, tr("Doppelte Dateien"), tr("Gleicher Inhalt: das älteste Exemplar bleibt erhalten, die Kopien werden angezeigt."), dups, safe = true),
+            Group(Icons.apk, tr("Installierte APK-Dateien"), tr("Installationsdateien von Apps, die schon in dieser oder einer neueren Version installiert sind."), apkInstalled.bySize(), safe = true),
+            Group(Icons.folder, tr("Leere Ordner"), tr("Du entscheidest, was gelöscht wird."), empty, safe = true),
+            Group(Icons.apk, tr("Alte APK-Dateien"), tr("Installationsdateien von Apps, die nicht installiert sind."), apkOther.bySize()),
+            Group(Icons.big, tr("Große Dateien (über 100 MB)"), tr("Du entscheidest, was gelöscht wird."), large.bySize()),
+            Group(Icons.downloads, tr("Alte Downloads"), tr("Dateien im Download-Ordner, die älter als 90 Tage sind."), oldDownloads.bySize()),
         ).filter { it.entries.isNotEmpty() }
     }
 
@@ -130,10 +130,10 @@ class TreeScan(private val cr: ContentResolver, private val tree: Uri, private v
     fun run(): List<Group> {
         walk(DocumentsContract.getTreeDocumentId(tree), "", 0)
         return listOf(
-            Group("🗑", tr("Temporäre Dateien und Logs"), tr("Du entscheidest, was gelöscht wird."), temp),
-            Group("📦", tr("Alte APK-Dateien"), tr("Du entscheidest, was gelöscht wird."), apk),
-            Group("🐘", tr("Große Dateien (über 100 MB)"), tr("Du entscheidest, was gelöscht wird."), large),
-            Group("📁", tr("Leere Ordner"), tr("Du entscheidest, was gelöscht wird."), empty),
+            Group(Icons.trash, tr("Temporäre Dateien und Logs"), tr("Du entscheidest, was gelöscht wird."), temp),
+            Group(Icons.apk, tr("Alte APK-Dateien"), tr("Du entscheidest, was gelöscht wird."), apk),
+            Group(Icons.big, tr("Große Dateien (über 100 MB)"), tr("Du entscheidest, was gelöscht wird."), large),
+            Group(Icons.folder, tr("Leere Ordner"), tr("Du entscheidest, was gelöscht wird."), empty),
         ).filter { it.entries.isNotEmpty() }
     }
 

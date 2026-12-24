@@ -53,31 +53,31 @@ class MediaScan(private val ctx: Context, private val job: Job) {
 
     private fun Entry.inPath(vararg s: String) = path != null && s.any { path.contains(it, ignoreCase = true) }
 
-    fun screenshots() = Group("📸", tr("Screenshots"), tr("Screenshots auf deinem Gerät."),
+    fun screenshots() = Group(Icons.screenshots, tr("Screenshots"), tr("Screenshots auf deinem Gerät."),
         pick { it.kind == Kind.IMAGE && it.inPath("screenshot", "bildschirmfoto") })
 
-    fun messenger() = Group("💬", tr("Messenger-Medien"), tr("Fotos und Videos aus WhatsApp, Telegram, Signal und Messenger, die größten zuerst."),
+    fun messenger() = Group(Icons.chats, tr("Messenger-Medien"), tr("Fotos und Videos aus WhatsApp, Telegram, Signal und Messenger, die größten zuerst."),
         pick { it.inPath("/WhatsApp", "/Telegram", "/Signal", "/Messenger", "com.whatsapp") })
 
-    fun bigPhotos() = Group("🖼", tr("Große Fotos"), tr("Fotos über 8 MB, die größten zuerst."),
+    fun bigPhotos() = Group(Icons.photo, tr("Große Fotos"), tr("Fotos über 8 MB, die größten zuerst."),
         pick { it.kind == Kind.IMAGE && it.size > 8 * MB })
 
-    fun bigVideos() = Group("🎬", tr("Große Videos"), tr("Videos über 100 MB, die größten zuerst."),
+    fun bigVideos() = Group(Icons.movie, tr("Große Videos"), tr("Videos über 100 MB, die größten zuerst."),
         pick { it.kind == Kind.VIDEO && it.size > 100 * MB })
 
-    fun mediumVideos() = Group("🎞", tr("Mittelgroße Videos"), tr("Videos zwischen 20 und 100 MB."),
+    fun mediumVideos() = Group(Icons.video, tr("Mittelgroße Videos"), tr("Videos zwischen 20 und 100 MB."),
         pick { it.kind == Kind.VIDEO && it.size in 20 * MB..100 * MB })
 
     fun old(): Group {
         val limit = System.currentTimeMillis() - 365L * 86400_000
-        return Group("🕰", tr("Alte Fotos und Videos"), tr("Dateien über 5 MB, die älter als ein Jahr sind."),
+        return Group(Icons.old, tr("Alte Fotos und Videos"), tr("Dateien über 5 MB, die älter als ein Jahr sind."),
             pick { it.date < limit && it.size > 5 * MB })
     }
 
-    fun trash() = Group("♻", tr("Papierkorb der Galerie"), tr("Gelöschte Fotos und Videos, die noch im Papierkorb liegen."),
+    fun trash() = Group(Icons.trash, tr("Papierkorb der Galerie"), tr("Gelöschte Fotos und Videos, die noch im Papierkorb liegen."),
         (query(images, Kind.IMAGE, true) + query(videos, Kind.VIDEO, true)).sortedByDescending { it.size }, safe = true)
 
-    fun duplicates() = Group("👯", tr("Doppelte Fotos und Videos"), tr("Gleicher Inhalt: das älteste Exemplar bleibt erhalten, die Kopien werden angezeigt."),
+    fun duplicates() = Group(Icons.copies, tr("Doppelte Fotos und Videos"), tr("Gleicher Inhalt: das älteste Exemplar bleibt erhalten, die Kopien werden angezeigt."),
         findDuplicates(all, job) { ctx.contentResolver.openInputStream(it.uri!!) }, safe = true)
 }
 

@@ -222,7 +222,7 @@ def t_schnellpruefung():
     shot("04-doppelte")
     back()
     wait(T("Ergebnis"))  # Zurück-Taste führt zur Übersicht, nicht aus der App
-    scroll_tap(T("Jetzt bereinigen (%1$s)", "").split("(")[0].strip())
+    tap(T("Jetzt bereinigen (%1$s)", "").split("(")[0].strip())
     wait(T("Das lässt sich nicht rückgängig machen."))
     shot("05-bestaetigung")
     assert exists(f"{S}/Pictures/urlaub-kopie.png"), "vor der Bestätigung gelöscht"
@@ -239,7 +239,10 @@ def t_schnellpruefung():
 def t_einzelauswahl():
     """Downloads: eine große Datei auswählen und löschen, der Rest bleibt."""
     start()
-    scroll_tap(T("Downloads aufräumen"))
+    scroll_tap(T("Dateien"), exact=True)
+    wait(T("Beliebigen Ordner aufräumen"))
+    shot("06b-dateien")
+    tap(T("Downloads aufräumen"))
     tap(T("Große Dateien (über 100 MB)"), 40)
     wait("abbild.iso")
     tap(T("%1$s löschen", 0), exact=True)  # ohne Auswahl passiert nichts
@@ -260,7 +263,10 @@ def t_nur_fotos():
             sh(f"pm grant {PKG} android.permission.{p}")
         time.sleep(1)
     start()
-    scroll_tap(T("Screenshots"), exact=True)
+    scroll_tap(T("Fotos und Videos"), exact=True)
+    wait(T("Große Videos"))
+    shot("07b-fotos")
+    tap(T("Screenshots"), exact=True)
     wait("Screenshot_1.png", 40)
     tap(T("Alle auswählen"))
     time.sleep(1)
@@ -297,7 +303,7 @@ def t_kalender():
     titles = lambda: sorted(re.findall(r"title=(\w+)", sh("content query --uri content://com.android.calendar/events --projection title --where 'deleted=0'")))
     assert titles().count("Zahnarzt") == 3, f"Testtermine fehlen: {titles()}"
     start()
-    scroll_tap(T("Kalender aufräumen"))
+    scroll_tap(T("Kalender"), exact=True)
     tap(T("Doppelte Termine"), 30)
     wait("Zahnarzt")
     shot("10-kalender")
@@ -316,7 +322,7 @@ def t_anrufe():
     nummern = lambda: sorted(re.findall(r"number=(\d+)", sh("content query --uri content://call_log/calls --projection number")))
     assert len(nummern()) == 5, f"Testanrufe fehlen: {nummern()}"
     start()
-    scroll_tap(T("Anrufliste aufräumen"))
+    scroll_tap(T("Anrufe"), exact=True)
     tap("Allow", exact=True)
     wait(T("Alle Anrufe"))
     assert find(T("Alte Anrufe (älter als 90 Tage)"), nodes()) and find(T("Abgelehnte und blockierte Anrufe"), nodes())
@@ -355,7 +361,7 @@ def t_sms():
         print("SMS-Einfügen:", sh("su 2000 content insert --uri content://sms/inbox --bind address:s:1 --bind body:s:x"), sh("cmd appops get com.android.shell"), flush=True)
     assert texte().count("body=") == 6, f"Test-SMS fehlen: {texte()}"
     start()
-    scroll_tap(T("SMS aufräumen"))
+    scroll_tap("SMS", exact=True)
     tap("Allow", exact=True)
     wait(T("Alle SMS"))
     for g in ("Nachrichten von Firmen", "Alte SMS (älter als 1 Jahr)"):
@@ -383,7 +389,7 @@ def t_sms():
     time.sleep(1)
     shot("25b-gewaehlt")
     try:
-        wait(T("Ergebnis") + " ✨", 40)
+        wait("OK", 40, exact=True)
     except AssertionError as e:
         raise AssertionError(f"{e} SMS-App: {halter()} " + sh("logcat -d -t 3000 | grep -iE 'role|SmsApplication|oneclean' | tail -25"))
     t = texte()
@@ -440,7 +446,7 @@ def t_gesperrt():
     # So sperrt Android Apps, die als Datei geladen wurden
     print("Sperre:", sh(f"cmd appops set {PKG} ACCESS_RESTRICTED_SETTINGS deny"), sh(f"cmd appops get {PKG} ACCESS_RESTRICTED_SETTINGS"), flush=True)
     start()
-    scroll_tap(T("SMS aufräumen"))
+    scroll_tap("SMS", exact=True)
     time.sleep(2)
     shot("30-gesperrt")
     ns = nodes()
@@ -547,7 +553,10 @@ def t_update():
 def t_sprache_dunkel():
     sh("cmd uimode night yes")
     start()
-    scroll_tap("Sprache / Language")
+    tap(T("Einstellungen"), exact=True)
+    wait("Sprache / Language")
+    shot("15b-einstellungen")
+    tap("Sprache / Language")
     tap("Deutsch", exact=True)
     time.sleep(2)
     wait("Kostenlos und ohne Werbung")
@@ -556,7 +565,8 @@ def t_sprache_dunkel():
     start()
     wait("Kostenlos und ohne Werbung")
     shot("17-deutsch")
-    scroll_tap("Downloads aufräumen")
+    scroll_tap("Dateien", exact=True)
+    tap("Downloads aufräumen")
     wait("Zurück", 40)
     shot("18-downloads-deutsch")
 

@@ -48,10 +48,10 @@ object CallCleaner {
         }
         val hint = tr("Du entscheidest, was gelöscht wird.")
         return listOf(
-            Group("📵", tr("Verpasste Anrufe"), hint, missed),
-            Group("🚫", tr("Abgelehnte und blockierte Anrufe"), hint, rejected),
-            Group("🕰", tr("Alte Anrufe (älter als 90 Tage)"), hint, old),
-            Group("📞", tr("Alle Anrufe"), hint, all),
+            Group(Icons.missed, tr("Verpasste Anrufe"), hint, missed),
+            Group(Icons.blocked, tr("Abgelehnte und blockierte Anrufe"), hint, rejected),
+            Group(Icons.old, tr("Alte Anrufe (älter als 90 Tage)"), hint, old),
+            Group(Icons.call, tr("Alle Anrufe"), hint, all),
         ).filter { it.entries.isNotEmpty() }
     }
 }
@@ -95,10 +95,10 @@ object SmsCleaner {
         val hint = tr("Du entscheidest, was gelöscht wird.")
         return Result(
             listOf(
-                Group("🔑", tr("Alte Bestätigungscodes"), hint, codes),
-                Group("🏢", tr("Nachrichten von Firmen"), tr("SMS von Kurznummern und Firmennamen, älter als 30 Tage. Bitte prüfe, ob etwas Wichtiges dabei ist."), firms),
-                Group("🕰", tr("Alte SMS (älter als 1 Jahr)"), hint, old),
-                Group("📩", tr("Alle SMS"), hint, all),
+                Group(Icons.code, tr("Alte Bestätigungscodes"), hint, codes),
+                Group(Icons.company, tr("Nachrichten von Firmen"), tr("SMS von Kurznummern und Firmennamen, älter als 30 Tage. Bitte prüfe, ob etwas Wichtiges dabei ist."), firms),
+                Group(Icons.old, tr("Alte SMS (älter als 1 Jahr)"), hint, old),
+                Group(Icons.sms, tr("Alle SMS"), hint, all),
             ).filter { it.entries.isNotEmpty() }, all.size,
         )
     }

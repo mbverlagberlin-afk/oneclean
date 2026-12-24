@@ -16,3 +16,6 @@ Ohne Werbung, ohne Pro-Version, ohne Tracking. Bis Version 1.4.0 hieß die App O
 
 ## Texte
 Der Quelltext ist Deutsch, Übersetzungen liegen in `app/src/main/assets/i18n`. `python3 tools/texte.py` findet fehlende Texte.
+
+## Fremde Bestandteile
+- Symbole `i_*.xml`: Material Icons von Google, Apache-Lizenz 2.0

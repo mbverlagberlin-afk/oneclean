@@ -21,7 +21,7 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.ProgressBar
 import android.widget.ScrollView
-import android.widget.TextView
+import android.widget.Switch
 import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -128,7 +128,7 @@ class MainActivity : Activity() {
         root.removeAllViews()
         val status = ui.label("", 15f, ui.muted).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(ui.dp(32), 0, ui.dp(32), 0) }
-        col.addView(ProgressBar(this), LinearLayout.LayoutParams(ui.dp(72), ui.dp(72)))
+        col.addView(ProgressBar(this), LinearLayout.LayoutParams(ui.dp(96), ui.dp(96)))
         col.addView(ui.label(msg, 18f, ui.ink, true).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, ui.dp(20), 0, ui.dp(6)) })
         col.addView(status)
         if (cancellable) col.addView(ui.button(tr("Abbrechen"), primary = false) { goBack() }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = ui.dp(28) })
@@ -147,74 +147,97 @@ class MainActivity : Activity() {
 
     private fun showHome() {
         page(null)
+        val bar = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        bar.addView(ui.symbol(R.drawable.i_bolt, ui.accent), LinearLayout.LayoutParams(ui.dp(30), ui.dp(30)).apply { marginEnd = ui.dp(6) })
+        bar.addView(ui.label("Blitzputz", 24f, ui.ink, true), LinearLayout.LayoutParams(0, -2, 1f))
+        bar.addView(ui.iconButton(R.drawable.i_settings, tr("Einstellungen")) { go { showSettings() } }, LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)))
+        add(bar, 0)
+
         val sp = StorageInfo.space()
-        val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = ui.bg(ui.card, 24); setPadding(ui.dp(18), ui.dp(18), ui.dp(18), ui.dp(18)) }
-        head.addView(Ring(this, ui, 1f - sp.free.toFloat() / sp.total.coerceAtLeast(1)), LinearLayout.LayoutParams(ui.dp(112), ui.dp(112)).apply { marginEnd = ui.dp(18) })
+        val white = android.graphics.Color.WHITE
+        val hero = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = ui.hero(); setPadding(ui.dp(20), ui.dp(22), ui.dp(20), ui.dp(20)) }
+        val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        top.addView(Ring(this, ui, 1f - sp.free.toFloat() / sp.total.coerceAtLeast(1)), LinearLayout.LayoutParams(ui.dp(108), ui.dp(108)).apply { marginEnd = ui.dp(20) })
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(ui.label("Blitzputz", 27f, ui.ink, true))
-        col.addView(ui.label(tr("%1\$s frei von %2\$s", formatSize(sp.free), formatSize(sp.total)), 15f, ui.muted))
-        col.addView(ui.label(tr("Kostenlos und ohne Werbung"), 14f, ui.accent, true).apply { setPadding(0, ui.dp(6), 0, 0) })
-        head.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
-        add(head, 0)
+        col.addView(ui.label(tr("%1\$s frei von %2\$s", formatSize(sp.free), formatSize(sp.total)), 21f, white, true))
+        col.addView(ui.label(tr("Kostenlos und ohne Werbung"), 14f, white).apply { alpha = 0.9f; setPadding(0, ui.dp(6), 0, 0) })
+        top.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+        hero.addView(top)
+        hero.addView(ui.button(tr("Jetzt prüfen"), size = 18f) { startQuick() }.apply {
+            background = ui.ripple(white, 28); setTextColor(0xFF0A5C6E.toInt()); minHeight = ui.dp(56)
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(20) })
+        add(hero, 12)
 
-        update?.let { u -> add(ui.row("🔄", tr("Update %1\$s ist da", u.version), tr("Antippen, um es zu installieren.")) { startUpdate(u) }, 12) }
+        if (update != null || SmsCleaner.isDefault(this)) startGroup(14)
+        update?.let { u -> feature(Icons.update, tr("Update %1\$s ist da", u.version), tr("Antippen, um es zu installieren.")) { startUpdate(u) } }
+        if (SmsCleaner.isDefault(this)) feature(Icons.warning, tr("SMS-App zurückstellen"), tr("Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.")) { restoreSmsApp() }
 
-        if (SmsCleaner.isDefault(this)) add(ui.row("⚠", tr("SMS-App zurückstellen"), tr("Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.")) { restoreSmsApp() }, 12)
+        section(tr("Was möchtest du aufräumen?"))
+        val tiles = ArrayList<View>()
+        tiles += ui.tile(Icons.photos, tr("Fotos und Videos")) { go { showPhotos() } }
+        tiles += ui.tile(Icons.folder, tr("Dateien")) { go { showFiles() } }
+        if (packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
+            tiles += ui.tile(Icons.sms, "SMS") { openSms() }
+            tiles += ui.tile(Icons.call, tr("Anrufe")) { openCalls() }
+        }
+        tiles += ui.tile(Icons.apps, tr("Ungenutzte Apps")) { openApps() }
+        tiles += ui.tile(Icons.cache, tr("App-Zwischenspeicher")) { openCache() }
+        tiles += ui.tile(Icons.calendar, tr("Kalender")) { openCalendar() }
+        tiles += ui.tile(Icons.device, tr("Geräte-Check")) { go { showDevice() } }
+        tiles.chunked(2).forEach { two ->
+            val line = LinearLayout(this)
+            two.forEachIndexed { n, t -> line.addView(t, LinearLayout.LayoutParams(0, -1, 1f).apply { if (n > 0) marginStart = ui.dp(12) }) }
+            if (two.size == 1) line.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f).apply { marginStart = ui.dp(12) })
+            add(line, 12)
+        }
+    }
 
-        add(ui.button(tr("Jetzt prüfen"), size = 20f) { startQuick() }, 16)
-        text(tr("Ein Klick: Blitzputz sucht Müll auf deinem Handy und zeigt, wie viel Platz du gewinnst. Gelöscht wird erst nach deiner Bestätigung."), 13.5f)
+    private fun showPhotos() {
+        page(tr("Fotos und Videos"))
+        startGroup(16)
+        media(Icons.copies, tr("Doppelte Fotos und Videos"), tr("Vergleicht den Inhalt der Dateien. Von jeder Datei bleibt das älteste Exemplar erhalten, nur die Kopien werden angeboten.")) { it.duplicates() }
+        media(Icons.screenshots, tr("Screenshots"), "") { it.screenshots() }
+        media(Icons.movie, tr("Große Videos"), tr("Videos über 100 MB.")) { it.bigVideos() }
+        media(Icons.video, tr("Mittelgroße Videos"), tr("Videos zwischen 20 und 100 MB.")) { it.mediumVideos() }
+        media(Icons.photo, tr("Große Fotos"), tr("Fotos über 8 MB.")) { it.bigPhotos() }
+        media(Icons.old, tr("Alte Fotos und Videos"), tr("Dateien über 5 MB, älter als ein Jahr.")) { it.old() }
+        media(Icons.chats, tr("WhatsApp, Telegram & Co."), tr("Empfangene Fotos und Videos aus Messengern, die größten zuerst.")) { it.messenger() }
+        if (Build.VERSION.SDK_INT >= 30) media(Icons.trash, tr("Papierkorb der Galerie"), tr("Gelöschte Fotos und Videos, die noch im Papierkorb liegen.")) { it.trash() }
+    }
 
-        section(tr("Fotos und Videos"))
-        media("👯", tr("Doppelte Fotos und Videos"), tr("Vergleicht den Inhalt der Dateien. Von jeder Datei bleibt das älteste Exemplar erhalten, nur die Kopien werden angeboten.")) { it.duplicates() }
-        media("📸", tr("Screenshots"), tr("Findet alle Screenshots. Die meisten werden nach einmaligem Ansehen nie wieder gebraucht.")) { it.screenshots() }
-        media("🎬", tr("Große Videos"), tr("Videos über 100 MB.")) { it.bigVideos() }
-        media("🎞", tr("Mittelgroße Videos"), tr("Videos zwischen 20 und 100 MB.")) { it.mediumVideos() }
-        media("🖼", tr("Große Fotos"), tr("Fotos über 8 MB.")) { it.bigPhotos() }
-        media("🕰", tr("Alte Fotos und Videos"), tr("Dateien über 5 MB, älter als ein Jahr.")) { it.old() }
-        media("💬", tr("WhatsApp, Telegram & Co."), tr("Empfangene Fotos und Videos aus Messengern, die größten zuerst.")) { it.messenger() }
-        if (Build.VERSION.SDK_INT >= 30) media("♻", tr("Papierkorb der Galerie"), tr("Gelöschte Fotos und Videos, die noch im Papierkorb liegen.")) { it.trash() }
-
-        section(tr("Dateien und Apps"))
+    private fun showFiles() {
+        page(tr("Dateien"))
+        startGroup(16)
         if (Access.filesPossible) {
-            feature("📥", tr("Downloads aufräumen"), tr("Alte, doppelte und große Dateien im Download-Ordner.")) {
+            feature(Icons.downloads, tr("Downloads aufräumen"), tr("Alte, doppelte und große Dateien im Download-Ordner.")) {
                 withFiles { files(tr("Downloads aufräumen")) { j -> FileScan(this, j).downloads() } }
             }
-            feature("🗂", tr("Ganzen Speicher aufräumen"), listOf(tr("Temporäre Dateien und Logs"), tr("Alte APK-Dateien"), tr("Leere Ordner"), tr("Große Dateien (über 100 MB)")).joinToString(" · ")) {
+            feature(Icons.storage, tr("Ganzen Speicher aufräumen"), listOf(tr("Temporäre Dateien und Logs"), tr("Alte APK-Dateien"), tr("Leere Ordner"), tr("Große Dateien (über 100 MB)")).joinToString(" · ")) {
                 withFiles { files(tr("Ganzen Speicher aufräumen")) { j -> FileScan(this, j).all() } }
             }
         }
-        feature("🧹", tr("Beliebigen Ordner aufräumen"), tr("Du wählst einen Ordner, Blitzputz durchsucht ihn nur lesend und zeigt, was entfernt werden kann.")) { pickFolder() }
-        feature("🧽", tr("App-Zwischenspeicher"), "") { openCache() }
-        feature("📱", tr("Ungenutzte Apps"), tr("Apps, die du seit 30 Tagen nicht geöffnet hast, nach Größe sortiert. Deinstalliert wird nur, wenn du es bestätigst.")) { openApps() }
+        feature(Icons.pick, tr("Beliebigen Ordner aufräumen"), tr("Du wählst einen Ordner, Blitzputz durchsucht ihn nur lesend und zeigt, was entfernt werden kann.")) { pickFolder() }
+    }
 
-        if (packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
-            section(tr("SMS und Anrufe"))
-            feature("📩", tr("SMS aufräumen"), tr("Alte Bestätigungscodes, Nachrichten von Firmen und alte SMS. Du wählst aus, was gelöscht wird.")) { openSms() }
-            feature("📞", tr("Anrufliste aufräumen"), tr("Verpasste, abgelehnte und alte Anrufe. Du wählst aus, was gelöscht wird.")) { openCalls() }
-        }
-
-        section(tr("Kalender"))
-        feature("📅", tr("Kalender aufräumen"), tr("Findet doppelte Termine und Termine, die älter als ein Jahr sind. Serientermine bleiben unberührt.")) { openCalendar() }
-
-        section(tr("Gerät"))
-        feature("📊", tr("Geräte-Check"), tr("Android-Version, Sicherheitsupdate, Arbeitsspeicher, Speicher und Akku auf einen Blick, mit Hinweis, wenn dein Sicherheitsupdate veraltet ist.")) { go { showDevice() } }
-
-        section(tr("Einstellungen"))
+    private fun showSettings() {
+        page(tr("Einstellungen"))
+        startGroup(16)
         if (Updater.ENABLED) {
-            feature("🔄", tr("Nach Updates suchen"), tr("Version %1\$s", version())) { searchUpdate(manual = true) }
+            feature(Icons.update, tr("Nach Updates suchen"), tr("Version %1\$s", version())) { searchUpdate(manual = true) }
             val auto = prefs.getBoolean("auto_update", true)
-            feature("🔔", tr("Beim Start nach Updates suchen"), if (auto) tr("Eingeschaltet") else tr("Ausgeschaltet")) {
+            val switch = Switch(this).apply { isChecked = auto; isClickable = false; isFocusable = false; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+            addRow(ui.row(Icons.bell, tr("Beim Start nach Updates suchen"), if (auto) tr("Eingeschaltet") else tr("Ausgeschaltet"), end = switch) {
                 prefs.edit().putBoolean("auto_update", !auto).apply(); keepScroll { render() }
-            }
+            })
         }
-        feature("🌐", "Sprache / Language", I18n.LANGS.firstOrNull { it.first == I18n.choice(this) }?.second ?: "Automatisch / Automatic") { chooseLanguage() }
-        feature("🔒", tr("Datenschutzerklärung"), tr("Kein Tracking. Alles bleibt auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung.")) { browse("https://oneberlinmedia.de/app-store/oneclean/datenschutz/") }
-        text("Blitzputz ${version()} · OneBerlinMedia", 12.5f)
+        feature(Icons.language, "Sprache / Language", I18n.LANGS.firstOrNull { it.first == I18n.choice(this) }?.second ?: "Automatisch / Automatic") { chooseLanguage() }
+        feature(Icons.privacy, tr("Datenschutzerklärung"), tr("Kein Tracking. Alles bleibt auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung.")) { browse("https://oneberlinmedia.de/app-store/oneclean/datenschutz/") }
+        add(ui.label("Blitzputz ${version()} · OneBerlinMedia", 13f, ui.muted).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER }, 20)
     }
 
     private fun version() = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
 
-    private fun media(icon: String, title: String, desc: String, scan: (MediaScan) -> Group) = feature(icon, title, desc) {
+    private fun media(icon: Icon, title: String, desc: String, scan: (MediaScan) -> Group) = feature(icon, title, desc) {
         withMedia {
             work(tr("%1\$s werden gesucht …", title), task = { j -> scan(MediaScan(this, j)) }) { g ->
                 if (g == null) failed() else go { showEntries(g) }
@@ -249,36 +272,34 @@ class MainActivity : Activity() {
         val safe = q.groups.filter { it.safe && it.entries.isNotEmpty() }
         val other = q.groups.filter { !it.safe && it.entries.isNotEmpty() }
         val chosen = safe.flatMap { it.selected }.distinctBy { it.key }
-        page(tr("Ergebnis"))
-        if (safe.isEmpty()) text(tr("Auf deinem Handy ist nichts Überflüssiges. 🎉"), 17f, ui.ink)
+        val sum = formatSize(chosen.sumOf { it.size })
+        page(tr("Ergebnis"), if (chosen.isEmpty()) null else ui.button(tr("Jetzt bereinigen (%1\$s)", sum), size = 18f) { confirmDelete(chosen, q.groups) })
+        if (safe.isEmpty()) empty(tr("Auf deinem Handy ist nichts Überflüssiges. 🎉"))
         else {
-            add(ui.label(formatSize(chosen.sumOf { it.size }), 42f, ui.accent, true), 0)
-            text(tr("%1\$s Einträge ausgewählt. Antippen, um einzelne abzuwählen.", chosen.size), 15f)
+            val hero = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = ui.hero(); setPadding(ui.dp(22), ui.dp(20), ui.dp(22), ui.dp(22)) }
+            hero.addView(ui.label(sum, 46f, android.graphics.Color.WHITE, true))
+            hero.addView(ui.label(tr("%1\$s Einträge ausgewählt. Antippen, um einzelne abzuwählen.", chosen.size), 15f, android.graphics.Color.WHITE))
+            add(hero, 14)
+            startGroup(14)
             safe.forEach { groupRow(it, q.groups) }
-            if (chosen.isNotEmpty()) add(ui.button(tr("Jetzt bereinigen (%1\$s)", formatSize(chosen.sumOf { it.size })), size = 18f) { confirmDelete(chosen, q.groups) }, 16)
         }
-        if (q.cache > 0) {
-            section(tr("App-Zwischenspeicher"))
-            add(ui.row("🧽", tr("App-Zwischenspeicher"), "", formatSize(q.cache)) { openCache() }, 10)
-        }
-        if (other.isNotEmpty()) {
-            section(tr("Große Platzfresser – du entscheidest"))
-            other.forEach { groupRow(it, q.groups) }
-        }
+        if (q.cache > 0 || other.isNotEmpty()) { section(tr("Große Platzfresser – du entscheidest")); startGroup(12) }
+        if (q.cache > 0) addRow(ui.row(Icons.cache, tr("App-Zwischenspeicher"), "", formatSize(q.cache)) { openCache() })
+        other.forEach { groupRow(it, q.groups) }
     }
 
     private fun showGroups(title: String, groups: List<Group>, hint: String? = null) {
         page(title)
         if (hint != null) text(hint)
         val left = groups.filter { it.entries.isNotEmpty() }
-        if (left.isEmpty()) text(tr("Hier gibt es nichts aufzuräumen. 🎉"), 17f, ui.ink)
+        if (left.isEmpty()) empty(tr("Hier gibt es nichts aufzuräumen. 🎉")) else startGroup(16)
         left.forEach { groupRow(it, groups) }
     }
 
     private fun groupRow(g: Group, all: List<Group>) {
         val sel = g.selected.size
         val sub = (if (g.entries.size == 1) tr("1 Eintrag") else tr("%1\$s Einträge", g.entries.size)) + if (sel > 0) " · " + tr("%1\$s ausgewählt", sel) else ""
-        add(ui.row(g.icon, g.title, sub, if (g.size > 0) formatSize(g.size) else null) { go { showEntries(g, all) } }, 10)
+        addRow(ui.row(g.icon, g.title, sub, if (g.size > 0) formatSize(g.size) else null) { go { showEntries(g, all) } })
     }
 
     // ---------- Auswahlliste ----------
@@ -287,13 +308,12 @@ class MainActivity : Activity() {
         root.removeAllViews()
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val head = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(8), ui.dp(20), ui.dp(10)) }
-        head.addView(backLink())
-        head.addView(ui.label(g.title, 24f, ui.ink, true))
-        head.addView(ui.label(g.hint, 14f, ui.muted))
+        head.addView(titleBar(g.title))
+        head.addView(ui.label(g.hint, 14f, ui.muted).apply { setPadding(0, ui.dp(8), 0, 0) })
         col.addView(head)
         root.addView(col, FrameLayout.LayoutParams(-1, -1))
         if (g.entries.isEmpty()) {
-            head.addView(ui.label(tr("Nichts gefunden. 🎉"), 17f, ui.ink).apply { setPadding(0, ui.dp(20), 0, 0) })
+            head.addView(emptyView(tr("Nichts gefunden. 🎉")))
             return
         }
         val event = g.entries[0].kind.let { it == Kind.EVENT || it == Kind.CALL || it == Kind.SMS }
@@ -388,7 +408,7 @@ class MainActivity : Activity() {
         val bytes = done.sumOf { it.size }
         var msg = if (bytes > 0) tr("%1\$s gelöscht", done.size) + " · " + tr("%1\$s freigegeben", formatSize(bytes)) else tr("%1\$s gelöscht", done.size)
         if (done.size < wanted) msg += "\n" + tr("%1\$s blieben erhalten, weil sie geschützt sind oder schon weg waren.", wanted - done.size)
-        AlertDialog.Builder(this).setTitle(if (done.isEmpty()) tr("Löschen nicht möglich.") else tr("Ergebnis") + " ✨").setMessage(msg).setPositiveButton("OK", null)
+        AlertDialog.Builder(this).setTitle(if (done.isEmpty()) tr("Löschen nicht möglich.") else tr("Ergebnis")).setMessage(msg).setPositiveButton("OK", null)
             .setOnDismissListener { if (!isDestroyed && SmsCleaner.isDefault(this)) restoreSmsApp() }.show()
     }
 
@@ -416,11 +436,11 @@ class MainActivity : Activity() {
         page(tr("Ungenutzte Apps"))
         text(tr("Apps, die du seit 30 Tagen nicht geöffnet hast, nach Größe sortiert. Deinstalliert wird nur, wenn du es bestätigst."))
         val list = apps.filter { !it.system && it.daysUnused >= 30 }.sortedByDescending { it.size }
-        if (list.isEmpty()) text(tr("Keine ungenutzten Apps gefunden."), 17f, ui.ink)
-        for (a in list) add(ui.row(icon(a.pkg), a.label, tr("%1\$s · seit %2\$s Tagen nicht genutzt", formatSize(a.size), a.daysUnused)) {
+        if (list.isEmpty()) empty(tr("Keine ungenutzten Apps gefunden.")) else startGroup(16)
+        for (a in list) addRow(ui.row(icon(a.pkg), a.label, tr("%1\$s · seit %2\$s Tagen nicht genutzt", formatSize(a.size), a.daysUnused)) {
             onReturn = { val left = apps.filter { x -> installed(x.pkg) }; keepScroll { replace { showApps(left) } } }
             launch(Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}")))
-        }, 10)
+        })
     }
 
     private fun installed(pkg: String) = try { packageManager.getPackageInfo(pkg, 0); true } catch (_: Exception) { false }
@@ -436,7 +456,7 @@ class MainActivity : Activity() {
 
     private fun showCache(c: Cache) {
         page(tr("App-Zwischenspeicher"))
-        add(ui.label(formatSize(c.total.coerceAtLeast(0)), 42f, ui.accent, true), 0)
+        add(ui.label(formatSize(c.total.coerceAtLeast(0)), 46f, ui.accent, true), 12)
         val rescan = { scanCache { n -> replace { showCache(n) } } }
         if (Build.VERSION.SDK_INT >= 30 && Access.filesPossible) {
             text(tr("Android leert den Zwischenspeicher aller Apps auf einmal. Deine Daten und Anmeldungen bleiben erhalten."))
@@ -450,10 +470,11 @@ class MainActivity : Activity() {
         if (c.apps.isEmpty()) return
         section(tr("Einzeln aufräumen"))
         text(tr("Apps mit mehr als 5 MB Zwischenspeicher. Tippe eine App an und wähle dort Speicher > Cache leeren. Android erlaubt es Apps nicht, den Cache anderer Apps selbst zu leeren."))
-        for (a in c.apps) add(ui.row(icon(a.pkg), a.label, "", formatSize(a.cache)) {
+        startGroup(14)
+        for (a in c.apps) addRow(ui.row(icon(a.pkg), a.label, "", formatSize(a.cache)) {
             onReturn = rescan
             launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.pkg}")))
-        }, 10)
+        })
     }
 
     // ---------- Kalender ----------
@@ -553,22 +574,23 @@ class MainActivity : Activity() {
     private fun showDevice() {
         page(tr("Geräte-Check"))
         text("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}", 17f, ui.ink)
-        fun info(icon: String, title: String, sub: String) = add(ui.row(icon, title, sub, null, null), 10)
-        info("🤖", tr("Android %1\$s", Build.VERSION.RELEASE), tr("API-Stufe %1\$s", Build.VERSION.SDK_INT))
+        startGroup(14)
+        fun info(icon: Icon, title: String, sub: String) = addRow(ui.row(icon, title, sub, onClick = null))
+        info(Icons.android, tr("Android %1\$s", Build.VERSION.RELEASE), tr("API-Stufe %1\$s", Build.VERSION.SDK_INT))
         val patch = try { java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(Build.VERSION.SECURITY_PATCH) } catch (_: Exception) { null }
         if (patch != null) {
             val days = ((System.currentTimeMillis() - patch.time) / 86400_000L).toInt()
-            info("🛡", tr("Sicherheitsupdate: %1\$s", java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(patch)),
+            info(Icons.shield, tr("Sicherheitsupdate: %1\$s", java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(patch)),
                 if (days > 180) tr("Dein Sicherheitsupdate ist über %1\$s Tage alt. Prüfe, ob ein Update bereitsteht.", days) else tr("Sicherheitsupdate ist aktuell genug."))
         }
         val mi = android.app.ActivityManager.MemoryInfo().also { (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(it) }
-        info("🧠", tr("Arbeitsspeicher"), tr("%1\$s frei von %2\$s", formatSize(mi.availMem), formatSize(mi.totalMem)))
+        info(Icons.memory, tr("Arbeitsspeicher"), tr("%1\$s frei von %2\$s", formatSize(mi.availMem), formatSize(mi.totalMem)))
         val sp = StorageInfo.space()
-        info("💾", tr("Speicher"), tr("%1\$s frei von %2\$s", formatSize(sp.free), formatSize(sp.total)))
+        info(Icons.storage, tr("Speicher"), tr("%1\$s frei von %2\$s", formatSize(sp.free), formatSize(sp.total)))
         registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { b ->
             val lvl = b.getIntExtra("level", 0) * 100 / b.getIntExtra("scale", 100).coerceAtLeast(1)
             val charging = b.getIntExtra("status", 0).let { it == 2 || it == 5 }
-            info("🔋", tr("Akku: %1\$s %%", lvl), (if (charging) tr("wird geladen") else tr("nicht am Ladegerät")) + " · ${"%.1f".format(b.getIntExtra("temperature", 0) / 10.0)} °C")
+            info(Icons.battery, tr("Akku: %1\$s %%", lvl), (if (charging) tr("wird geladen") else tr("nicht am Ladegerät")) + " · ${"%.1f".format(b.getIntExtra("temperature", 0) / 10.0)} °C")
         }
         text(tr("Die Werte werden nur auf deinem Gerät gelesen und nirgendwohin gesendet."), 13.5f)
     }
@@ -710,35 +732,51 @@ class MainActivity : Activity() {
 
     // ---------- Bausteine ----------
 
-    private fun page(title: String?) {
+    /** [bottom] bleibt am unteren Rand stehen, auch wenn die Seite gescrollt wird. */
+    private fun page(title: String?, bottom: View? = null) {
         root.removeAllViews()
-        val scroll = ScrollView(this)
-        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(12), ui.dp(20), ui.dp(32)) }
+        rows = null
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(8), ui.dp(20), ui.dp(32)) }
         scroll.addView(content)
-        root.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-        if (title != null) {
-            content.addView(backLink())
-            content.addView(ui.label(title, 26f, ui.ink, true).apply { setPadding(0, 0, 0, ui.dp(4)) })
-        }
+        col.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        if (bottom != null) col.addView(bottomBar(bottom))
+        root.addView(col, FrameLayout.LayoutParams(-1, -1))
+        if (title != null) content.addView(titleBar(title))
     }
 
-    private fun backLink(): TextView = ui.label(tr("‹ Zurück"), 16f, ui.accent, true).apply {
+    private fun bottomBar(v: View) = FrameLayout(this).apply { setPadding(ui.dp(20), ui.dp(10), ui.dp(20), ui.dp(14)); addView(v, FrameLayout.LayoutParams(-1, -2)) }
+
+    private fun titleBar(title: String) = LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL
-        minHeight = ui.dp(48)
-        setPadding(0, 0, ui.dp(24), 0)
-        layoutParams = LinearLayout.LayoutParams(-2, -2)
-        setOnClickListener { goBack() }
+        addView(ui.iconButton(R.drawable.i_arrow_back, tr("‹ Zurück").removePrefix("‹").trim()) { goBack() }, LinearLayout.LayoutParams(ui.dp(48), ui.dp(48)).apply { marginEnd = ui.dp(14) })
+        addView(ui.label(title, 22f, ui.ink, true), LinearLayout.LayoutParams(0, -2, 1f))
     }
 
+    private var rows: LinearLayout? = null
+
+    /** Die folgenden Zeilen kommen zusammen in eine Karte. */
+    private fun startGroup(top: Int) { rows = ui.group().also { add(it, top) } }
+    private fun addRow(v: View) { rows!!.addView(v, LinearLayout.LayoutParams(-1, -2)) }
+
+    private fun emptyView(t: String) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(0, ui.dp(56), 0, 0)
+        addView(ui.symbol(R.drawable.i_check, ui.accent).apply { background = ui.bg(ui.tint, 48); setPadding(ui.dp(24), ui.dp(24), ui.dp(24), ui.dp(24)) }, LinearLayout.LayoutParams(ui.dp(96), ui.dp(96)))
+        addView(ui.label(t.replace("🎉", "").trim(), 18f, ui.ink, true).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER; setPadding(0, ui.dp(20), 0, 0) })
+    }
+
+    private fun empty(t: String) = add(emptyView(t), 0)
     private fun add(v: View, top: Int) = content.addView(v, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(top) })
-    private fun text(t: String, size: Float = 14.5f, color: Int = ui.muted) = add(ui.label(t, size, color), 8)
-    private fun section(t: String) = add(ui.label(t, 17f, ui.ink, true), 26)
-    private fun feature(icon: String, title: String, desc: String, onClick: () -> Unit) = add(ui.row(icon, title, desc, null, onClick), 10)
+    private fun text(t: String, size: Float = 14.5f, color: Int = ui.muted) = add(ui.label(t, size, color), 12)
+    private fun section(t: String) = add(ui.label(t, 18f, ui.ink, true), 26)
+    private fun feature(icon: Icon, title: String, desc: String, onClick: () -> Unit) = addRow(ui.row(icon, title, desc, onClick = onClick))
 
     private fun keepScroll(f: () -> Unit) {
-        val y = (root.getChildAt(0) as? ScrollView)?.scrollY ?: 0
+        val y = (content.parent as? ScrollView)?.scrollY ?: 0
         f()
-        (root.getChildAt(0) as? ScrollView)?.let { s -> s.post { s.scrollTo(0, y) } }
+        (content.parent as? ScrollView)?.let { s -> s.post { s.scrollTo(0, y) } }
     }
 
     private fun launch(i: Intent, forResult: Boolean = false): Boolean = try {
