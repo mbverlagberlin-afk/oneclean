@@ -308,6 +308,25 @@ def t_kalender():
     ev("Verlegt", now + 5 * 86400000, f"--bind dtend:l:{now + 5 * 86400000 + 3600000} --bind original_id:i:{umzug} --bind originalInstanceTime:l:{now - 193 * 86400000}")
     for _ in range(2):
         ev("Serie", now - 900 * 86400000, "--bind duration:s:PT1H --bind rrule:s:FREQ=WEEKLY")
+    # Laufende Serien: Die alten Termine müssen verschwinden, die zukünftigen genau gleich bleiben
+    tag = now // 86400000 * 86400000
+    ev("Zaehlkurs", now - 210 * 86400000 + 7200000, "--bind duration:s:P3600S --bind rrule:s:'FREQ=WEEKLY;COUNT=60'")
+    ev("Zweiwoechig", now - 401 * 86400000 + 7200000, "--bind duration:s:PT1H --bind rrule:s:'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH'")
+    ev("Monatlich", now - 500 * 86400000, "--bind duration:s:PT1H --bind rrule:s:FREQ=MONTHLY")
+    ev("Taeglich", tag - 50 * 86400000, "--bind duration:s:P1D --bind allDay:i:1 --bind rrule:s:FREQ=DAILY")
+    ev("Jahrestag", tag - 1000 * 86400000, "--bind duration:s:P1D --bind allDay:i:1 --bind rrule:s:FREQ=YEARLY")
+    ev("Putzen", now - 100 * 86400000 + 7200000, "--bind duration:s:PT1H --bind rrule:s:FREQ=WEEKLY")
+    putzen = re.search(r"_id=(\d+)", sh("content query --uri content://com.android.calendar/events --projection _id --where \"title='Putzen'\"")).group(1)
+    ev("Putzverlegt", now - 50 * 86400000, f"--bind dtend:l:{now - 50 * 86400000 + 3600000} --bind original_id:i:{putzen} --bind originalInstanceTime:l:{now - 51 * 86400000 + 7200000}")
+
+    def instanzen(von, bis):
+        # Dauer und Beginn kommen aus der Berechnung von Android, nicht aus der App
+        r = re.findall(r"title=(\w+), begin=(\d+), end=(\d+)", sh(f"content query --uri content://com.android.calendar/instances/when/{von}/{bis} --projection title:begin:end"))
+        return sorted((t, int(b), int(e)) for t, b, e in r)
+    laufend = {"Serie", "Zaehlkurs", "Zweiwoechig", "Monatlich", "Taeglich", "Jahrestag", "Putzen"}
+    alle = instanzen(now - 1100 * 86400000, now + 1000 * 86400000)
+    zukunft = [x for x in alle if x[2] > now]
+    assert laufend <= {x[0] for x in zukunft} and laufend <= {x[0] for x in alle if x[2] <= now}, "Testserien fehlen"
     titles = lambda: sorted(re.findall(r"title=(\w+)", sh("content query --uri content://com.android.calendar/events --projection title --where 'deleted=0'")))
     assert titles().count("Zahnarzt") == 3, f"Testtermine fehlen: {titles()}"
     start()
@@ -320,17 +339,30 @@ def t_kalender():
     tap("OK", 40, exact=True)
     t = titles()
     assert t.count("Zahnarzt") == 1 and t.count("Uralt") == 1 and t.count("Neu") == 1 and t.count("Serie") == 2, t
+    zukunft = [x for x in instanzen(now - 1100 * 86400000, now + 1000 * 86400000) if x[2] > now]
+    tap(T("Vergangene Termine (älter als 1 Jahr)"), exact=True)  # kürzt laufende Serien nur bis vor einem Jahr
+    wait("Serie", exact=True)
+    tap(T("%1$s löschen", 6), exact=True)
+    tap(T("Ja, löschen"))
+    tap("OK", 60, exact=True)
+    rest = [x for x in instanzen(now - 1100 * 86400000, now + 1000 * 86400000) if x[2] <= now]
+    assert min(x[1] for x in rest) > now - 367 * 86400000, f"älter als ein Jahr übrig: {rest[:5]}"
+    assert any(x[0] == "Serie" and x[1] < now - 340 * 86400000 for x in rest), "Serie zu weit gekürzt"
     tap(T("Alle vergangenen Termine"), exact=True)
     wait("Gestern")
     shot("10b-vergangen")
     ns = nodes()
-    assert not any(find(x, ns) for x in ("Zahnarzt", "Neu", "Heute", "Serie", "Umzug", "Verlegt")), "Zukünftige Termine oder laufende Serien angeboten"
-    tap("Gestern")  # abwählen, der Termin muss bleiben
-    tap(T("%1$s löschen", 3), exact=True)
+    assert not any(find(x, ns, True) for x in ("Zahnarzt", "Neu", "Heute", "Umzug", "Verlegt")), "Zukünftige Termine angeboten"
+    tap("Gestern", exact=True)  # abwählen, der Termin muss bleiben
+    tap(T("%1$s löschen", 10), exact=True)
     tap(T("Ja, löschen"))
-    tap("OK", 40, exact=True)
-    t = titles()
-    assert t == ["Gestern", "Heute", "Neu", "Serie", "Serie", "Umzug", "Verlegt", "Zahnarzt"], t
+    tap("OK", 60, exact=True)
+    shot("10c-kalender-fertig")
+    danach = instanzen(now - 1100 * 86400000, now + 1000 * 86400000)
+    vorbei = {x[0] for x in danach if x[2] <= now}
+    assert vorbei == {"Gestern", "Umzug"}, f"Alte Termine übrig: {vorbei}"
+    neu = [x for x in danach if x[2] > now]
+    assert neu == zukunft, f"Zukünftige Termine verändert: weg {sorted(set(zukunft) - set(neu))[:6]}, neu {sorted(set(neu) - set(zukunft))[:6]}"
 
 
 def t_anrufe():

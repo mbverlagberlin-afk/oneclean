@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Минулі події (старші за 1 місяць)",
  "Vergangene Termine (älter als 6 Monate)": "Минулі події (старші за 6 місяців)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Вибрано всі. Торкніться подій, які хочете залишити. Якщо календар пов'язаний з обліковим записом, події зникнуть і на інших ваших пристроях.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Перевірено подій: %1$s. Майбутні події та поточні серії зберігаються.",
- "Vergangene Termine (älter als 1 Jahr)": "Минулі події (старші за 1 рік)"
+ "Vergangene Termine (älter als 1 Jahr)": "Минулі події (старші за 1 рік)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Перевірено подій: %1$s. Майбутні події зберігаються.",
+ "Serie: nur die vergangenen Termine": "Серія: лише минулі події",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Серії, на які вас запросили інші, може змінювати лише організатор."
 }

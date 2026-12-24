@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Acara yang sudah lewat (lebih dari 1 bulan)",
  "Vergangene Termine (älter als 6 Monate)": "Acara yang sudah lewat (lebih dari 6 bulan)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Semua dipilih. Ketuk acara yang ingin Anda simpan. Jika kalender terhubung ke akun, acara juga akan hilang dari perangkat Anda yang lain.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s acara diperiksa. Acara mendatang dan rangkaian yang masih berjalan tetap disimpan.",
- "Vergangene Termine (älter als 1 Jahr)": "Acara yang sudah lewat (lebih dari 1 tahun)"
+ "Vergangene Termine (älter als 1 Jahr)": "Acara yang sudah lewat (lebih dari 1 tahun)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s acara diperiksa. Acara mendatang tetap disimpan.",
+ "Serie: nur die vergangenen Termine": "Rangkaian: hanya acara yang sudah lewat",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Rangkaian yang mengundang Anda hanya dapat diubah oleh penyelenggara."
 }

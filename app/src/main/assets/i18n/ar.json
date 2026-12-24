@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "أحداث ماضية (أقدم من شهر)",
  "Vergangene Termine (älter als 6 Monate)": "أحداث ماضية (أقدم من 6 أشهر)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "كلها محددة. انقر على الأحداث التي تريد الاحتفاظ بها. إذا كان تقويمك مرتبطًا بحساب، فستختفي الأحداث من أجهزتك الأخرى أيضًا.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "تم فحص %1$s حدث. تبقى الأحداث القادمة والسلاسل الجارية محفوظة.",
- "Vergangene Termine (älter als 1 Jahr)": "أحداث ماضية (أقدم من سنة)"
+ "Vergangene Termine (älter als 1 Jahr)": "أحداث ماضية (أقدم من سنة)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "تم فحص %1$s حدث. تبقى الأحداث القادمة محفوظة.",
+ "Serie: nur die vergangenen Termine": "سلسلة: الأحداث الماضية فقط",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "السلاسل التي دعاك إليها آخرون لا يمكن أن يغيّرها إلا المنظِّم."
 }

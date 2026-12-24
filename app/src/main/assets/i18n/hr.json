@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Prošli događaji (stariji od 1 mjeseca)",
  "Vergangene Termine (älter als 6 Monate)": "Prošli događaji (stariji od 6 mjeseci)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Svi su odabrani. Dodirnite događaje koje želite zadržati. Ako je kalendar povezan s računom, događaji će nestati i s drugih uređaja.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Provjereno događaja: %1$s. Budući događaji i serije u tijeku ostaju sačuvani.",
- "Vergangene Termine (älter als 1 Jahr)": "Prošli događaji (stariji od 1 godine)"
+ "Vergangene Termine (älter als 1 Jahr)": "Prošli događaji (stariji od 1 godine)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Provjereno događaja: %1$s. Budući događaji ostaju sačuvani.",
+ "Serie: nur die vergangenen Termine": "Serija: samo prošli događaji",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Serije na koje su vas pozvali drugi može mijenjati samo organizator."
 }

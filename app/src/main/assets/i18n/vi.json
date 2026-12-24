@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Sự kiện đã qua (hơn 1 tháng)",
  "Vergangene Termine (älter als 6 Monate)": "Sự kiện đã qua (hơn 6 tháng)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Tất cả đã được chọn. Chạm vào sự kiện bạn muốn giữ lại. Nếu lịch được liên kết với tài khoản, các sự kiện cũng sẽ biến mất trên các thiết bị khác của bạn.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Đã kiểm tra %1$s sự kiện. Sự kiện sắp tới và chuỗi đang diễn ra được giữ lại.",
- "Vergangene Termine (älter als 1 Jahr)": "Sự kiện đã qua (hơn 1 năm)"
+ "Vergangene Termine (älter als 1 Jahr)": "Sự kiện đã qua (hơn 1 năm)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Đã kiểm tra %1$s sự kiện. Sự kiện sắp tới được giữ lại.",
+ "Serie: nur die vergangenen Termine": "Chuỗi: chỉ các sự kiện đã qua",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Chuỗi do người khác mời bạn chỉ người tổ chức mới thay đổi được."
 }

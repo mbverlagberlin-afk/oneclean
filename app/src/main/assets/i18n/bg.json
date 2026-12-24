@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Минали събития (над 1 месец)",
  "Vergangene Termine (älter als 6 Monate)": "Минали събития (над 6 месеца)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Всички са избрани. Докоснете събитията, които искате да запазите. Ако календарът е свързан с акаунт, събитията ще изчезнат и от другите ви устройства.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Проверени събития: %1$s. Бъдещите събития и текущите серии се запазват.",
- "Vergangene Termine (älter als 1 Jahr)": "Минали събития (над 1 година)"
+ "Vergangene Termine (älter als 1 Jahr)": "Минали събития (над 1 година)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Проверени събития: %1$s. Бъдещите събития се запазват.",
+ "Serie: nur die vergangenen Termine": "Серия: само миналите събития",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Серии, на които са ви поканили други, може да променя само организаторът."
 }

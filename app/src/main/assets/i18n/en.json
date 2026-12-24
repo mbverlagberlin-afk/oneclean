@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Past events (older than 1 month)",
  "Vergangene Termine (älter als 6 Monate)": "Past events (older than 6 months)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "All are selected. Tap events you want to keep. If your calendar is linked to an account, the events will also disappear from your other devices.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s events checked. Future events and ongoing series are kept.",
- "Vergangene Termine (älter als 1 Jahr)": "Past events (older than 1 year)"
+ "Vergangene Termine (älter als 1 Jahr)": "Past events (older than 1 year)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s events checked. Future events are kept.",
+ "Serie: nur die vergangenen Termine": "Series: past events only",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Series that others invited you to can only be changed by the organizer."
 }

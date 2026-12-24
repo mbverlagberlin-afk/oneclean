@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Eventos pasados (más de 1 mes)",
  "Vergangene Termine (älter als 6 Monate)": "Eventos pasados (más de 6 meses)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Todos están seleccionados. Toca los eventos que quieras conservar. Si tu calendario está vinculado a una cuenta, los eventos también desaparecerán de tus otros dispositivos.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s eventos revisados. Los eventos futuros y las series en curso se conservan.",
- "Vergangene Termine (älter als 1 Jahr)": "Eventos pasados (más de 1 año)"
+ "Vergangene Termine (älter als 1 Jahr)": "Eventos pasados (más de 1 año)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s eventos revisados. Los eventos futuros se conservan.",
+ "Serie: nur die vergangenen Termine": "Serie: solo los eventos pasados",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Las series a las que te han invitado otras personas solo puede cambiarlas el organizador."
 }

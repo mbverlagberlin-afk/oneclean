@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Minulé události (starší než 1 měsíc)",
  "Vergangene Termine (älter als 6 Monate)": "Minulé události (starší než 6 měsíců)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Všechny jsou vybrané. Klepněte na události, které chcete ponechat. Pokud je kalendář propojený s účtem, události zmizí i z ostatních zařízení.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Zkontrolováno událostí: %1$s. Budoucí události a probíhající série zůstanou zachovány.",
- "Vergangene Termine (älter als 1 Jahr)": "Minulé události (starší než 1 rok)"
+ "Vergangene Termine (älter als 1 Jahr)": "Minulé události (starší než 1 rok)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Zkontrolováno událostí: %1$s. Budoucí události zůstanou zachovány.",
+ "Serie: nur die vergangenen Termine": "Série: jen minulé události",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Série, na které vás pozvali jiní, může změnit jen organizátor."
 }

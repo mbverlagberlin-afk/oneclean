@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "बीते इवेंट (1 महीने से पुराने)",
  "Vergangene Termine (älter als 6 Monate)": "बीते इवेंट (6 महीने से पुराने)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "सभी चुने गए हैं। जो इवेंट रखना चाहते हैं उन पर टैप करें। अगर आपका कैलेंडर किसी खाते से जुड़ा है, तो इवेंट आपके दूसरे डिवाइस से भी हट जाएँगे।",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s इवेंट जाँचे गए। आने वाले इवेंट और जारी सीरीज़ बने रहते हैं।",
- "Vergangene Termine (älter als 1 Jahr)": "बीते इवेंट (1 साल से पुराने)"
+ "Vergangene Termine (älter als 1 Jahr)": "बीते इवेंट (1 साल से पुराने)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s इवेंट जाँचे गए। आने वाले इवेंट बने रहते हैं।",
+ "Serie: nur die vergangenen Termine": "सीरीज़: केवल बीते इवेंट",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "जिन सीरीज़ में दूसरों ने आपको बुलाया है, उन्हें केवल आयोजक बदल सकता है।"
 }

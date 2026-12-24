@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Événements passés (plus d'un mois)",
  "Vergangene Termine (älter als 6 Monate)": "Événements passés (plus de 6 mois)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Tous sont sélectionnés. Touchez les événements que vous voulez garder. Si votre agenda est lié à un compte, les événements disparaîtront aussi de vos autres appareils.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s événements vérifiés. Les événements futurs et les séries en cours sont conservés.",
- "Vergangene Termine (älter als 1 Jahr)": "Événements passés (plus d'un an)"
+ "Vergangene Termine (älter als 1 Jahr)": "Événements passés (plus d'un an)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s événements vérifiés. Les événements futurs sont conservés.",
+ "Serie: nur die vergangenen Termine": "Série : uniquement les événements passés",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Les séries auxquelles d'autres vous ont invité ne peuvent être modifiées que par l'organisateur."
 }

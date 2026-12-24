@@ -5,6 +5,7 @@ import android.app.usage.StorageStatsManager
 import android.app.usage.UsageStatsManager
 import android.content.ContentProviderOperation
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -15,75 +16,105 @@ import android.os.Process
 import android.os.storage.StorageManager
 import android.provider.CalendarContract
 import android.provider.CalendarContract.Events
+import android.provider.CalendarContract.Instances
 import android.provider.CallLog
 import android.provider.DocumentsContract
 import android.provider.Telephony
 import java.io.File
 import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 import java.util.TimeZone
 
 /**
- * Kalender: vergangene und doppelte Termine. Zukünftige Termine, laufende Serien und schreibgeschützte Kalender
- * (Feiertage) bleiben unberührt. Eine Serie gilt als vergangen, wenn auch ihr letzter Termin vorbei ist.
+ * Kalender: vergangene und doppelte Termine. Zukünftige Termine und schreibgeschützte Kalender (Feiertage) bleiben unberührt.
+ * Läuft eine Serie noch, wird ihr Anfang auf den nächsten Termin verschoben: Alles davor ist weg, alles danach bleibt.
  */
 object CalendarCleaner {
-    class Result(val groups: List<Group>, val total: Int)
+    /** [invited] = Serien, die nur der Einladende ändern darf. */
+    class Result(val groups: List<Group>, val total: Int, val invited: Int)
+
+    private class Row(val e: Entry, val id: Long, val start: Long, val over: Long, val allDay: Boolean, val series: Boolean, val fixed: Boolean, val original: Long, val originalTime: Long)
+    private class Instance(val begin: Long, val end: Long)
+
+    private const val DAY = 86400_000L
+
+    /** Ganztägige Termine stehen in UTC, gelten aber für den Tag in der Zeitzone des Handys. */
+    private fun wall(t: Long, allDay: Boolean) = if (allDay) t + TimeZone.getDefault().getOffset(t) else t
 
     fun scan(ctx: Context): Result? {
         val cols = arrayOf(
             Events._ID, Events.TITLE, Events.DTSTART, Events.DTEND, Events.ALL_DAY, Events.RRULE, Events.RDATE,
             Events.ORIGINAL_ID, Events.CALENDAR_ID, Events.EVENT_LOCATION, Events.DESCRIPTION, Events.CALENDAR_DISPLAY_NAME, Events.LAST_DATE,
+            Events.ORIGINAL_INSTANCE_TIME, Events.STATUS, Events.ORGANIZER, Events.OWNER_ACCOUNT, Events.GUESTS_CAN_MODIFY,
         )
         val now = System.currentTimeMillis()
-        val day = 86400_000L
         val seen = HashMap<String, Entry>()
         val dups = ArrayList<Entry>()
-        val past = ArrayList<Pair<Entry, Long>>()
-        val alive = HashSet<Long>()
-        var total = 0
+        val rows = ArrayList<Row>()
         val cursor = ctx.contentResolver.query(
             Events.CONTENT_URI, cols, "${Events.DELETED}=0 AND ${Events.CALENDAR_ACCESS_LEVEL}>=${Events.CAL_ACCESS_CONTRIBUTOR}",
             null, "${Events.DTSTART} ASC, ${Events._ID} ASC",
         ) ?: return null
         cursor.use { c ->
             while (c.moveToNext()) {
-                total++
-                if (!c.isNull(7)) { // einzelner verschobener Termin einer Serie: liegt er in der Zukunft, bleibt die ganze Serie
-                    if (maxOf(c.getLong(2), c.getLong(3)) >= now - day) alive.add(c.getLong(7))
-                    continue
-                }
+                if (!c.isNull(7) && c.getInt(14) == Events.STATUS_CANCELED) continue // schon gelöschter Einzeltermin einer Serie
                 val series = !c.getString(5).isNullOrEmpty() || !c.getString(6).isNullOrEmpty()
                 val title = c.getString(1)?.trim().orEmpty()
                 val start = c.getLong(2)
-                val end = if (c.isNull(3)) start else c.getLong(3)
                 val allDay = c.getInt(4) == 1
+                var end = if (c.isNull(3)) start else c.getLong(3)
+                if (allDay) end = maxOf(end, start + DAY)
                 val last = if (c.isNull(12)) 0L else c.getLong(12)
-                if (series && last <= 0) continue // endlose Serie
-                var over = if (series) maxOf(last, end) else end
-                // Ganztägige Termine stehen in UTC und enden erst um Mitternacht in der Zeitzone des Handys
-                if (allDay) over = maxOf(over, start + day).let { it - TimeZone.getDefault().getOffset(it) }
+                val over = if (!series) end else if (last <= 0) Long.MAX_VALUE else maxOf(last, end)
                 val fmt = if (allDay) DateFormat.getDateInstance(DateFormat.MEDIUM).apply { timeZone = TimeZone.getTimeZone("UTC") }
                 else DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
                 val uri = ContentUris.withAppendedId(Events.CONTENT_URI, c.getLong(0))
                 val info = fmt.format(Date(start)) + " · " + c.getString(11).orEmpty()
-                val key = listOf(c.getLong(8), title.lowercase(), start, end, allDay, c.getString(9).orEmpty().trim(), c.getString(10).orEmpty().trim()).joinToString("\u0001")
                 val name = title.ifEmpty { tr("Ohne Titel") }
-                if (over < now) past.add(Entry(name, 0, start, Kind.EVENT, uri, info = info) to over)
-                if (series) continue
+                val from = c.getString(15).orEmpty()
+                val own = c.getString(16).orEmpty()
+                val invited = '@' in from && '@' in own && !from.equals(own, true) && c.getInt(17) == 0
+                rows += Row(
+                    Entry(name, 0, start, Kind.EVENT, uri, info = info), c.getLong(0), start, over, allDay, series, invited,
+                    if (c.isNull(7)) 0 else c.getLong(7), c.getLong(13),
+                )
+                if (series || !c.isNull(7)) continue
+                val key = listOf(c.getLong(8), title.lowercase(), start, end, allDay, c.getString(9).orEmpty().trim(), c.getString(10).orEmpty().trim()).joinToString("\u0001")
                 val original = seen[key]
-                val e = Entry(name, 0, start, Kind.EVENT, uri, info = info, keep = original)
-                if (original != null) dups.add(e) else seen[key] = e
+                if (original != null) dups.add(Entry(name, 0, start, Kind.EVENT, uri, info = info, keep = original)) else seen[key] = rows.last().e
             }
         }
-        past.removeAll { ContentUris.parseId(it.first.uri!!) in alive }
-        past.reverse() // neueste zuerst
+        val starts = rows.filter { it.series }.associate { it.id to it.start }
+        // Ein Einzeltermin wurde in die Zukunft verschoben: Dann darf die sonst beendete Serie nicht ganz verschwinden
+        val alive = rows.filter { it.original != 0L && it.over >= wall(now, it.allDay) }.mapTo(HashSet()) { it.original }
+        val invited = HashSet<Long>()
+
         // Jede Gruppe bekommt eigene Einträge, damit die Auswahl in einer Gruppe die anderen nicht verändert
-        fun older(title: String, days: Int) = Group(
-            Icons.old, title,
-            tr("Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten."),
-            past.filter { it.second < now - days * day }.map { (e, _) -> Entry(e.name, 0, e.date, e.kind, e.uri, info = e.info) }, selectOnOpen = true,
-        )
+        fun older(title: String, days: Int): Group {
+            val cut = now - days * DAY
+            val running = rows.filter { it.series && it.start < wall(cut, it.allDay) && it.over >= wall(cut, it.allDay) }
+            val next = if (running.isEmpty()) emptyMap() else nextInstances(ctx, cut, running)
+            val list = rows.mapNotNull { r ->
+                val limit = wall(cut, r.allDay)
+                val whole = Entry(r.e.name, 0, r.start, Kind.EVENT, r.e.uri, info = r.e.info)
+                when {
+                    // Geänderter Einzeltermin: Solange die Serie noch bis dahin zurückreicht, wird er mit ihr zusammen entfernt
+                    r.original != 0L -> whole.takeIf { r.over < limit && r.originalTime < (starts[r.original] ?: Long.MAX_VALUE) }
+                    !r.series -> whole.takeIf { r.over < limit }
+                    r.over < limit -> whole.takeIf { r.id !in alive }
+                    (next[r.id] ?: 0L) <= r.start -> null
+                    r.fixed -> { invited += r.id; null }
+                    else -> Entry(r.e.name, 0, r.start, Kind.EVENT, r.e.uri, info = tr("Serie: nur die vergangenen Termine") + " · " + r.e.info, trim = cut)
+                }
+            }
+            return Group(
+                Icons.old, title,
+                tr("Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten."),
+                list.reversed(), selectOnOpen = true, // neueste zuerst
+            )
+        }
         return Result(
             listOf(
                 older(tr("Alle vergangenen Termine"), 0),
@@ -91,8 +122,81 @@ object CalendarCleaner {
                 older(tr("Vergangene Termine (älter als 6 Monate)"), 182),
                 older(tr("Vergangene Termine (älter als 1 Jahr)"), 365),
                 Group(Icons.copies, tr("Doppelte Termine"), tr("Das älteste Exemplar bleibt erhalten."), dups, safe = true),
-            ).filter { it.entries.isNotEmpty() }, total,
+            ).filter { it.entries.isNotEmpty() }, rows.size, invited.size,
         )
+    }
+
+    /** Beginn des ersten Termins jeder Serie, der bei [cut] noch nicht vorbei ist. Android rechnet die Wiederholungen selbst aus. */
+    private fun nextInstances(ctx: Context, cut: Long, series: List<Row>): Map<Long, Long> {
+        val allDay = series.associate { it.id to it.allDay }
+        val next = HashMap<Long, Long>()
+        for (days in listOf(400, 3000)) { // seltene Termine, zum Beispiel alle zwei Jahre, brauchen einen längeren Blick
+            query(ctx, cut - DAY, cut + days * DAY, null) { id, x ->
+                val a = allDay[id]
+                if (a != null && x.end > wall(cut, a) && id !in next) next[id] = x.begin
+            }
+            if (next.size == series.size) break
+        }
+        return next
+    }
+
+    private fun query(ctx: Context, from: Long, to: Long, event: Long?, found: (Long, Instance) -> Unit) {
+        val uri = Instances.CONTENT_URI.buildUpon().apply { ContentUris.appendId(this, from); ContentUris.appendId(this, to) }.build()
+        ctx.contentResolver.query(uri, arrayOf(Instances.EVENT_ID, Instances.BEGIN, Instances.END), event?.let { "${Instances.EVENT_ID}=$it" }, null, "${Instances.BEGIN} ASC")
+            ?.use { c -> while (c.moveToNext()) found(c.getLong(0), Instance(c.getLong(1), c.getLong(2))) }
+    }
+
+    /**
+     * Entfernt alle Termine einer laufenden Serie, die bei [cut] vorbei waren. Danach wird nachgerechnet:
+     * Stimmen die späteren Termine nicht mehr genau mit vorher überein, kommt der alte Stand zurück.
+     */
+    fun trim(ctx: Context, uri: Uri, cut: Long): Boolean {
+        val cr = ctx.contentResolver
+        val id = ContentUris.parseId(uri)
+        val cols = arrayOf(Events.DTSTART, Events.DURATION, Events.RRULE, Events.RDATE, Events.EVENT_TIMEZONE, Events.ALL_DAY, Events.LAST_DATE, Events.DTEND)
+        val old = ContentValues()
+        var rule = ""
+        var last = 0L
+        var allDay = false
+        cr.query(uri, cols, null, null, null)?.use { c ->
+            if (!c.moveToFirst() || !c.getString(3).isNullOrEmpty()) return false
+            rule = c.getString(2) ?: return false
+            allDay = c.getInt(5) == 1
+            last = if (c.isNull(6)) 0 else c.getLong(6)
+            old.put(Events.DTSTART, c.getLong(0))
+            old.put(Events.DURATION, c.getString(1) ?: "P${(c.getLong(7) - c.getLong(0)).coerceAtLeast(0) / 1000}S")
+            old.put(Events.RRULE, rule)
+            old.put(Events.EVENT_TIMEZONE, c.getString(4))
+            old.put(Events.ALL_DAY, c.getInt(5))
+            old.putNull(Events.DTEND)
+        } ?: return false
+        val limit = wall(cut, allDay)
+        fun instances(days: Int) = ArrayList<Instance>().also { l -> query(ctx, cut - DAY, cut + days * DAY, id) { _, x -> l += x } }
+        val days = if (instances(400).any { it.end > limit }) 1200 else 3000
+        val before = instances(days).filter { it.end > limit }
+        val first = before.firstOrNull() ?: return false
+        if (first.begin <= old.getAsLong(Events.DTSTART)) return false
+        val new = ContentValues(old).apply { put(Events.DTSTART, first.begin) }
+        if (rule.contains("COUNT=", true)) { // „10 Mal“ würde vom neuen Anfang neu gezählt, deshalb steht dort jetzt das Enddatum
+            if (last <= 0 || '\n' in rule) return false
+            val until = SimpleDateFormat(if (allDay) "yyyyMMdd" else "yyyyMMdd'T'HHmmss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+                .format(Date(maxOf(first.begin, last - (first.end - first.begin))))
+            new.put(Events.RRULE, rule.replace(Regex("COUNT=\\d+", RegexOption.IGNORE_CASE), "UNTIL=$until"))
+        }
+        if (cr.update(uri, new, null, null) == 0) return false
+        val after = instances(days)
+        val wanted = before.map { it.begin to it.end }
+        if (after.filter { it.end > limit }.map { it.begin to it.end } != wanted || after.any { it.end <= limit }) {
+            cr.update(uri, old, null, null)
+            return false
+        }
+        // Verschobene oder geänderte Einzeltermine der Serie, die ebenfalls vorbei sind
+        cr.query(Events.CONTENT_URI, arrayOf(Events._ID, Events.DTSTART, Events.DTEND, Events.STATUS), "${Events.ORIGINAL_ID}=$id AND ${Events.DELETED}=0 AND ${Events.ORIGINAL_INSTANCE_TIME}<${first.begin}", null, null)?.use { c ->
+            while (c.moveToNext()) {
+                if (c.getInt(3) != Events.STATUS_CANCELED && maxOf(c.getLong(1), c.getLong(2)) <= limit) cr.delete(ContentUris.withAppendedId(Events.CONTENT_URI, c.getLong(0)), null, null)
+            }
+        }
+        return true
     }
 }
 
@@ -117,7 +221,12 @@ object Deleter {
         val done = ArrayList<Entry>()
         val (rows, others) = items.partition { it.kind == Kind.CALL || it.kind == Kind.SMS }
         val (events, items) = others.partition { it.kind == Kind.EVENT }
-        deleteEvents(ctx, events, job, done)
+        val (series, single) = events.partition { it.trim > 0 }
+        deleteEvents(ctx, single, job, done)
+        series.forEachIndexed { i, e ->
+            if (try { CalendarCleaner.trim(ctx, e.uri!!, e.trim) } catch (_: Exception) { false }) done.add(e)
+            job.progress("${(i + 1) * 100 / series.size} %")
+        }
         rows.groupBy { it.kind }.forEach { (kind, list) ->
             deleteRows(ctx, if (kind == Kind.CALL) CallLog.Calls.CONTENT_URI else Telephony.Sms.CONTENT_URI, list, job, done)
         }

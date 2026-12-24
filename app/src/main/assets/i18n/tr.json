@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Geçmiş etkinlikler (1 aydan eski)",
  "Vergangene Termine (älter als 6 Monate)": "Geçmiş etkinlikler (6 aydan eski)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Hepsi seçili. Saklamak istediğin etkinliklere dokun. Takvimin bir hesaba bağlıysa etkinlikler diğer cihazlarından da silinir.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s etkinlik kontrol edildi. Gelecekteki etkinlikler ve devam eden seriler korunur.",
- "Vergangene Termine (älter als 1 Jahr)": "Geçmiş etkinlikler (1 yıldan eski)"
+ "Vergangene Termine (älter als 1 Jahr)": "Geçmiş etkinlikler (1 yıldan eski)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s etkinlik kontrol edildi. Gelecekteki etkinlikler korunur.",
+ "Serie: nur die vergangenen Termine": "Seri: yalnızca geçmiş etkinlikler",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Başkalarının seni davet ettiği serileri yalnızca düzenleyen değiştirebilir."
 }

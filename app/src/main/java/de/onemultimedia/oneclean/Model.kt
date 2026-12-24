@@ -14,6 +14,8 @@ class Entry(
     val path: String? = null,
     val info: String = "",
     val keep: Entry? = null,
+    /** Laufende Terminserie: nur Termine entfernen, die zu diesem Zeitpunkt vorbei waren. */
+    val trim: Long = 0,
 ) {
     var selected = false
 

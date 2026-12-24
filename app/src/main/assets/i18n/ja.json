@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "過去の予定（1か月以上前）",
  "Vergangene Termine (älter als 6 Monate)": "過去の予定（6か月以上前）",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "すべて選択されています。残したい予定をタップしてください。カレンダーがアカウントと連携している場合、他の端末からも予定が消えます。",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s 件の予定を確認しました。今後の予定と継続中の繰り返しは残ります。",
- "Vergangene Termine (älter als 1 Jahr)": "過去の予定（1年以上前）"
+ "Vergangene Termine (älter als 1 Jahr)": "過去の予定（1年以上前）",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s 件の予定を確認しました。今後の予定は残ります。",
+ "Serie: nur die vergangenen Termine": "繰り返し：過去の予定のみ",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "他の人から招待された繰り返しの予定は、主催者だけが変更できます。"
 }

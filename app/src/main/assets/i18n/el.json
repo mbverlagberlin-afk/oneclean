@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Περασμένα συμβάντα (άνω του 1 μήνα)",
  "Vergangene Termine (älter als 6 Monate)": "Περασμένα συμβάντα (άνω των 6 μηνών)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Είναι όλα επιλεγμένα. Πατήστε τα συμβάντα που θέλετε να κρατήσετε. Αν το ημερολόγιο είναι συνδεδεμένο με λογαριασμό, τα συμβάντα θα εξαφανιστούν και από τις άλλες συσκευές σας.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Ελέγχθηκαν %1$s συμβάντα. Τα μελλοντικά συμβάντα και οι τρέχουσες σειρές διατηρούνται.",
- "Vergangene Termine (älter als 1 Jahr)": "Περασμένα συμβάντα (άνω του 1 έτους)"
+ "Vergangene Termine (älter als 1 Jahr)": "Περασμένα συμβάντα (άνω του 1 έτους)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Ελέγχθηκαν %1$s συμβάντα. Τα μελλοντικά συμβάντα διατηρούνται.",
+ "Serie: nur die vergangenen Termine": "Σειρά: μόνο τα περασμένα συμβάντα",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Τις σειρές στις οποίες σας προσκάλεσαν άλλοι μπορεί να τις αλλάξει μόνο ο διοργανωτής."
 }

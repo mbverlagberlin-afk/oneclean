@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Minione wydarzenia (starsze niż 1 miesiąc)",
  "Vergangene Termine (älter als 6 Monate)": "Minione wydarzenia (starsze niż 6 miesięcy)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Wszystkie są zaznaczone. Dotknij wydarzeń, które chcesz zachować. Jeśli kalendarz jest połączony z kontem, wydarzenia znikną też z innych urządzeń.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Sprawdzono wydarzeń: %1$s. Przyszłe wydarzenia i trwające serie zostają zachowane.",
- "Vergangene Termine (älter als 1 Jahr)": "Minione wydarzenia (starsze niż rok)"
+ "Vergangene Termine (älter als 1 Jahr)": "Minione wydarzenia (starsze niż rok)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Sprawdzono wydarzeń: %1$s. Przyszłe wydarzenia zostają zachowane.",
+ "Serie: nur die vergangenen Termine": "Seria: tylko minione wydarzenia",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Serie, na które zaprosili Cię inni, może zmienić tylko organizator."
 }

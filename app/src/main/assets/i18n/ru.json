@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Прошедшие события (старше 1 месяца)",
  "Vergangene Termine (älter als 6 Monate)": "Прошедшие события (старше 6 месяцев)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Выбраны все. Нажмите на события, которые хотите оставить. Если календарь связан с аккаунтом, события исчезнут и на других ваших устройствах.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "Проверено событий: %1$s. Будущие события и текущие серии сохраняются.",
- "Vergangene Termine (älter als 1 Jahr)": "Прошедшие события (старше 1 года)"
+ "Vergangene Termine (älter als 1 Jahr)": "Прошедшие события (старше 1 года)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Проверено событий: %1$s. Будущие события сохраняются.",
+ "Serie: nur die vergangenen Termine": "Серия: только прошедшие события",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Серии, в которые вас пригласили другие, может менять только организатор."
 }

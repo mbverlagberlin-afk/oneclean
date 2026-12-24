@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Evenimente trecute (mai vechi de 1 lună)",
  "Vergangene Termine (älter als 6 Monate)": "Evenimente trecute (mai vechi de 6 luni)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Toate sunt selectate. Atinge evenimentele pe care vrei să le păstrezi. Dacă calendarul este legat de un cont, evenimentele dispar și de pe celelalte dispozitive.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s evenimente verificate. Evenimentele viitoare și seriile în curs se păstrează.",
- "Vergangene Termine (älter als 1 Jahr)": "Evenimente trecute (mai vechi de 1 an)"
+ "Vergangene Termine (älter als 1 Jahr)": "Evenimente trecute (mai vechi de 1 an)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s evenimente verificate. Evenimentele viitoare se păstrează.",
+ "Serie: nur die vergangenen Termine": "Serie: doar evenimentele trecute",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Seriile la care te-au invitat alții pot fi modificate doar de organizator."
 }

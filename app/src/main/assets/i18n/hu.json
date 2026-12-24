@@ -170,6 +170,8 @@
  "Vergangene Termine (älter als 1 Monat)": "Múltbeli események (1 hónapnál régebbiek)",
  "Vergangene Termine (älter als 6 Monate)": "Múltbeli események (6 hónapnál régebbiek)",
  "Alle sind ausgewählt. Tippe Termine an, die du behalten willst. Ist dein Kalender mit einem Konto verbunden, verschwinden die Termine auch auf deinen anderen Geräten.": "Mind ki van jelölve. Koppints azokra, amelyeket meg szeretnél tartani. Ha a naptárad fiókhoz kapcsolódik, az események a többi eszközödről is eltűnnek.",
- "%1$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.": "%1$s esemény ellenőrizve. A jövőbeli események és a futó sorozatok megmaradnak.",
- "Vergangene Termine (älter als 1 Jahr)": "Múltbeli események (1 évnél régebbiek)"
+ "Vergangene Termine (älter als 1 Jahr)": "Múltbeli események (1 évnél régebbiek)",
+ "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s esemény ellenőrizve. A jövőbeli események megmaradnak.",
+ "Serie: nur die vergangenen Termine": "Sorozat: csak a múltbeli események",
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Azokat a sorozatokat, amelyekre mások hívtak meg, csak a szervező módosíthatja."
 }

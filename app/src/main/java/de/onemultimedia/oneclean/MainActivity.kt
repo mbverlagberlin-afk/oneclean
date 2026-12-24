@@ -404,7 +404,9 @@ class MainActivity : Activity() {
 
     private fun deleted(done: List<Entry>, wanted: Int, groups: List<Group>) {
         val keys = done.mapTo(HashSet()) { it.key }
-        for (g in groups) g.entries.removeAll { it.key in keys }
+        // Gekürzte Serien stehen in weiter zurückreichenden Gruppen noch richtig, wenn dort mehr zu löschen ist
+        val cut = done.filter { it.trim > 0 }.associate { it.key to it.trim }
+        for (g in groups) g.entries.removeAll { it.key in keys && (it.key !in cut || (it.trim > 0 && it.trim <= cut.getValue(it.key))) }
         // Leer gewordene Liste schließen, die Übersicht dahinter zeigt den neuen Stand
         if (screens.size > 2 && keys.isNotEmpty()) screens.removeAt(screens.lastIndex)
         render()
@@ -485,7 +487,7 @@ class MainActivity : Activity() {
     private fun openCalendar() = withPermissions(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR), tr("Ohne Kalender-Zugriff kann Blitzputz den Kalender nicht prüfen.")) {
         work(tr("Kalender wird geprüft …"), task = { CalendarCleaner.scan(this)!! }) { r ->
             if (r == null) { render(); toast(tr("Der Kalender konnte nicht gelesen werden. Bitte Berechtigung prüfen.")) }
-            else go { showGroups(tr("Kalender"), r.groups, tr("%1\$s Termine geprüft. Zukünftige Termine und laufende Serien bleiben erhalten.", r.total)) }
+            else go { showGroups(tr("Kalender"), r.groups, tr("%1\$s Termine geprüft. Zukünftige Termine bleiben erhalten.", r.total) + if (r.invited > 0) "\n" + tr("Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.") else "") }
         }
     }
 
