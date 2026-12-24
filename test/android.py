@@ -40,7 +40,13 @@ def nodes():
         sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
         x = subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui.xml"], capture_output=True).stdout.decode("utf-8", "ignore")
         if x.startswith("<?xml"):
-            return [n.attrib for n in ET.fromstring(x).iter("node")]
+            ns = [n.attrib for n in ET.fromstring(x).iter("node")]
+            # Hängt ein Systemdienst des Emulators, liegt dessen Meldung über der App. Meldungen über Blitzputz selbst bleiben ein Fehler.
+            stuck = next((n["text"] for n in ns if "responding" in n["text"]), None)
+            if stuck and "Blitzputz" not in stuck:
+                touch(next(n for n in ns if n["text"] == "Wait"))
+                continue
+            return ns
         time.sleep(1)
     return []
 
@@ -60,9 +66,6 @@ def wait(text, secs=30, exact=False):
         n = find(text, ns, exact)
         if n:
             return n
-        w = find("Wait", ns, True)  # „App reagiert nicht“ eines Systemdienstes auf dem langsamen Emulator
-        if w:
-            touch(w)
         time.sleep(0.7)
     shot("fehler")
     raise AssertionError(f"„{text}“ nicht gefunden. Sichtbar: {[x['text'] for x in ns if x['text']][:40]}")
@@ -132,8 +135,8 @@ def push(local, remote, date=None):
 
 def scan():
     if SDK < 30:
-        for f in sh(f"find {S} -name '*.png'").split("\n"):
-            sh(f"am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://{f.replace(' ', '%20').replace('/sdcard', '/storage/emulated/0', 1)}'")
+        for f in sh(f"find {S}/ -name '*.png'").split("\n"):
+            sh(f"am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://{f.replace(' ', '%20').replace('/sdcard/', '/storage/emulated/0/', 1)}'")
     sh("content call --uri content://media --method scan_volume --arg external_primary")
     time.sleep(3)
 
@@ -162,9 +165,18 @@ def seed():
     sh(f"touch -d 2025-01-01T10:00:00 {S}/Download/leer/tief {S}/Download/voll/leer2; touch -d 2025-01-01T10:00:00 {S}/Download/leer")
     sh(f"dd if=/dev/zero of={S}/Download/abbild.iso bs=1048576 count=101")
     scan()
+    for _ in range(15):
+        if media_known() >= 6:
+            return
+        time.sleep(1)
+    raise AssertionError(f"Mediathek kennt nur {media_known()} Testbilder")
 
 
 # ---------- Tests ----------
+
+def media_known():
+    return sh("content query --uri content://media/external/images/media --projection _data").count(".png")
+
 
 def t_umstieg():
     """OneClean 1.4.0 lässt sich mit der echten neuen APK aktualisieren (gleicher Paketname, Schlüssel, höhere Nummer)."""
@@ -361,6 +373,7 @@ def t_update():
             touch(n)
         time.sleep(1)
     assert version() == "1.9.1", version()
+    time.sleep(6)  # Android beendet die alte App erst kurz nach der Installation
     start()
     wait(T("Kostenlos und ohne Werbung"))
     assert not find(T("Update %1$s ist da", "1.9.1"), nodes()), "Update wird nach der Installation weiter angeboten"
