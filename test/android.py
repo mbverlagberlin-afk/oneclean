@@ -184,6 +184,7 @@ def t_umstieg():
     start()
     time.sleep(2)
     adb("install", "-r", REAL, check=True)
+    time.sleep(8)  # Android 10 beendet die ersetzte App verzögert und bricht dabei einen sofortigen Neustart ab
     start()
     wait(T("OneClean heißt jetzt Blitzputz"))
     shot("00-umstieg")
