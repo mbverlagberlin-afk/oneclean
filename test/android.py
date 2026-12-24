@@ -335,9 +335,18 @@ def t_sms():
     """Alte Codes löschen. Blitzputz wird dafür kurz SMS-App, speichert neue SMS und gibt die Rolle wieder ab."""
     sh("cmd appops set com.android.shell WRITE_SMS allow")
     now = int(time.time() * 1000)
-    halter = lambda: sh("settings get secure sms_default_application") if SDK < 29 else sh("cmd role get-role-holders android.app.role.SMS")
+    def halter():
+        if SDK < 29:
+            return sh("settings get secure sms_default_application")
+        if SDK > 29:
+            return sh("cmd role get-role-holders android.app.role.SMS")
+        # Android 10 kennt den Befehl noch nicht, dort steht die SMS-App nur in der Übersicht aller Rollen
+        teil = sh("dumpsys role").split("android.app.role.SMS", 1)[-1].split("android.app.role.", 1)[0]
+        m = re.search(r"holders[=:\s{\[]+([\w.]+)", teil)
+        assert m, f"SMS-App nicht lesbar: {teil[:300]}"
+        return m.group(1)
     vorher = halter()
-    assert vorher and PKG not in vorher, f"Keine SMS-App: {vorher}"
+    assert re.fullmatch(r"[a-z]\w*(\.\w+)+", vorher) and PKG not in vorher, f"Keine SMS-App: {vorher}"
     for wer, text, tage in (("MeineBank", "Ihr Code lautet 482913", 40), ("4915112345", "Your verification code is 7391", 3), ("MeineBank", "Ihr Code lautet 555111", 0),
                             ("Paketdienst", "Dein Paket kommt morgen", 60), ("4917655555", "Alles Gute zum Geburtstag", 500), ("4917655555", "Treffen um 1830 am Bahnhof", 10)):
         sh(f"su 2000 content insert --uri content://sms/inbox --bind address:s:{wer} --bind body:s:'{text}' --bind date:l:{now - tage * 86400000} --bind read:i:1 --bind type:i:1")
@@ -385,6 +394,7 @@ def t_sms():
             break
         time.sleep(1)
     assert texte().count("Neu waehrend") == 1, f"Neue SMS nicht gespeichert: {texte()}"
+    assert halter() == PKG, f"Blitzputz ist nicht SMS-App: {halter()}"
     tap("OK", exact=True)
     wait(T("SMS-App zurückstellen"))
     shot("26-zurueckstellen")
