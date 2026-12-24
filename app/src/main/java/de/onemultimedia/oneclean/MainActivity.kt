@@ -501,7 +501,7 @@ class MainActivity : Activity() {
         val old = SmsCleaner.previous(this)?.takeIf(::installed)
         AlertDialog.Builder(this).setTitle(tr("SMS-App zurückstellen")).setCancelable(false)
             .setMessage(tr("Blitzputz ist noch als SMS-App eingestellt. Stelle jetzt deine bisherige SMS-App wieder ein, sonst meldet dein Handy neue SMS nicht.") +
-                if (old != null && Build.VERSION.SDK_INT >= 29) "\n\n" + tr("Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1$s“ aus.", appName(old)) else "")
+                if (old != null && Build.VERSION.SDK_INT >= 29) "\n\n" + tr("Tippe im nächsten Fenster auf „SMS-App“ und wähle „%1\$s“ aus.", appName(old)) else "")
             .setPositiveButton(tr("Weiter")) { _, _ ->
                 if (Build.VERSION.SDK_INT >= 29) { openDefaultApps(); return@setPositiveButton }
                 afterResult = { _, _ -> if (SmsCleaner.isDefault(this)) openDefaultApps() else smsAppRestored() }
