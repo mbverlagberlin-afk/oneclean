@@ -46,6 +46,8 @@ object I18n {
     fun init(ctx: Context) {
         english = load(ctx, "en") ?: emptyMap()
         select(ctx)
+        // Zahlen und Daten passend zur gewählten Sprache („4,3 GB“)
+        Locale.setDefault(if (choice(ctx) == "auto") ctx.resources.configuration.locales[0] else locale)
         if (map.isEmpty()) english = emptyMap() // Deutsch: der Schlüssel ist schon der Text
     }
 

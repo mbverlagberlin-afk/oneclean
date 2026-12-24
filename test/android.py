@@ -48,7 +48,7 @@ def nodes():
 def find(text, ns, exact=False):
     for n in ns:
         for v in (n["text"], n["content-desc"]):
-            if v and ((v == text) if exact else (text.lower() in v.lower())):
+            if v and ((v.lower() == text.lower()) if exact else (text.lower() in v.lower())):
                 return n
 
 
@@ -131,6 +131,9 @@ def push(local, remote, date=None):
 
 
 def scan():
+    if SDK < 30:
+        for f in sh(f"find {S} -name '*.png'").split("\n"):
+            sh(f"am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://{f.replace(' ', '%20').replace('/sdcard', '/storage/emulated/0', 1)}'")
     sh("content call --uri content://media --method scan_volume --arg external_primary")
     time.sleep(3)
 

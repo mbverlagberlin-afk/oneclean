@@ -156,7 +156,7 @@ class MainActivity : Activity() {
         head.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
         add(head, 0)
 
-        update?.let { u -> add(ui.row("⬆", tr("Update %1\$s ist da", u.version), tr("Antippen, um es zu installieren.")) { startUpdate(u) }, 12) }
+        update?.let { u -> add(ui.row("🔄", tr("Update %1\$s ist da", u.version), tr("Antippen, um es zu installieren.")) { startUpdate(u) }, 12) }
 
         add(ui.button(tr("Jetzt prüfen"), size = 20f) { startQuick() }, 16)
         text(tr("Ein Klick: Blitzputz sucht Müll auf deinem Handy und zeigt, wie viel Platz du gewinnst. Gelöscht wird erst nach deiner Bestätigung."), 13.5f)
@@ -192,7 +192,7 @@ class MainActivity : Activity() {
 
         section(tr("Einstellungen"))
         if (Updater.ENABLED) {
-            feature("⬆", tr("Nach Updates suchen"), tr("Version %1\$s", version())) { searchUpdate(manual = true) }
+            feature("🔄", tr("Nach Updates suchen"), tr("Version %1\$s", version())) { searchUpdate(manual = true) }
             val auto = prefs.getBoolean("auto_update", true)
             feature("🔔", tr("Beim Start nach Updates suchen"), if (auto) tr("Eingeschaltet") else tr("Ausgeschaltet")) {
                 prefs.edit().putBoolean("auto_update", !auto).apply(); keepScroll { render() }
@@ -268,7 +268,7 @@ class MainActivity : Activity() {
 
     private fun groupRow(g: Group, all: List<Group>) {
         val sel = g.selected.size
-        val sub = tr("%1\$s Einträge", g.entries.size) + if (sel > 0) " · " + tr("%1\$s ausgewählt", sel) else ""
+        val sub = (if (g.entries.size == 1) tr("1 Eintrag") else tr("%1\$s Einträge", g.entries.size)) + if (sel > 0) " · " + tr("%1\$s ausgewählt", sel) else ""
         add(ui.row(g.icon, g.title, sub, if (g.size > 0) formatSize(g.size) else null) { go { showEntries(g, all) } }, 10)
     }
 
@@ -336,7 +336,7 @@ class MainActivity : Activity() {
     private fun confirmDelete(items: List<Entry>, groups: List<Group>) {
         val bytes = items.sumOf { it.size }
         AlertDialog.Builder(this)
-            .setTitle(if (bytes > 0) tr("%1\$s Einträge (%2\$s) löschen?", items.size, formatSize(bytes)) else tr("%1\$s löschen", items.size) + "?")
+            .setTitle(if (bytes > 0 && items.size == 1) tr("%1\$s löschen (%2\$s)", 1, formatSize(bytes)) + "?" else if (bytes > 0) tr("%1\$s Einträge (%2\$s) löschen?", items.size, formatSize(bytes)) else tr("%1\$s löschen", items.size) + "?")
             .setMessage(tr("Das lässt sich nicht rückgängig machen."))
             .setPositiveButton(tr("Ja, löschen")) { _, _ -> delete(items, groups) }
             .setNegativeButton(tr("Abbrechen"), null)

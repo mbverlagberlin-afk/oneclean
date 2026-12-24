@@ -143,5 +143,6 @@
  "Installationsdateien von Apps, die schon in dieser oder einer neueren Version installiert sind.": "Инсталационни файлове на приложения, които вече са инсталирани в тази или по-нова версия.",
  "Installationsdateien von Apps, die nicht installiert sind.": "Инсталационни файлове на приложения, които не са инсталирани.",
  "Alte Downloads": "Стари изтегляния",
- "Dateien im Download-Ordner, die älter als 90 Tage sind.": "Файлове в папката с изтегляния, по-стари от 90 дни."
+ "Dateien im Download-Ordner, die älter als 90 Tage sind.": "Файлове в папката с изтегляния, по-стари от 90 дни.",
+ "1 Eintrag": "1 елемент"
 }

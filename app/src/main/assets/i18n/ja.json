@@ -143,5 +143,6 @@
  "Installationsdateien von Apps, die schon in dieser oder einer neueren Version installiert sind.": "同じか新しいバージョンがすでにインストールされているアプリのインストールファイル。",
  "Installationsdateien von Apps, die nicht installiert sind.": "インストールされていないアプリのインストールファイル。",
  "Alte Downloads": "古いダウンロード",
- "Dateien im Download-Ordner, die älter als 90 Tage sind.": "ダウンロードフォルダ内の 90 日以上前のファイル。"
+ "Dateien im Download-Ordner, die älter als 90 Tage sind.": "ダウンロードフォルダ内の 90 日以上前のファイル。",
+ "1 Eintrag": "1 件"
 }
