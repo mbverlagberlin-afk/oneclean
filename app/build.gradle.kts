@@ -1,7 +1,12 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+
+// 2.4.0 ergibt für den Play Store den Versionscode 20400
+fun playCode(v: String) = v.split(".").map { it.toInt() }.let { (a, b, c) -> a * 10000 + b * 100 + c }
 
 android {
     // Paketname und Schlüssel bleiben wie bei OneClean, sonst könnten installierte Apps nicht aktualisiert werden.
@@ -27,9 +32,25 @@ android {
             buildConfigField("String", "UPDATE_API", "\"${testApi ?: "https://api.github.com/repos/mbverlagberlin-afk/oneclean/releases/latest"}\"")
             manifestPlaceholders["cleartext"] = (testApi != null).toString()
         }
+        // Google Play: gleiche App, nur die Updates laufen über Googles Update-Funktion
+        create("play") {
+            dimension = "dist"
+            versionName = rootProject.file("VERSION").readText().trim()
+            versionCode = playCode(versionName!!)
+        }
     }
 
     signingConfigs {
+        create("play") {
+            // Eigener Hochlade-Schlüssel für die Play Console, liegt nie im Repository
+            val p = Properties().apply { rootProject.file("play-key.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
+            if (p.isNotEmpty()) {
+                storeFile = rootProject.file(p.getProperty("storeFile"))
+                storePassword = p.getProperty("storePassword")
+                keyAlias = p.getProperty("keyAlias")
+                keyPassword = p.getProperty("keyPassword")
+            }
+        }
         create("release") {
             storeFile = rootProject.file("release.keystore")
             storePassword = "oneclean-release"
@@ -41,8 +62,11 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
         }
+    }
+    productFlavors {
+        getByName("direct") { signingConfig = signingConfigs.getByName("release") }
+        getByName("play") { signingConfig = signingConfigs.getByName("play").takeIf { it.storeFile != null } }
     }
 
     compileOptions {
@@ -51,3 +75,5 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+dependencies { "playImplementation"("com.google.android.play:app-update:2.1.0") }
