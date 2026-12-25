@@ -1,0 +1,37 @@
+Blitzputz findet, was auf deinem Handy überflüssig ist, und löscht es erst, wenn du zustimmst. Alles passiert auf deinem Gerät. Es gibt keine Werbung, kein Konto und keine Bezahlversion.
+
+FOTOS UND VIDEOS
+• Doppelte Fotos und Videos finden, das älteste Exemplar bleibt erhalten
+• Große und alte Videos und Fotos anzeigen
+• Screenshots und empfangene Bilder aus Messengern durchsehen
+• Papierkorb der Galerie leeren
+
+DATEIEN
+• Alte und doppelte Downloads
+• Temporäre Dateien, leere Ordner und alte Installationsdateien
+• Große Dateien über 100 MB
+
+SMS UND ANRUFE
+• Alte Bestätigungscodes und Nachrichten von Firmen löschen
+• SMS löschen, die älter als ein Jahr sind
+• Verpasste, abgelehnte und alte Anrufe aus der Liste entfernen
+
+KALENDER UND APPS
+• Doppelte Termine finden
+• Vergangene Termine auf einmal löschen, zukünftige bleiben stehen
+• Apps anzeigen, die du lange nicht geöffnet hast
+• Zwischenspeicher der Apps leeren (ab Android 11)
+
+WIDGETS
+• Speicher groß und klein mit Knopf zum Reinigen
+• Schnellzugriff auf Fotos, SMS, Anrufe und Kalender
+
+DU BEHÄLTST DIE KONTROLLE
+• Jede Datei lässt sich einzeln an- und abwählen
+• Vor dem Löschen fragt die App nach. Für den Knopf im Widget stimmst du beim ersten Mal zu, danach löscht er sofort
+• Gelöschtes lässt sich nicht wiederherstellen, schau die Auswahl deshalb kurz durch
+
+WARUM DIE APP ZUGRIFFE BRAUCHT
+Blitzputz fragt nur nach dem Zugriff, den der gewählte Bereich braucht. Für „SMS aufräumen“ muss Blitzputz kurz deine SMS-App sein, denn Android erlaubt das Löschen nur ihr. Danach stellst du deine gewohnte SMS-App wieder ein. Kein Zugriff wird genutzt, um Daten zu übertragen: Die Fassung aus Google Play hat keine Internet-Berechtigung.
+
+Eine App von OneBerlinMedia aus Berlin.

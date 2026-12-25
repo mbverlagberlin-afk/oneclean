@@ -38,6 +38,8 @@ jobs:
           gradle :app:assembleDirectRelease -PappVersionName=${{ steps.ver.outputs.name }} -PappVersionCode=$(( ${{ github.run_number }} + 100 ))
           mkdir -p dist testapk
           cp app/build/outputs/apk/direct/release/app-direct-release.apk dist/Blitzputz.apk
+      - name: Fassung für Google Play bauen
+        run: gradle -q :app:bundlePlayRelease
       - name: Zwei Testversionen mit eigener Update-Adresse bauen
         run: |
           for N in 0 1; do
