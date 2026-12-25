@@ -180,7 +180,11 @@
  "Speicher klein": "Pamięć, mały",
  "Schnellzugriff": "Skróty",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Przytrzymaj puste miejsce na ekranie głównym, dotknij „Widżety” i znajdź Blitzputz.",
- "Prüfen": "Sprawdź",
  "%1$s frei": "%1$s wolne",
- "Fotos": "Zdjęcia"
+ "Fotos": "Zdjęcia",
+ "Jetzt reinigen": "Wyczyść teraz",
+ "Reinigen": "Wyczyść",
+ "Reinigen mit einem Tipp": "Czyszczenie jednym dotknięciem",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Od teraz dotknięcie widżetu od razu i bez pytania usuwa: zduplikowane zdjęcia, filmy i pliki (oryginał zostaje), pozostałości, pliki instalacyjne już zainstalowanych aplikacji, puste foldery i kosz galerii. Usuniętych elementów nie można przywrócić.",
+ "Einverstanden": "Zgadzam się"
 }

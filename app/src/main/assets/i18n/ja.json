@@ -180,7 +180,11 @@
  "Speicher klein": "ストレージ（小）",
  "Schnellzugriff": "ショートカット",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "ホーム画面の空いている場所を長押しし、「ウィジェット」をタップして Blitzputz を探してください。",
- "Prüfen": "チェック",
  "%1$s frei": "空き %1$s",
- "Fotos": "写真"
+ "Fotos": "写真",
+ "Jetzt reinigen": "今すぐ掃除",
+ "Reinigen": "掃除",
+ "Reinigen mit einem Tipp": "ワンタップで掃除",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "今後ウィジェットをタップすると、確認なしですぐに削除します：重複した写真・動画・ファイル（元のファイルは残ります）、残りかす、インストール済みアプリのインストールファイル、空のフォルダ、ギャラリーのゴミ箱。削除したものは元に戻せません。",
+ "Einverstanden": "同意する"
 }

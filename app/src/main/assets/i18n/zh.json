@@ -180,7 +180,11 @@
  "Speicher klein": "存储空间（小）",
  "Schnellzugriff": "快捷方式",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "长按主屏幕空白处，点按“小组件”，然后找到 Blitzputz。",
- "Prüfen": "检查",
  "%1$s frei": "可用 %1$s",
- "Fotos": "照片"
+ "Fotos": "照片",
+ "Jetzt reinigen": "立即清理",
+ "Reinigen": "清理",
+ "Reinigen mit einem Tipp": "一键清理",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "从现在起，点按小组件会立即删除以下内容且不再询问：重复的照片、视频和文件（保留原件）、残留文件、已安装应用的安装包、空文件夹以及相册回收站。删除后无法恢复。",
+ "Einverstanden": "同意"
 }

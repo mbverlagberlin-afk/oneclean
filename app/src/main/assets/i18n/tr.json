@@ -180,7 +180,11 @@
  "Speicher klein": "Depolama, küçük",
  "Schnellzugriff": "Kısayollar",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Ana ekranında boş bir yere basılı tut, \"Widget'lar\"a dokun ve Blitzputz'u bul.",
- "Prüfen": "Kontrol et",
  "%1$s frei": "%1$s boş",
- "Fotos": "Fotoğraflar"
+ "Fotos": "Fotoğraflar",
+ "Jetzt reinigen": "Şimdi temizle",
+ "Reinigen": "Temizle",
+ "Reinigen mit einem Tipp": "Tek dokunuşla temizlik",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Bundan sonra widget'a dokunmak şunları hemen ve sormadan siler: yinelenen fotoğraf, video ve dosyalar (orijinal kalır), kalıntılar, zaten yüklü uygulamaların kurulum dosyaları, boş klasörler ve galerinin çöp kutusu. Silinenler geri getirilemez.",
+ "Einverstanden": "Kabul ediyorum"
 }

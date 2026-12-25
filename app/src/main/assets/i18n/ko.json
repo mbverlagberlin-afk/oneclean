@@ -180,7 +180,11 @@
  "Speicher klein": "저장공간, 작게",
  "Schnellzugriff": "바로가기",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "홈 화면의 빈 곳을 길게 누르고 '위젯'을 탭한 다음 Blitzputz를 찾으세요.",
- "Prüfen": "점검",
  "%1$s frei": "%1$s 사용 가능",
- "Fotos": "사진"
+ "Fotos": "사진",
+ "Jetzt reinigen": "지금 정리",
+ "Reinigen": "정리",
+ "Reinigen mit einem Tipp": "한 번 탭으로 정리",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "이제 위젯을 탭하면 묻지 않고 바로 삭제합니다: 중복된 사진, 동영상, 파일(원본은 유지), 잔여 파일, 이미 설치된 앱의 설치 파일, 빈 폴더, 갤러리 휴지통. 삭제한 항목은 복구할 수 없습니다.",
+ "Einverstanden": "동의"
 }

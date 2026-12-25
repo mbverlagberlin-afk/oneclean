@@ -3,9 +3,9 @@
     <string name="widget_small">저장공간, 작게</string>
     <string name="widget_quick">바로가기</string>
     <string name="widget_hint">Blitzputz를 홈 화면에 바로 배치하세요.</string>
-    <string name="widget_check">점검</string>
+    <string name="widget_check">정리</string>
     <string name="widget_photos">사진</string>
     <string name="widget_calls">통화</string>
     <string name="widget_calendar">캘린더</string>
-    <string name="widget_now">지금 점검</string>
+    <string name="widget_now">지금 정리</string>
 </resources>

@@ -180,7 +180,11 @@
  "Speicher klein": "التخزين، صغير",
  "Schnellzugriff": "وصول سريع",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "اضغط مطولًا على مكان فارغ في الشاشة الرئيسية، ثم انقر على «الأدوات» وابحث عن Blitzputz.",
- "Prüfen": "فحص",
  "%1$s frei": "%1$s متاحة",
- "Fotos": "الصور"
+ "Fotos": "الصور",
+ "Jetzt reinigen": "نظّف الآن",
+ "Reinigen": "تنظيف",
+ "Reinigen mit einem Tipp": "تنظيف بنقرة واحدة",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "من الآن فصاعدًا، يؤدي النقر على الأداة إلى الحذف فورًا ودون سؤال: الصور ومقاطع الفيديو والملفات المكررة (يبقى الأصل)، والبقايا، وملفات تثبيت التطبيقات المثبتة بالفعل، والمجلدات الفارغة، وسلة محذوفات المعرض. لا يمكن استعادة ما يُحذف.",
+ "Einverstanden": "موافق"
 }

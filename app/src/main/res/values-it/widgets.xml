@@ -3,9 +3,9 @@
     <string name="widget_small">Memoria, piccolo</string>
     <string name="widget_quick">Accesso rapido</string>
     <string name="widget_hint">Metti Blitzputz direttamente sulla schermata Home.</string>
-    <string name="widget_check">Controlla</string>
+    <string name="widget_check">Pulisci</string>
     <string name="widget_photos">Foto</string>
     <string name="widget_calls">Chiamate</string>
     <string name="widget_calendar">Calendario</string>
-    <string name="widget_now">Controlla ora</string>
+    <string name="widget_now">Pulisci ora</string>
 </resources>

@@ -3,9 +3,9 @@
     <string name="widget_small">Speicher klein</string>
     <string name="widget_quick">Schnellzugriff</string>
     <string name="widget_hint">Lege Blitzputz direkt auf deinen Startbildschirm.</string>
-    <string name="widget_check">Prüfen</string>
+    <string name="widget_check">Reinigen</string>
     <string name="widget_photos">Fotos</string>
     <string name="widget_calls">Anrufe</string>
     <string name="widget_calendar">Kalender</string>
-    <string name="widget_now">Jetzt prüfen</string>
+    <string name="widget_now">Jetzt reinigen</string>
 </resources>

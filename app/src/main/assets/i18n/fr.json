@@ -180,7 +180,11 @@
  "Speicher klein": "Stockage, petit",
  "Schnellzugriff": "Raccourcis",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Appuyez longuement sur un espace vide de l'écran d'accueil, touchez « Widgets » et cherchez Blitzputz.",
- "Prüfen": "Vérifier",
  "%1$s frei": "%1$s libres",
- "Fotos": "Photos"
+ "Fotos": "Photos",
+ "Jetzt reinigen": "Nettoyer",
+ "Reinigen": "Nettoyer",
+ "Reinigen mit einem Tipp": "Nettoyage en un geste",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Désormais, toucher le widget supprime aussitôt et sans demander : photos, vidéos et fichiers en double (l'original est conservé), résidus, fichiers d'installation d'applications déjà installées, dossiers vides et corbeille de la galerie. Les éléments supprimés ne peuvent pas être restaurés.",
+ "Einverstanden": "D'accord"
 }

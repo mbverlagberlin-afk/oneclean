@@ -180,7 +180,11 @@
  "Speicher klein": "Storage, small",
  "Schnellzugriff": "Shortcuts",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Touch and hold an empty spot on your home screen, tap “Widgets” and look for Blitzputz.",
- "Prüfen": "Check",
  "%1$s frei": "%1$s free",
- "Fotos": "Photos"
+ "Fotos": "Photos",
+ "Jetzt reinigen": "Clean now",
+ "Reinigen": "Clean",
+ "Reinigen mit einem Tipp": "One-tap cleaning",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "From now on, tapping the widget deletes these right away without asking: duplicate photos, videos and files (the original is kept), leftovers, install files of apps you already have, empty folders and the gallery trash. Deleted items cannot be restored.",
+ "Einverstanden": "I agree"
 }

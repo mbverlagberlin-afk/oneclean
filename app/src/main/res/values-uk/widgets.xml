@@ -3,9 +3,9 @@
     <string name="widget_small">Пам\'ять, малий</string>
     <string name="widget_quick">Швидкий доступ</string>
     <string name="widget_hint">Розмістіть Blitzputz прямо на головному екрані.</string>
-    <string name="widget_check">Перевірити</string>
+    <string name="widget_check">Очистити</string>
     <string name="widget_photos">Фото</string>
     <string name="widget_calls">Дзвінки</string>
     <string name="widget_calendar">Календар</string>
-    <string name="widget_now">Перевірити</string>
+    <string name="widget_now">Очистити</string>
 </resources>

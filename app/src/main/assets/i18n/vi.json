@@ -180,7 +180,11 @@
  "Speicher klein": "Bộ nhớ, nhỏ",
  "Schnellzugriff": "Lối tắt",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Chạm và giữ chỗ trống trên màn hình chính, chạm vào “Tiện ích” rồi tìm Blitzputz.",
- "Prüfen": "Kiểm tra",
  "%1$s frei": "Còn trống %1$s",
- "Fotos": "Ảnh"
+ "Fotos": "Ảnh",
+ "Jetzt reinigen": "Dọn ngay",
+ "Reinigen": "Dọn dẹp",
+ "Reinigen mit einem Tipp": "Dọn dẹp bằng một chạm",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Từ giờ, chạm vào tiện ích sẽ xóa ngay mà không hỏi: ảnh, video và tệp trùng lặp (bản gốc được giữ lại), tệp thừa, tệp cài đặt của ứng dụng đã cài, thư mục trống và thùng rác của thư viện ảnh. Mục đã xóa không thể khôi phục.",
+ "Einverstanden": "Đồng ý"
 }

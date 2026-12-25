@@ -180,7 +180,11 @@
  "Speicher klein": "Tárhely, kicsi",
  "Schnellzugriff": "Gyorselérés",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Tartsd lenyomva a kezdőképernyő egy üres részét, koppints a „Modulok” lehetőségre, és keresd meg a Blitzputzot.",
- "Prüfen": "Ellenőrzés",
  "%1$s frei": "%1$s szabad",
- "Fotos": "Fotók"
+ "Fotos": "Fotók",
+ "Jetzt reinigen": "Tisztítás most",
+ "Reinigen": "Tisztítás",
+ "Reinigen mit einem Tipp": "Tisztítás egy koppintással",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Mostantól a modulra koppintva azonnal, kérdés nélkül törlődnek: a kétszer meglévő fotók, videók és fájlok (az eredeti megmarad), a maradványok, a már telepített appok telepítőfájljai, az üres mappák és a galéria lomtára. A törölt elemek nem állíthatók vissza.",
+ "Einverstanden": "Elfogadom"
 }

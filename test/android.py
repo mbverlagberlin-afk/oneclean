@@ -589,11 +589,33 @@ def t_widgets():
         time.sleep(2)
 
     hinzu(0)
-    knopf = auf_startbildschirm(T("Jetzt prüfen"))
+
+    def muell(n):
+        open(f"{OUT}/w.txt", "w").write(f"Widget {n} " * 5000)
+        push(f"{OUT}/w.txt", f"{S}/Download/widget{n}.pdf", "2025-01-01")
+        push(f"{OUT}/w.txt", f"{S}/Download/widget{n} (1).pdf", "2025-02-01")
+
+    muell(1)
+    sh(f"am force-stop {PKG}")
+    sh(f"am start -W -n {PKG}/.MainActivity --es open clean")  # fremde App ohne Schlüssel darf nichts auslösen
+    time.sleep(4)
+    assert find(T("Kostenlos und ohne Werbung"), nodes()) and not find(T("Einverstanden"), nodes()), "Reinigung von außen auslösbar"
+    knopf = auf_startbildschirm(T("Jetzt reinigen"))
     shot("42-startbildschirm")
     touch(knopf)
-    wait(T("Ergebnis"), 60)
-    shot("43-aus-widget")
+    wait(T("Reinigen mit einem Tipp"))
+    shot("43-erstes-mal")
+    assert exists(f"{S}/Download/widget1 (1).pdf"), "vor der Zustimmung gelöscht"
+    tap(T("Einverstanden"))
+    wait("OK", 60, exact=True)
+    shot("43b-gereinigt")
+    tap("OK", exact=True)
+    assert exists(f"{S}/Download/widget1.pdf") and not exists(f"{S}/Download/widget1 (1).pdf"), "Reinigung aus dem Widget"
+    muell(2)
+    touch(auf_startbildschirm(T("Jetzt reinigen")))  # ab jetzt genügt ein einziger Tipp
+    wait("OK", 60, exact=True)
+    assert exists(f"{S}/Download/widget2.pdf") and not exists(f"{S}/Download/widget2 (1).pdf"), "zweite Reinigung"
+    tap("OK", exact=True)
     hinzu(2)
     kalender = auf_startbildschirm(T("Kalender"))
     shot("44-schnellzugriff")

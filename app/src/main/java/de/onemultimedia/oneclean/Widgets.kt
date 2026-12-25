@@ -11,10 +11,18 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.widget.RemoteViews
+import java.util.UUID
 
-/** Widgets für den Startbildschirm. Sie zeigen nur an und öffnen die App, gelöscht wird nie direkt aus einem Widget. */
+/** Widgets für den Startbildschirm. „Reinigen“ öffnet die App und löscht dort sofort, was sicher weg kann. */
 object Widgets {
     const val OPEN = "open"
+    const val TOKEN = "token"
+
+    /** Zufälliger Schlüssel, den nur die eigenen Widgets kennen. */
+    fun token(ctx: Context): String {
+        val p = ctx.getSharedPreferences("oneclean", Context.MODE_PRIVATE)
+        return p.getString("widget_token", null) ?: UUID.randomUUID().toString().also { p.edit().putString("widget_token", it).commit() }
+    }
 
     val all = listOf(BigWidget::class.java, SmallWidget::class.java, QuickWidget::class.java)
 
@@ -34,22 +42,23 @@ object Widgets {
             val sp = StorageInfo.space()
             setImageViewBitmap(R.id.ring, ring(ctx, sp, 92))
             setTextViewText(R.id.text, tr("%1\$s frei von %2\$s", size(sp.free), size(sp.total)))
-            setTextViewText(R.id.check, tr("Jetzt prüfen"))
-            setOnClickPendingIntent(R.id.check, open(ctx, "check"))
+            setTextViewText(R.id.check, tr("Jetzt reinigen"))
+            setOnClickPendingIntent(R.id.check, open(ctx, "clean"))
             setOnClickPendingIntent(android.R.id.background, open(ctx, "home"))
         }
         SmallWidget::class.java -> RemoteViews(ctx.packageName, R.layout.widget_small).apply {
             val sp = StorageInfo.space()
             setImageViewBitmap(R.id.ring, ring(ctx, sp, 110))
             setTextViewText(R.id.text, tr("%1\$s frei", size(sp.free)))
-            setOnClickPendingIntent(android.R.id.background, open(ctx, "check"))
+            setTextViewText(R.id.check, tr("Reinigen"))
+            setOnClickPendingIntent(android.R.id.background, open(ctx, "clean"))
         }
         else -> RemoteViews(ctx.packageName, R.layout.widget_quick).apply {
-            setTextViewText(R.id.check_text, tr("Prüfen"))
+            setTextViewText(R.id.check_text, tr("Reinigen"))
             setTextViewText(R.id.photos_text, tr("Fotos"))
             setTextViewText(R.id.calls_text, tr("Anrufe"))
             setTextViewText(R.id.calendar_text, tr("Kalender"))
-            for ((id, target) in listOf(R.id.check to "check", R.id.photos to "photos", R.id.sms to "sms", R.id.calls to "calls", R.id.calendar to "calendar"))
+            for ((id, target) in listOf(R.id.check to "clean", R.id.photos to "photos", R.id.sms to "sms", R.id.calls to "calls", R.id.calendar to "calendar"))
                 setOnClickPendingIntent(id, open(ctx, target))
             if (!ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
                 setViewVisibility(R.id.sms, View.GONE)
@@ -70,6 +79,7 @@ object Widgets {
     private fun open(ctx: Context, target: String): PendingIntent = PendingIntent.getActivity(
         ctx, target.hashCode(),
         Intent(ctx, MainActivity::class.java).setAction("de.onemultimedia.oneclean.$target").putExtra(OPEN, target)
+            .apply { if (target == "clean") putExtra(TOKEN, token(ctx)) }
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )

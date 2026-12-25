@@ -180,7 +180,11 @@
  "Speicher klein": "स्टोरेज, छोटा",
  "Schnellzugriff": "शॉर्टकट",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "होम स्क्रीन पर खाली जगह को दबाकर रखें, “विजेट” पर टैप करें और Blitzputz खोजें।",
- "Prüfen": "जाँचें",
  "%1$s frei": "%1$s खाली",
- "Fotos": "फ़ोटो"
+ "Fotos": "फ़ोटो",
+ "Jetzt reinigen": "अभी साफ़ करें",
+ "Reinigen": "साफ़ करें",
+ "Reinigen mit einem Tipp": "एक टैप में सफ़ाई",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "अब से विजेट पर टैप करते ही, बिना पूछे ये हट जाएँगे: डुप्लिकेट फ़ोटो, वीडियो और फ़ाइलें (मूल बनी रहती है), बची-खुची फ़ाइलें, पहले से इंस्टॉल ऐप्स की इंस्टॉल फ़ाइलें, खाली फ़ोल्डर और गैलरी का ट्रैश। हटाई गई चीज़ें वापस नहीं लाई जा सकतीं।",
+ "Einverstanden": "सहमत हूँ"
 }

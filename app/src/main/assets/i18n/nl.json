@@ -180,7 +180,11 @@
  "Speicher klein": "Opslag, klein",
  "Schnellzugriff": "Snelkoppelingen",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Houd een lege plek op je startscherm ingedrukt, tik op 'Widgets' en zoek Blitzputz.",
- "Prüfen": "Controleren",
  "%1$s frei": "%1$s vrij",
- "Fotos": "Foto's"
+ "Fotos": "Foto's",
+ "Jetzt reinigen": "Nu opruimen",
+ "Reinigen": "Opruimen",
+ "Reinigen mit einem Tipp": "Opruimen met één tik",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Vanaf nu verwijdert een tik op de widget meteen en zonder te vragen: dubbele foto's, video's en bestanden (het origineel blijft), restanten, installatiebestanden van al geïnstalleerde apps, lege mappen en de prullenbak van de galerij. Verwijderde items kunnen niet worden hersteld.",
+ "Einverstanden": "Akkoord"
 }

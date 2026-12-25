@@ -180,7 +180,11 @@
  "Speicher klein": "Stocare, mic",
  "Schnellzugriff": "Comenzi rapide",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Ține apăsat un loc liber de pe ecranul de pornire, atinge „Widgeturi” și caută Blitzputz.",
- "Prüfen": "Verifică",
  "%1$s frei": "%1$s liberi",
- "Fotos": "Poze"
+ "Fotos": "Poze",
+ "Jetzt reinigen": "Curăță acum",
+ "Reinigen": "Curăță",
+ "Reinigen mit einem Tipp": "Curățare cu o atingere",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "De acum, atingerea widgetului șterge imediat și fără să întrebe: poze, videoclipuri și fișiere duplicate (originalul rămâne), resturi, fișiere de instalare ale aplicațiilor deja instalate, dosare goale și coșul galeriei. Ce se șterge nu poate fi recuperat.",
+ "Einverstanden": "De acord"
 }

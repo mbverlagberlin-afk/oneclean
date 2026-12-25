@@ -3,9 +3,9 @@
     <string name="widget_small">Storage, small</string>
     <string name="widget_quick">Shortcuts</string>
     <string name="widget_hint">Put Blitzputz right on your home screen.</string>
-    <string name="widget_check">Check</string>
+    <string name="widget_check">Clean</string>
     <string name="widget_photos">Photos</string>
     <string name="widget_calls">Calls</string>
     <string name="widget_calendar">Calendar</string>
-    <string name="widget_now">Check now</string>
+    <string name="widget_now">Clean now</string>
 </resources>

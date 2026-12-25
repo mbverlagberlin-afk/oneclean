@@ -180,7 +180,11 @@
  "Speicher klein": "Pohrana, mali",
  "Schnellzugriff": "Prečaci",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Dodirnite i zadržite prazno mjesto na početnom zaslonu, dodirnite „Widgeti” i potražite Blitzputz.",
- "Prüfen": "Provjeri",
  "%1$s frei": "%1$s slobodno",
- "Fotos": "Fotografije"
+ "Fotos": "Fotografije",
+ "Jetzt reinigen": "Očisti sada",
+ "Reinigen": "Očisti",
+ "Reinigen mit einem Tipp": "Čišćenje jednim dodirom",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Od sada dodir na widget odmah i bez pitanja briše: duple fotografije, videozapise i datoteke (izvornik ostaje), ostatke, instalacijske datoteke već instaliranih aplikacija, prazne mape i smeće galerije. Izbrisano se ne može vratiti.",
+ "Einverstanden": "Slažem se"
 }

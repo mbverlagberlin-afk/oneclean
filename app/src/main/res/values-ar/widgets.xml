@@ -3,9 +3,9 @@
     <string name="widget_small">التخزين، صغير</string>
     <string name="widget_quick">وصول سريع</string>
     <string name="widget_hint">ضع Blitzputz مباشرة على شاشتك الرئيسية.</string>
-    <string name="widget_check">فحص</string>
+    <string name="widget_check">تنظيف</string>
     <string name="widget_photos">الصور</string>
     <string name="widget_calls">المكالمات</string>
     <string name="widget_calendar">التقويم</string>
-    <string name="widget_now">افحص الآن</string>
+    <string name="widget_now">نظّف الآن</string>
 </resources>

@@ -180,7 +180,11 @@
  "Speicher klein": "حافظه، کوچک",
  "Schnellzugriff": "دسترسی سریع",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "یک جای خالی صفحه اصلی را نگه دارید، روی «ابزارک‌ها» بزنید و Blitzputz را پیدا کنید.",
- "Prüfen": "بررسی",
  "%1$s frei": "%1$s آزاد",
- "Fotos": "عکس‌ها"
+ "Fotos": "عکس‌ها",
+ "Jetzt reinigen": "همین حالا پاک کن",
+ "Reinigen": "پاک‌سازی",
+ "Reinigen mit einem Tipp": "پاک‌سازی با یک لمس",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "از این پس لمس ابزارک این موارد را فوراً و بدون پرسش حذف می‌کند: عکس‌ها، ویدیوها و فایل‌های تکراری (نسخه اصلی می‌ماند)، باقی‌مانده‌ها، فایل‌های نصب برنامه‌های نصب‌شده، پوشه‌های خالی و سطل زباله گالری. موارد حذف‌شده قابل بازیابی نیستند.",
+ "Einverstanden": "موافقم"
 }

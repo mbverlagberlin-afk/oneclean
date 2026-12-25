@@ -90,7 +90,8 @@ class MainActivity : Activity() {
         while (screens.size > 1) screens.removeAt(screens.lastIndex)
         render()
         when (target) {
-            "check" -> startQuick()
+            // Andere Apps dürfen die Startseite öffnen, aber keine Reinigung auslösen: Das kann nur das eigene Widget
+            "clean" -> if (intent.getStringExtra(Widgets.TOKEN) == Widgets.token(this)) startClean()
             "photos" -> go { showPhotos() }
             "sms" -> openSms()
             "calls" -> openCalls()
@@ -311,21 +312,36 @@ class MainActivity : Activity() {
 
     // ---------- Schnellprüfung ----------
 
-    private fun startQuick() {
-        if (!Access.filesPossible || Access.files(this)) { quickScan(); return }
-        withFiles(fallback = { withMedia { quickScan() } }) { quickScan() }
+    private fun startQuick(clean: Boolean = false) {
+        if (!Access.filesPossible || Access.files(this)) { quickScan(clean); return }
+        withFiles(fallback = { withMedia { quickScan(clean) } }) { quickScan(clean) }
+    }
+
+    /** Vom Widget: ein Tipp prüft und reinigt ohne Rückfrage. Nur beim allerersten Mal wird erklärt, was dabei gelöscht wird. */
+    private fun startClean() {
+        if (prefs.getBoolean("widget_clean", false)) { startQuick(clean = true); return }
+        AlertDialog.Builder(this).setTitle(tr("Reinigen mit einem Tipp"))
+            .setMessage(tr("Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen."))
+            .setPositiveButton(tr("Einverstanden")) { _, _ -> prefs.edit().putBoolean("widget_clean", true).apply(); startQuick(clean = true) }
+            .setNegativeButton(tr("Abbrechen"), null).show()
     }
 
     private class Quick(val groups: List<Group>, val cache: Long)
 
-    private fun quickScan() = work(tr("Dein Handy wird geprüft … das kann bei vielen Fotos etwas dauern."), task = { j ->
+    private fun quickScan(clean: Boolean) = work(tr("Dein Handy wird geprüft … das kann bei vielen Fotos etwas dauern."), task = { j ->
         OwnCache.clear(this)
         val m = MediaScan(this, j)
         val groups = listOf(m.trash(), m.duplicates()) +
             (if (Access.files(this)) FileScan(this, j).all() else emptyList()) +
             listOf(m.bigVideos(), m.screenshots(), m.messenger(), m.bigPhotos(), m.old())
         Quick(groups.filter { it.entries.isNotEmpty() }, AppCleaner.totalCache(this))
-    }) { q -> if (q == null) failed() else go { showQuick(q) } }
+    }) { q ->
+        if (q == null) failed() else {
+            go { showQuick(q) }
+            val safe = q.groups.filter { it.safe }.flatMap { it.selected }.distinctBy { it.key }
+            if (clean && safe.isNotEmpty()) delete(safe, q.groups)
+        }
+    }
 
     private fun showQuick(q: Quick) {
         val safe = q.groups.filter { it.safe && it.entries.isNotEmpty() }

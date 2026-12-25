@@ -3,9 +3,9 @@
     <string name="widget_small">Almacenamiento, pequeño</string>
     <string name="widget_quick">Accesos rápidos</string>
     <string name="widget_hint">Pon Blitzputz directamente en tu pantalla de inicio.</string>
-    <string name="widget_check">Revisar</string>
+    <string name="widget_check">Limpiar</string>
     <string name="widget_photos">Fotos</string>
     <string name="widget_calls">Llamadas</string>
     <string name="widget_calendar">Calendario</string>
-    <string name="widget_now">Revisar ahora</string>
+    <string name="widget_now">Limpiar ahora</string>
 </resources>

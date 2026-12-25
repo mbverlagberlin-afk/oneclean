@@ -180,7 +180,11 @@
  "Speicher klein": "Armazenamento, pequeno",
  "Schnellzugriff": "Acesso rápido",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Toque sem soltar num espaço livre do ecrã inicial, toque em \"Widgets\" e procure Blitzputz.",
- "Prüfen": "Verificar",
  "%1$s frei": "%1$s livres",
- "Fotos": "Fotos"
+ "Fotos": "Fotos",
+ "Jetzt reinigen": "Limpar agora",
+ "Reinigen": "Limpar",
+ "Reinigen mit einem Tipp": "Limpeza com um toque",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "A partir de agora, tocar no widget apaga de imediato e sem perguntar: fotos, vídeos e ficheiros duplicados (o original fica), restos, ficheiros de instalação de apps já instaladas, pastas vazias e o lixo da galeria. O que for apagado não pode ser recuperado.",
+ "Einverstanden": "Concordo"
 }

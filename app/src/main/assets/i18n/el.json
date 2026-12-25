@@ -180,7 +180,11 @@
  "Speicher klein": "Χώρος, μικρό",
  "Schnellzugriff": "Συντομεύσεις",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Πατήστε παρατεταμένα ένα κενό σημείο της αρχικής οθόνης, πατήστε «Γραφικά στοιχεία» και βρείτε το Blitzputz.",
- "Prüfen": "Έλεγχος",
  "%1$s frei": "%1$s ελεύθερα",
- "Fotos": "Φωτογραφίες"
+ "Fotos": "Φωτογραφίες",
+ "Jetzt reinigen": "Καθαρισμός",
+ "Reinigen": "Καθαρισμός",
+ "Reinigen mit einem Tipp": "Καθαρισμός με ένα πάτημα",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Από εδώ και πέρα, το πάτημα στο γραφικό στοιχείο διαγράφει αμέσως και χωρίς ερώτηση: διπλές φωτογραφίες, βίντεο και αρχεία (το πρωτότυπο μένει), υπολείμματα, αρχεία εγκατάστασης ήδη εγκατεστημένων εφαρμογών, κενούς φακέλους και τον κάδο της συλλογής. Ό,τι διαγραφεί δεν ανακτάται.",
+ "Einverstanden": "Συμφωνώ"
 }

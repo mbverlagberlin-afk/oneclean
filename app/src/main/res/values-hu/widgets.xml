@@ -3,9 +3,9 @@
     <string name="widget_small">Tárhely, kicsi</string>
     <string name="widget_quick">Gyorselérés</string>
     <string name="widget_hint">Tedd a Blitzputzot közvetlenül a kezdőképernyőre.</string>
-    <string name="widget_check">Ellenőrzés</string>
+    <string name="widget_check">Tisztítás</string>
     <string name="widget_photos">Fotók</string>
     <string name="widget_calls">Hívások</string>
     <string name="widget_calendar">Naptár</string>
-    <string name="widget_now">Ellenőrzés most</string>
+    <string name="widget_now">Tisztítás most</string>
 </resources>

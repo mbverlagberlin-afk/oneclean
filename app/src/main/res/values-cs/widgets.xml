@@ -3,9 +3,9 @@
     <string name="widget_small">Úložiště, malý</string>
     <string name="widget_quick">Zkratky</string>
     <string name="widget_hint">Umístěte Blitzputz přímo na plochu.</string>
-    <string name="widget_check">Zkontrolovat</string>
+    <string name="widget_check">Vyčistit</string>
     <string name="widget_photos">Fotky</string>
     <string name="widget_calls">Hovory</string>
     <string name="widget_calendar">Kalendář</string>
-    <string name="widget_now">Zkontrolovat nyní</string>
+    <string name="widget_now">Vyčistit</string>
 </resources>

@@ -180,7 +180,11 @@
  "Speicher klein": "Память, маленький",
  "Schnellzugriff": "Быстрый доступ",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Нажмите и удерживайте пустое место на главном экране, выберите «Виджеты» и найдите Blitzputz.",
- "Prüfen": "Проверить",
  "%1$s frei": "%1$s свободно",
- "Fotos": "Фото"
+ "Fotos": "Фото",
+ "Jetzt reinigen": "Очистить",
+ "Reinigen": "Очистить",
+ "Reinigen mit einem Tipp": "Очистка одним нажатием",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Теперь нажатие на виджет сразу и без вопросов удаляет: повторяющиеся фото, видео и файлы (оригинал остаётся), остатки, установочные файлы уже установленных приложений, пустые папки и корзину галереи. Удалённое нельзя восстановить.",
+ "Einverstanden": "Согласен"
 }

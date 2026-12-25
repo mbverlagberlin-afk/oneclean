@@ -1,6 +1,7 @@
 ## Blitzputz 2.4.0
 
-- Neu: drei Widgets für den Startbildschirm. Speicher groß, Speicher klein und Schnellzugriff auf Prüfen, Fotos, SMS, Anrufe und Kalender
+- Neu: drei Widgets für den Startbildschirm. Speicher groß, Speicher klein und Schnellzugriff auf Reinigen, Fotos, SMS, Anrufe und Kalender
+- Ein Tipp auf „Jetzt reinigen“ im Widget sucht und löscht sofort, was sicher weg kann. Nur beim ersten Mal erklärt Blitzputz, was dabei gelöscht wird
 - Hinzufügen mit einem Tipp direkt in der App unter „Widgets“
 
 ## Blitzputz 2.3.0

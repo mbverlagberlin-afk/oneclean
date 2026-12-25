@@ -180,7 +180,11 @@
  "Speicher klein": "Úložiště, malý",
  "Schnellzugriff": "Zkratky",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Podržte volné místo na ploše, klepněte na „Widgety“ a najděte Blitzputz.",
- "Prüfen": "Zkontrolovat",
  "%1$s frei": "%1$s volných",
- "Fotos": "Fotky"
+ "Fotos": "Fotky",
+ "Jetzt reinigen": "Vyčistit",
+ "Reinigen": "Vyčistit",
+ "Reinigen mit einem Tipp": "Čištění jedním klepnutím",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Od teď klepnutí na widget hned a bez ptaní smaže: duplicitní fotky, videa a soubory (originál zůstane), zbytky, instalační soubory už nainstalovaných aplikací, prázdné složky a koš galerie. Smazané položky nelze obnovit.",
+ "Einverstanden": "Souhlasím"
 }

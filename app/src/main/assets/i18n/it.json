@@ -180,7 +180,11 @@
  "Speicher klein": "Memoria, piccolo",
  "Schnellzugriff": "Accesso rapido",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Tieni premuto un punto vuoto della schermata Home, tocca \"Widget\" e cerca Blitzputz.",
- "Prüfen": "Controlla",
  "%1$s frei": "%1$s liberi",
- "Fotos": "Foto"
+ "Fotos": "Foto",
+ "Jetzt reinigen": "Pulisci ora",
+ "Reinigen": "Pulisci",
+ "Reinigen mit einem Tipp": "Pulizia con un tocco",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "D'ora in poi toccando il widget vengono eliminati subito e senza conferma: foto, video e file doppi (l'originale resta), residui, file di installazione di app già installate, cartelle vuote e il cestino della galleria. Gli elementi eliminati non si possono recuperare.",
+ "Einverstanden": "Accetto"
 }

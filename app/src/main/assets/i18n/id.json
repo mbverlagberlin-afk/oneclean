@@ -180,7 +180,11 @@
  "Speicher klein": "Penyimpanan, kecil",
  "Schnellzugriff": "Pintasan",
  "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Sentuh lama area kosong di layar utama, ketuk “Widget”, lalu cari Blitzputz.",
- "Prüfen": "Periksa",
  "%1$s frei": "%1$s kosong",
- "Fotos": "Foto"
+ "Fotos": "Foto",
+ "Jetzt reinigen": "Bersihkan",
+ "Reinigen": "Bersihkan",
+ "Reinigen mit einem Tipp": "Pembersihan sekali ketuk",
+ "Ab jetzt löscht ein Tipp auf das Widget sofort und ohne Rückfrage: doppelte Fotos, Videos und Dateien (das Original bleibt), Datenreste, Installationsdateien schon installierter Apps, leere Ordner und den Papierkorb der Galerie. Gelöschtes lässt sich nicht wiederherstellen.": "Mulai sekarang, mengetuk widget langsung menghapus tanpa bertanya: foto, video, dan file duplikat (yang asli tetap ada), sisa file, file instalasi aplikasi yang sudah terpasang, folder kosong, dan sampah galeri. Yang dihapus tidak dapat dipulihkan.",
+ "Einverstanden": "Setuju"
 }
