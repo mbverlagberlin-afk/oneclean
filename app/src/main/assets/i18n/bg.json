@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "Минали събития (над 1 година)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Проверени събития: %1$s. Бъдещите събития се запазват.",
  "Serie: nur die vergangenen Termine": "Серия: само миналите събития",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Серии, на които са ви поканили други, може да променя само организаторът."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Серии, на които са ви поканили други, може да променя само организаторът.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Поставете Blitzputz направо на началния екран.",
+ "Zum Startbildschirm hinzufügen": "Добавяне към началния екран",
+ "Speicher groß": "Памет, голяма",
+ "Speicher klein": "Памет, малка",
+ "Schnellzugriff": "Бърз достъп",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Задръжте празно място на началния екран, докоснете „Приспособления“ и потърсете Blitzputz.",
+ "Prüfen": "Провери",
+ "%1$s frei": "%1$s свободни",
+ "Fotos": "Снимки"
 }

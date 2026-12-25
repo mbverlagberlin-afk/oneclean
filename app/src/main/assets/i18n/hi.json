@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "बीते इवेंट (1 साल से पुराने)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s इवेंट जाँचे गए। आने वाले इवेंट बने रहते हैं।",
  "Serie: nur die vergangenen Termine": "सीरीज़: केवल बीते इवेंट",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "जिन सीरीज़ में दूसरों ने आपको बुलाया है, उन्हें केवल आयोजक बदल सकता है।"
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "जिन सीरीज़ में दूसरों ने आपको बुलाया है, उन्हें केवल आयोजक बदल सकता है।",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Blitzputz को सीधे अपनी होम स्क्रीन पर रखें।",
+ "Zum Startbildschirm hinzufügen": "होम स्क्रीन पर जोड़ें",
+ "Speicher groß": "स्टोरेज, बड़ा",
+ "Speicher klein": "स्टोरेज, छोटा",
+ "Schnellzugriff": "शॉर्टकट",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "होम स्क्रीन पर खाली जगह को दबाकर रखें, “विजेट” पर टैप करें और Blitzputz खोजें।",
+ "Prüfen": "जाँचें",
+ "%1$s frei": "%1$s खाली",
+ "Fotos": "फ़ोटो"
 }

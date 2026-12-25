@@ -1,3 +1,8 @@
+## Blitzputz 2.4.0
+
+- Neu: drei Widgets für den Startbildschirm. Speicher groß, Speicher klein und Schnellzugriff auf Prüfen, Fotos, SMS, Anrufe und Kalender
+- Hinzufügen mit einem Tipp direkt in der App unter „Widgets“
+
 ## Blitzputz 2.3.0
 
 - Kalender: alle vergangenen Termine auf einmal löschen, auf Wunsch nur Termine, die älter als 1 Monat, 6 Monate oder 1 Jahr sind

@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">Stockage, grand</string>
+    <string name="widget_small">Stockage, petit</string>
+    <string name="widget_quick">Raccourcis</string>
+    <string name="widget_hint">Placez Blitzputz directement sur votre écran d\'accueil.</string>
+    <string name="widget_check">Vérifier</string>
+    <string name="widget_photos">Photos</string>
+    <string name="widget_calls">Appels</string>
+    <string name="widget_calendar">Agenda</string>
+    <string name="widget_now">Vérifier maintenant</string>
+</resources>

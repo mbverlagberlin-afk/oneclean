@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">ストレージ（大）</string>
+    <string name="widget_small">ストレージ（小）</string>
+    <string name="widget_quick">ショートカット</string>
+    <string name="widget_hint">Blitzputz をホーム画面に直接置けます。</string>
+    <string name="widget_check">チェック</string>
+    <string name="widget_photos">写真</string>
+    <string name="widget_calls">通話</string>
+    <string name="widget_calendar">カレンダー</string>
+    <string name="widget_now">今すぐチェック</string>
+</resources>

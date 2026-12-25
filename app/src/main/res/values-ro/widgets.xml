@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">Stocare, mare</string>
+    <string name="widget_small">Stocare, mic</string>
+    <string name="widget_quick">Comenzi rapide</string>
+    <string name="widget_hint">Pune Blitzputz direct pe ecranul de pornire.</string>
+    <string name="widget_check">Verifică</string>
+    <string name="widget_photos">Poze</string>
+    <string name="widget_calls">Apeluri</string>
+    <string name="widget_calendar">Calendar</string>
+    <string name="widget_now">Verifică acum</string>
+</resources>

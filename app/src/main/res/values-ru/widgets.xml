@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">Память, большой</string>
+    <string name="widget_small">Память, маленький</string>
+    <string name="widget_quick">Быстрый доступ</string>
+    <string name="widget_hint">Поместите Blitzputz прямо на главный экран.</string>
+    <string name="widget_check">Проверить</string>
+    <string name="widget_photos">Фото</string>
+    <string name="widget_calls">Звонки</string>
+    <string name="widget_calendar">Календарь</string>
+    <string name="widget_now">Проверить</string>
+</resources>

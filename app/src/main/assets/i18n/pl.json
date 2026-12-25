@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "Minione wydarzenia (starsze niż rok)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Sprawdzono wydarzeń: %1$s. Przyszłe wydarzenia zostają zachowane.",
  "Serie: nur die vergangenen Termine": "Seria: tylko minione wydarzenia",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Serie, na które zaprosili Cię inni, może zmienić tylko organizator."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Serie, na które zaprosili Cię inni, może zmienić tylko organizator.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Umieść Blitzputz bezpośrednio na ekranie głównym.",
+ "Zum Startbildschirm hinzufügen": "Dodaj do ekranu głównego",
+ "Speicher groß": "Pamięć, duży",
+ "Speicher klein": "Pamięć, mały",
+ "Schnellzugriff": "Skróty",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Przytrzymaj puste miejsce na ekranie głównym, dotknij „Widżety” i znajdź Blitzputz.",
+ "Prüfen": "Sprawdź",
+ "%1$s frei": "%1$s wolne",
+ "Fotos": "Zdjęcia"
 }

@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "지난 일정(1년 이상)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "일정 %1$s개를 점검했습니다. 앞으로의 일정은 유지됩니다.",
  "Serie: nur die vergangenen Termine": "반복 일정: 지난 일정만",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "다른 사람이 초대한 반복 일정은 주최자만 변경할 수 있습니다."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "다른 사람이 초대한 반복 일정은 주최자만 변경할 수 있습니다.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Blitzputz를 홈 화면에 바로 배치하세요.",
+ "Zum Startbildschirm hinzufügen": "홈 화면에 추가",
+ "Speicher groß": "저장공간, 크게",
+ "Speicher klein": "저장공간, 작게",
+ "Schnellzugriff": "바로가기",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "홈 화면의 빈 곳을 길게 누르고 '위젯'을 탭한 다음 Blitzputz를 찾으세요.",
+ "Prüfen": "점검",
+ "%1$s frei": "%1$s 사용 가능",
+ "Fotos": "사진"
 }

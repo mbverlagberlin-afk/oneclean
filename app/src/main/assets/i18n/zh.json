@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "过去的日程（超过 1 年）",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "已检查 %1$s 个日程。未来的日程会保留。",
  "Serie: nur die vergangenen Termine": "重复日程：仅过去的日程",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "他人邀请你参加的重复日程只能由组织者更改。"
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "他人邀请你参加的重复日程只能由组织者更改。",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "把 Blitzputz 直接放到主屏幕上。",
+ "Zum Startbildschirm hinzufügen": "添加到主屏幕",
+ "Speicher groß": "存储空间（大）",
+ "Speicher klein": "存储空间（小）",
+ "Schnellzugriff": "快捷方式",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "长按主屏幕空白处，点按“小组件”，然后找到 Blitzputz。",
+ "Prüfen": "检查",
+ "%1$s frei": "可用 %1$s",
+ "Fotos": "照片"
 }

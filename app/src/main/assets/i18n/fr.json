@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "Événements passés (plus d'un an)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s événements vérifiés. Les événements futurs sont conservés.",
  "Serie: nur die vergangenen Termine": "Série : uniquement les événements passés",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Les séries auxquelles d'autres vous ont invité ne peuvent être modifiées que par l'organisateur."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Les séries auxquelles d'autres vous ont invité ne peuvent être modifiées que par l'organisateur.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Placez Blitzputz directement sur votre écran d'accueil.",
+ "Zum Startbildschirm hinzufügen": "Ajouter à l'écran d'accueil",
+ "Speicher groß": "Stockage, grand",
+ "Speicher klein": "Stockage, petit",
+ "Schnellzugriff": "Raccourcis",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Appuyez longuement sur un espace vide de l'écran d'accueil, touchez « Widgets » et cherchez Blitzputz.",
+ "Prüfen": "Vérifier",
+ "%1$s frei": "%1$s libres",
+ "Fotos": "Photos"
 }

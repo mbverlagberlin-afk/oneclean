@@ -47,6 +47,20 @@
             </intent-filter>
         </activity>
 
+        <!-- Widgets für den Startbildschirm -->
+        <receiver android:name=".BigWidget" android:exported="false" android:label="@string/widget_big">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_big" />
+        </receiver>
+        <receiver android:name=".SmallWidget" android:exported="false" android:label="@string/widget_small">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small" />
+        </receiver>
+        <receiver android:name=".QuickWidget" android:exported="false" android:label="@string/widget_quick">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick" />
+        </receiver>
+
         <!-- Nur eingeschaltet, solange Blitzputz zum Löschen von SMS kurz die SMS-App ist -->
         <receiver android:name=".SmsReceiver" android:enabled="false" android:exported="true" android:permission="android.permission.BROADCAST_SMS">
             <intent-filter><action android:name="android.provider.Telephony.SMS_DELIVER" /></intent-filter>

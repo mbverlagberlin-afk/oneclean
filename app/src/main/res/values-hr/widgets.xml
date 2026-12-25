@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">Pohrana, veliki</string>
+    <string name="widget_small">Pohrana, mali</string>
+    <string name="widget_quick">Prečaci</string>
+    <string name="widget_hint">Stavite Blitzputz izravno na početni zaslon.</string>
+    <string name="widget_check">Provjeri</string>
+    <string name="widget_photos">Fotografije</string>
+    <string name="widget_calls">Pozivi</string>
+    <string name="widget_calendar">Kalendar</string>
+    <string name="widget_now">Provjeri sada</string>
+</resources>

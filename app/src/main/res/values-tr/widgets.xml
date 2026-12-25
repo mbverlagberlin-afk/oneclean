@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">Depolama, büyük</string>
+    <string name="widget_small">Depolama, küçük</string>
+    <string name="widget_quick">Kısayollar</string>
+    <string name="widget_hint">Blitzputz\'u doğrudan ana ekranına koy.</string>
+    <string name="widget_check">Kontrol et</string>
+    <string name="widget_photos">Fotoğraflar</string>
+    <string name="widget_calls">Aramalar</string>
+    <string name="widget_calendar">Takvim</string>
+    <string name="widget_now">Şimdi kontrol et</string>
+</resources>

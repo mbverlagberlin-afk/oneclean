@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">存储空间（大）</string>
+    <string name="widget_small">存储空间（小）</string>
+    <string name="widget_quick">快捷方式</string>
+    <string name="widget_hint">把 Blitzputz 直接放到主屏幕上。</string>
+    <string name="widget_check">检查</string>
+    <string name="widget_photos">照片</string>
+    <string name="widget_calls">通话</string>
+    <string name="widget_calendar">日历</string>
+    <string name="widget_now">立即检查</string>
+</resources>

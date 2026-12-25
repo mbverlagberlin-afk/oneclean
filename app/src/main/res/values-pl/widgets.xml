@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">Pamięć, duży</string>
+    <string name="widget_small">Pamięć, mały</string>
+    <string name="widget_quick">Skróty</string>
+    <string name="widget_hint">Umieść Blitzputz bezpośrednio na ekranie głównym.</string>
+    <string name="widget_check">Sprawdź</string>
+    <string name="widget_photos">Zdjęcia</string>
+    <string name="widget_calls">Połączenia</string>
+    <string name="widget_calendar">Kalendarz</string>
+    <string name="widget_now">Sprawdź teraz</string>
+</resources>

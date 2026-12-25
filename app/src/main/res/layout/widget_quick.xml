@@ -1,0 +1,23 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/w_card" android:gravity="center" android:orientation="horizontal" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:theme="@android:style/Theme.DeviceDefault">
+    <LinearLayout android:id="@+id/check" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/w_touch" android:gravity="center" android:orientation="vertical">
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/w_check" android:padding="9dp" android:src="@drawable/i_bolt" android:contentDescription="@null" />
+        <TextView android:id="@+id/check_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:gravity="center" android:text="@string/widget_check" android:textColor="@color/ink" android:textSize="11.5sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/photos" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/w_touch" android:gravity="center" android:orientation="vertical">
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/w_photos" android:padding="9dp" android:src="@drawable/i_photo_library" android:contentDescription="@null" />
+        <TextView android:id="@+id/photos_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:gravity="center" android:text="@string/widget_photos" android:textColor="@color/ink" android:textSize="11.5sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/sms" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/w_touch" android:gravity="center" android:orientation="vertical">
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/w_sms" android:padding="9dp" android:src="@drawable/i_sms" android:contentDescription="@null" />
+        <TextView android:id="@+id/sms_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:gravity="center" android:text="SMS" android:textColor="@color/ink" android:textSize="11.5sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/calls" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/w_touch" android:gravity="center" android:orientation="vertical">
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/w_calls" android:padding="9dp" android:src="@drawable/i_call" android:contentDescription="@null" />
+        <TextView android:id="@+id/calls_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:gravity="center" android:text="@string/widget_calls" android:textColor="@color/ink" android:textSize="11.5sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/calendar" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/w_touch" android:gravity="center" android:orientation="vertical">
+        <ImageView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/w_calendar" android:padding="9dp" android:src="@drawable/i_event" android:contentDescription="@null" />
+        <TextView android:id="@+id/calendar_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:gravity="center" android:text="@string/widget_calendar" android:textColor="@color/ink" android:textSize="11.5sp" />
+    </LinearLayout>
+</LinearLayout>

@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "Múltbeli események (1 évnél régebbiek)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s esemény ellenőrizve. A jövőbeli események megmaradnak.",
  "Serie: nur die vergangenen Termine": "Sorozat: csak a múltbeli események",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Azokat a sorozatokat, amelyekre mások hívtak meg, csak a szervező módosíthatja."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Azokat a sorozatokat, amelyekre mások hívtak meg, csak a szervező módosíthatja.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Tedd a Blitzputzot közvetlenül a kezdőképernyőre.",
+ "Zum Startbildschirm hinzufügen": "Hozzáadás a kezdőképernyőhöz",
+ "Speicher groß": "Tárhely, nagy",
+ "Speicher klein": "Tárhely, kicsi",
+ "Schnellzugriff": "Gyorselérés",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Tartsd lenyomva a kezdőképernyő egy üres részét, koppints a „Modulok” lehetőségre, és keresd meg a Blitzputzot.",
+ "Prüfen": "Ellenőrzés",
+ "%1$s frei": "%1$s szabad",
+ "Fotos": "Fotók"
 }

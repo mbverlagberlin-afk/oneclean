@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">Penyimpanan, besar</string>
+    <string name="widget_small">Penyimpanan, kecil</string>
+    <string name="widget_quick">Pintasan</string>
+    <string name="widget_hint">Letakkan Blitzputz langsung di layar utama.</string>
+    <string name="widget_check">Periksa</string>
+    <string name="widget_photos">Foto</string>
+    <string name="widget_calls">Panggilan</string>
+    <string name="widget_calendar">Kalender</string>
+    <string name="widget_now">Periksa sekarang</string>
+</resources>

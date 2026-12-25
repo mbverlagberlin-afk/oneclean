@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "Eventos pasados (más de 1 año)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s eventos revisados. Los eventos futuros se conservan.",
  "Serie: nur die vergangenen Termine": "Serie: solo los eventos pasados",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Las series a las que te han invitado otras personas solo puede cambiarlas el organizador."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Las series a las que te han invitado otras personas solo puede cambiarlas el organizador.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Pon Blitzputz directamente en tu pantalla de inicio.",
+ "Zum Startbildschirm hinzufügen": "Añadir a la pantalla de inicio",
+ "Speicher groß": "Almacenamiento, grande",
+ "Speicher klein": "Almacenamiento, pequeño",
+ "Schnellzugriff": "Accesos rápidos",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Mantén pulsado un hueco libre de la pantalla de inicio, toca «Widgets» y busca Blitzputz.",
+ "Prüfen": "Revisar",
+ "%1$s frei": "%1$s libres",
+ "Fotos": "Fotos"
 }

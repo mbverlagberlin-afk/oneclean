@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "رویدادهای گذشته (بیش از ۱ سال)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s رویداد بررسی شد. رویدادهای آینده حفظ می‌شوند.",
  "Serie: nur die vergangenen Termine": "سری: فقط رویدادهای گذشته",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "سری‌هایی که دیگران شما را به آن‌ها دعوت کرده‌اند فقط توسط برگزارکننده قابل تغییرند."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "سری‌هایی که دیگران شما را به آن‌ها دعوت کرده‌اند فقط توسط برگزارکننده قابل تغییرند.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Blitzputz را مستقیم روی صفحه اصلی بگذارید.",
+ "Zum Startbildschirm hinzufügen": "افزودن به صفحه اصلی",
+ "Speicher groß": "حافظه، بزرگ",
+ "Speicher klein": "حافظه، کوچک",
+ "Schnellzugriff": "دسترسی سریع",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "یک جای خالی صفحه اصلی را نگه دارید، روی «ابزارک‌ها» بزنید و Blitzputz را پیدا کنید.",
+ "Prüfen": "بررسی",
+ "%1$s frei": "%1$s آزاد",
+ "Fotos": "عکس‌ها"
 }

@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">स्टोरेज, बड़ा</string>
+    <string name="widget_small">स्टोरेज, छोटा</string>
+    <string name="widget_quick">शॉर्टकट</string>
+    <string name="widget_hint">Blitzputz को सीधे अपनी होम स्क्रीन पर रखें।</string>
+    <string name="widget_check">जाँचें</string>
+    <string name="widget_photos">फ़ोटो</string>
+    <string name="widget_calls">कॉल</string>
+    <string name="widget_calendar">कैलेंडर</string>
+    <string name="widget_now">अभी जाँचें</string>
+</resources>

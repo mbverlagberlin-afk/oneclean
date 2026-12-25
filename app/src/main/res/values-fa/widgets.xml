@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">حافظه، بزرگ</string>
+    <string name="widget_small">حافظه، کوچک</string>
+    <string name="widget_quick">دسترسی سریع</string>
+    <string name="widget_hint">Blitzputz را مستقیم روی صفحه اصلی بگذارید.</string>
+    <string name="widget_check">بررسی</string>
+    <string name="widget_photos">عکس‌ها</string>
+    <string name="widget_calls">تماس‌ها</string>
+    <string name="widget_calendar">تقویم</string>
+    <string name="widget_now">همین حالا بررسی کن</string>
+</resources>

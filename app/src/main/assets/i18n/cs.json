@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "Minulé události (starší než 1 rok)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Zkontrolováno událostí: %1$s. Budoucí události zůstanou zachovány.",
  "Serie: nur die vergangenen Termine": "Série: jen minulé události",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Série, na které vás pozvali jiní, může změnit jen organizátor."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Série, na které vás pozvali jiní, může změnit jen organizátor.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Umístěte Blitzputz přímo na plochu.",
+ "Zum Startbildschirm hinzufügen": "Přidat na plochu",
+ "Speicher groß": "Úložiště, velký",
+ "Speicher klein": "Úložiště, malý",
+ "Schnellzugriff": "Zkratky",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Podržte volné místo na ploše, klepněte na „Widgety“ a najděte Blitzputz.",
+ "Prüfen": "Zkontrolovat",
+ "%1$s frei": "%1$s volných",
+ "Fotos": "Fotky"
 }

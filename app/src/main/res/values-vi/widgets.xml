@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">Bộ nhớ, lớn</string>
+    <string name="widget_small">Bộ nhớ, nhỏ</string>
+    <string name="widget_quick">Lối tắt</string>
+    <string name="widget_hint">Đặt Blitzputz ngay trên màn hình chính.</string>
+    <string name="widget_check">Kiểm tra</string>
+    <string name="widget_photos">Ảnh</string>
+    <string name="widget_calls">Cuộc gọi</string>
+    <string name="widget_calendar">Lịch</string>
+    <string name="widget_now">Kiểm tra ngay</string>
+</resources>

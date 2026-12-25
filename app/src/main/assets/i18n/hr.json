@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "Prošli događaji (stariji od 1 godine)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Provjereno događaja: %1$s. Budući događaji ostaju sačuvani.",
  "Serie: nur die vergangenen Termine": "Serija: samo prošli događaji",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Serije na koje su vas pozvali drugi može mijenjati samo organizator."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Serije na koje su vas pozvali drugi može mijenjati samo organizator.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Stavite Blitzputz izravno na početni zaslon.",
+ "Zum Startbildschirm hinzufügen": "Dodaj na početni zaslon",
+ "Speicher groß": "Pohrana, veliki",
+ "Speicher klein": "Pohrana, mali",
+ "Schnellzugriff": "Prečaci",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Dodirnite i zadržite prazno mjesto na početnom zaslonu, dodirnite „Widgeti” i potražite Blitzputz.",
+ "Prüfen": "Provjeri",
+ "%1$s frei": "%1$s slobodno",
+ "Fotos": "Fotografije"
 }

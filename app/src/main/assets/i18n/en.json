@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "Past events (older than 1 year)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "%1$s events checked. Future events are kept.",
  "Serie: nur die vergangenen Termine": "Series: past events only",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Series that others invited you to can only be changed by the organizer."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Series that others invited you to can only be changed by the organizer.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Put Blitzputz right on your home screen.",
+ "Zum Startbildschirm hinzufügen": "Add to home screen",
+ "Speicher groß": "Storage, large",
+ "Speicher klein": "Storage, small",
+ "Schnellzugriff": "Shortcuts",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Touch and hold an empty spot on your home screen, tap “Widgets” and look for Blitzputz.",
+ "Prüfen": "Check",
+ "%1$s frei": "%1$s free",
+ "Fotos": "Photos"
 }

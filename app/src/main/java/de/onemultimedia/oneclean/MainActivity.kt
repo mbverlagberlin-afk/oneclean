@@ -3,6 +3,8 @@ package de.onemultimedia.oneclean
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -60,9 +62,40 @@ class MainActivity : Activity() {
         }
         setContentView(root)
         go { showHome() }
+        // Nach dem Drehen oder aus „Zuletzt verwendet“ nicht noch einmal ausführen
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) openFromWidget(intent)
         welcomeAfterUpdate()
         if (!SmsCleaner.isDefault(this)) SmsCleaner.enableParts(this, false)
         if (Updater.ENABLED && prefs.getBoolean("auto_update", true)) searchUpdate(manual = false)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openFromWidget(intent)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Widgets.refresh(this)
+    }
+
+    /** Ein Widget öffnet die passende Ansicht. Läuft gerade ein Löschvorgang, bleibt der sichtbar. */
+    private fun openFromWidget(intent: Intent) {
+        val target = intent.getStringExtra(Widgets.OPEN) ?: return
+        if (job?.cancellable == false) return
+        job?.cancelled = true
+        job = null
+        waiting = null
+        onReturn = null
+        while (screens.size > 1) screens.removeAt(screens.lastIndex)
+        render()
+        when (target) {
+            "check" -> startQuick()
+            "photos" -> go { showPhotos() }
+            "sms" -> openSms()
+            "calls" -> openCalls()
+            "calendar" -> openCalendar()
+        }
     }
 
     override fun onDestroy() {
@@ -190,6 +223,31 @@ class MainActivity : Activity() {
             if (two.size == 1) line.addView(View(this), LinearLayout.LayoutParams(0, 0, 1f).apply { marginStart = ui.dp(12) })
             add(line, 12)
         }
+        if (!Widgets.placed(this)) {
+            startGroup(12)
+            feature(Icons.widgets, "Widgets", tr("Lege Blitzputz direkt auf deinen Startbildschirm.")) { go { showWidgets() } }
+        }
+    }
+
+    private fun showWidgets() {
+        page("Widgets")
+        text(tr("Lege Blitzputz direkt auf deinen Startbildschirm."), 15f)
+        val m = AppWidgetManager.getInstance(this)
+        val sizes = listOf(Triple(tr("Speicher groß"), -1, 140), Triple(tr("Speicher klein"), 160, 160), Triple(tr("Schnellzugriff"), -1, 88))
+        Widgets.all.zip(sizes).forEach { (c, x) ->
+            val (title, w, h) = x
+            section(title)
+            val frame = FrameLayout(this)
+            // Echtes Widget als Vorschau, Tippen fügt es hinzu
+            val pin = {
+                val asked = m != null && m.isRequestPinAppWidgetSupported && try { m.requestPinAppWidget(ComponentName(this, c), null, null) } catch (_: Exception) { false }
+                if (!asked) message("Widgets", tr("Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz."))
+            }
+            frame.addView(Widgets.views(this, c).apply(this, frame), FrameLayout.LayoutParams(if (w < 0) -1 else ui.dp(w), ui.dp(h), Gravity.CENTER_HORIZONTAL))
+            frame.addView(View(this).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO; setOnClickListener { pin() } }, FrameLayout.LayoutParams(-1, ui.dp(h)))
+            add(frame, 12)
+            add(ui.button(tr("Zum Startbildschirm hinzufügen"), primary = false, size = 15f) { pin() }, 12)
+        }
     }
 
     private fun showPhotos() {
@@ -230,6 +288,7 @@ class MainActivity : Activity() {
                 prefs.edit().putBoolean("auto_update", !auto).apply(); keepScroll { render() }
             })
         }
+        feature(Icons.widgets, "Widgets", tr("Lege Blitzputz direkt auf deinen Startbildschirm.")) { go { showWidgets() } }
         feature(Icons.language, "Sprache / Language", I18n.LANGS.firstOrNull { it.first == I18n.choice(this) }?.second ?: "Automatisch / Automatic") { chooseLanguage() }
         feature(Icons.privacy, tr("Datenschutzerklärung"), tr("Kein Tracking. Alles bleibt auf deinem Gerät. Gelöscht wird nur nach deiner Bestätigung.")) { browse("https://oneberlinmedia.de/app-store/oneclean/datenschutz/") }
         add(ui.label("Blitzputz ${version()} · OneBerlinMedia", 13f, ui.muted).apply { textAlignment = View.TEXT_ALIGNMENT_CENTER }, 20)

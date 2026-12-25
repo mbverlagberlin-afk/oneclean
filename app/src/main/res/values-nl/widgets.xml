@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">Opslag, groot</string>
+    <string name="widget_small">Opslag, klein</string>
+    <string name="widget_quick">Snelkoppelingen</string>
+    <string name="widget_hint">Zet Blitzputz direct op je startscherm.</string>
+    <string name="widget_check">Controleren</string>
+    <string name="widget_photos">Foto\'s</string>
+    <string name="widget_calls">Oproepen</string>
+    <string name="widget_calendar">Agenda</string>
+    <string name="widget_now">Nu controleren</string>
+</resources>

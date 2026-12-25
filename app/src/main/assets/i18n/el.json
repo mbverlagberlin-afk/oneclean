@@ -173,5 +173,14 @@
  "Vergangene Termine (älter als 1 Jahr)": "Περασμένα συμβάντα (άνω του 1 έτους)",
  "%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.": "Ελέγχθηκαν %1$s συμβάντα. Τα μελλοντικά συμβάντα διατηρούνται.",
  "Serie: nur die vergangenen Termine": "Σειρά: μόνο τα περασμένα συμβάντα",
- "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Τις σειρές στις οποίες σας προσκάλεσαν άλλοι μπορεί να τις αλλάξει μόνο ο διοργανωτής."
+ "Serien, zu denen dich andere eingeladen haben, kann nur der Absender ändern.": "Τις σειρές στις οποίες σας προσκάλεσαν άλλοι μπορεί να τις αλλάξει μόνο ο διοργανωτής.",
+ "Lege Blitzputz direkt auf deinen Startbildschirm.": "Βάλτε το Blitzputz απευθείας στην αρχική οθόνη.",
+ "Zum Startbildschirm hinzufügen": "Προσθήκη στην αρχική οθόνη",
+ "Speicher groß": "Χώρος, μεγάλο",
+ "Speicher klein": "Χώρος, μικρό",
+ "Schnellzugriff": "Συντομεύσεις",
+ "Halte eine freie Stelle auf deinem Startbildschirm gedrückt, tippe auf „Widgets“ und suche nach Blitzputz.": "Πατήστε παρατεταμένα ένα κενό σημείο της αρχικής οθόνης, πατήστε «Γραφικά στοιχεία» και βρείτε το Blitzputz.",
+ "Prüfen": "Έλεγχος",
+ "%1$s frei": "%1$s ελεύθερα",
+ "Fotos": "Φωτογραφίες"
 }

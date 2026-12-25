@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_big">Χώρος, μεγάλο</string>
+    <string name="widget_small">Χώρος, μικρό</string>
+    <string name="widget_quick">Συντομεύσεις</string>
+    <string name="widget_hint">Βάλτε το Blitzputz απευθείας στην αρχική οθόνη.</string>
+    <string name="widget_check">Έλεγχος</string>
+    <string name="widget_photos">Φωτογραφίες</string>
+    <string name="widget_calls">Κλήσεις</string>
+    <string name="widget_calendar">Ημερολόγιο</string>
+    <string name="widget_now">Έλεγχος τώρα</string>
+</resources>

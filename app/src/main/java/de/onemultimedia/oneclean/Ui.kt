@@ -70,6 +70,7 @@ object Icons {
     val bell = Icon(R.drawable.i_notifications, ORANGE)
     val language = Icon(R.drawable.i_language, BLUE)
     val privacy = Icon(R.drawable.i_lock, SLATE)
+    val widgets = Icon(R.drawable.i_widgets, PINK)
     val warning = Icon(R.drawable.i_warning, ORANGE)
     val android = Icon(R.drawable.i_android, GREEN)
     val shield = Icon(R.drawable.i_shield, BLUE)
@@ -83,7 +84,7 @@ object Icons {
 }
 
 /** Bausteine für die Oberfläche. Farben kommen aus colors.xml (hell und dunkel). */
-class Ui(val act: Activity) {
+class Ui(val act: Context) {
     val page = act.getColor(R.color.page)
     val card = act.getColor(R.color.card)
     val ink = act.getColor(R.color.ink)

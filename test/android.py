@@ -553,6 +553,57 @@ def t_apps_und_cache():
     shot("13-geraet")
 
 
+def t_widgets():
+    """Widget über die App hinzufügen, auf dem Startbildschirm wiederfinden und antippen."""
+    def auf_startbildschirm(gesucht):
+        sh("input keyevent KEYCODE_HOME")
+        time.sleep(2)
+        for _ in range(4):
+            ns = [n for n in nodes() if n["package"] == PKG or n["text"] == gesucht]
+            if find(gesucht, ns, True):
+                return find(gesucht, ns, True)
+            sh(f"input swipe {int(W * .85)} {H // 2} {int(W * .15)} {H // 2} 250")
+            time.sleep(1.5)
+        shot("fehler")
+        raise AssertionError(f"Widget „{gesucht}“ nicht auf dem Startbildschirm: {[x['text'] for x in nodes() if x['text']][:30]}")
+
+    def hinzu(nr):
+        start()
+        tap(T("Einstellungen"), exact=True)
+        tap("Widgets", exact=True)
+        wait(T("Schnellzugriff"))
+        if nr == 0:
+            shot("40-widgets")
+        for _ in range(6):
+            alle = sorted((n for n in nodes() if n["text"] == T("Zum Startbildschirm hinzufügen")), key=lambda n: int(re.findall(r"\d+", n["bounds"])[1]))
+            if nr < len(alle):
+                break
+            sh(f"input swipe {W // 2} {int(H * .7)} {W // 2} {int(H * .4)} 350")
+            time.sleep(1)
+        touch(alle[nr])
+        time.sleep(2)
+        shot(f"41-hinzu-{nr}")
+        n = next((x for x in nodes() if x["package"] != PKG and re.fullmatch(r"add( automatically| to home screen)?", x["text"].lower())), None)
+        assert n, f"Android fragt nicht nach dem Widget: {[x['text'] for x in nodes() if x['text']][:30]}"
+        touch(n)
+        time.sleep(2)
+
+    hinzu(0)
+    knopf = auf_startbildschirm(T("Jetzt prüfen"))
+    shot("42-startbildschirm")
+    touch(knopf)
+    wait(T("Ergebnis"), 60)
+    shot("43-aus-widget")
+    hinzu(2)
+    kalender = auf_startbildschirm(T("Kalender"))
+    shot("44-schnellzugriff")
+    touch(kalender)  # App läuft noch im Hintergrund und muss trotzdem zum Kalender wechseln
+    wait(T("%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.", "").strip(), 30)
+    shot("45-kalender-aus-widget")
+    back()
+    wait(T("Kostenlos und ohne Werbung"))
+
+
 def t_update():
     """Die App findet eine neue Version, lädt sie, prüft sie und installiert sie."""
     data = open(V2, "rb").read()
@@ -641,7 +692,7 @@ time.sleep(10)
 sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0")
 sh("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
 bad = 0
-for f in (t_umstieg, t_schnellpruefung, t_einzelauswahl, t_nur_fotos, t_kalender, t_anrufe, t_sms, t_gesperrt, t_apps_und_cache, t_update, t_sprache_dunkel, t_kein_absturz):
+for f in (t_umstieg, t_schnellpruefung, t_einzelauswahl, t_nur_fotos, t_kalender, t_anrufe, t_sms, t_gesperrt, t_apps_und_cache, t_widgets, t_update, t_sprache_dunkel, t_kein_absturz):
     t0 = time.time()
     try:
         f()
