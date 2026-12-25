@@ -564,8 +564,10 @@ def t_widgets():
                 return find(gesucht, ns, True)
             sh(f"input swipe {int(W * .85)} {H // 2} {int(W * .15)} {H // 2} 250")
             time.sleep(1.5)
-        shot("fehler")
-        raise AssertionError(f"Widget „{gesucht}“ nicht auf dem Startbildschirm: {[x['text'] for x in nodes() if x['text']][:30]}")
+            shot("41c-naechste-seite")
+        raise AssertionError(f"Widget „{gesucht}“ nicht auf dem Startbildschirm: {[x['text'] for x in nodes() if x['text']][:30]}\n"
+                             + sh(f"dumpsys appwidget | grep -B3 -A12 'Widgets:' ; dumpsys appwidget | grep -A6 {PKG} | tail -40") + "\n"
+                             + sh("logcat -d -t 6000 | grep -iE 'launcher|appwidget|InstallShortcut|PinItem' | tail -60"))
 
     def hinzu(nr):
         start()
@@ -586,7 +588,8 @@ def t_widgets():
         n = next((x for x in nodes() if x["package"] != PKG and re.fullmatch(r"add( automatically| to home screen)?", x["text"].lower())), None)
         assert n, f"Android fragt nicht nach dem Widget: {[x['text'] for x in nodes() if x['text']][:30]}"
         touch(n)
-        time.sleep(2)
+        time.sleep(4)
+        shot(f"41b-danach-{nr}")
 
     hinzu(0)
 
