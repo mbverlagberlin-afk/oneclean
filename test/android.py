@@ -585,7 +585,8 @@ def t_widgets():
         touch(alle[nr])
         time.sleep(2)
         shot(f"41-hinzu-{nr}")
-        n = next((x for x in nodes() if x["package"] != PKG and re.fullmatch(r"add( automatically| to home screen)?", x["text"].lower())), None)
+        # Auf Android 10 heißt auch die Überschrift „Add to Home screen“, deshalb nur Schaltflächen
+        n = next((x for x in nodes() if x["package"] != PKG and x["class"].endswith("Button") and re.fullmatch(r"add( automatically| to home screen)?", x["text"].lower())), None)
         assert n, f"Android fragt nicht nach dem Widget: {[x['text'] for x in nodes() if x['text']][:30]}"
         touch(n)
         time.sleep(4)
