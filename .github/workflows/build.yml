@@ -2,16 +2,20 @@ name: Bilder
 on: { push: { branches: ["claude/playbilder"] } }
 permissions: { contents: write }
 jobs:
-  bilder:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { app: [blitzputz, klangblick, schuldenblick, zaehlerheld] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
+        if: matrix.app == 'blitzputz'
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
+        if: matrix.app == 'blitzputz'
         with: { gradle-version: "8.7" }
-      - run: gradle -q :app:assemblePlayDebug && cp app/build/outputs/apk/play/debug/*.apk play.apk
+      - if: matrix.app == 'blitzputz'
+        run: gradle -q :app:assemblePlayDebug && cp app/build/outputs/apk/play/debug/*.apk play.apk
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -22,10 +26,19 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disk-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
-          script: python3 test/bilder.py
-      - if: always()
-        run: |
-          cd test/out && rm -f p*.png *.txt.tmp && git init -q -b playbilder-aus && git add -A
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -camera-back none
+          script: python3 test/probe.py ${{ matrix.app }} 2>&1 | tee test/out/ausgabe.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "probe-${{ matrix.app }}", path: test/out }
+  ablegen:
+    needs: probe
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: aus }
+      - run: |
+          cd aus && git init -q -b playbilder-aus && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Bilder"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" playbilder-aus
