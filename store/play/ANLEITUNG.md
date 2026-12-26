@@ -8,7 +8,7 @@ An der App wird nichts geändert: Alle Funktionen und Zugriffe bleiben. Die Zust
 | App-Name | Blitzputz: Handy aufräumen |
 | Paketname | `de.onemultimedia.oneclean` |
 | Version | 2.4.0 (Versionscode 20400) |
-| Datei | `Blitzputz-2.4.0-play.aab` |
+| Datei | [Blitzputz-2.4.0-play.aab](https://raw.githubusercontent.com/mbverlagberlin-afk/eigener-app-store-auf-webseite/app-dateien/Blitzputz-2.4.0-play.aab) |
 | Sprache | Deutsch – de-DE |
 | Art | App, kostenlos |
 | Kategorie | Tools |
