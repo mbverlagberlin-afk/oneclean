@@ -1,7 +1,7 @@
 {
  "Abbrechen": "Annuler",
  "%1$s frei von %2$s": "%1$s libres sur %2$s",
- "Kostenlos und ohne Werbung": "Gratuit et sans publicité",
+ "Alle Funktionen sind für alle frei.": "Toutes les fonctions sont gratuites pour tous.",
  "Update %1$s ist da": "Mise à jour %1$s disponible",
  "Antippen, um es zu installieren.": "Appuie pour l’installer.",
  "Jetzt prüfen": "Vérifier maintenant",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "La mise à jour n’a pas pu être installée.",
  "Das Update konnte nicht geladen werden.": "La mise à jour n'a pas pu être chargée.",
  "OneClean heißt jetzt Blitzputz": "OneClean s’appelle maintenant Blitzputz",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "Nouveau design, entièrement gratuit et sans publicité. Toutes les fonctions sont gratuites pour tous.",
  "Erlauben": "Autoriser",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "Sans accès aux photos et vidéos, Blitzputz ne peut pas les vérifier.",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "Seules les photos et vidéos que tu as partagées sont vérifiées.",

@@ -1,7 +1,7 @@
 {
  "Abbrechen": "取消",
  "%1$s frei von %2$s": "可用 %1$s，共 %2$s",
- "Kostenlos und ohne Werbung": "免费且无广告",
+ "Alle Funktionen sind für alle frei.": "所有功能对所有人免费。",
  "Update %1$s ist da": "有新版本 %1$s",
  "Antippen, um es zu installieren.": "点按即可安装。",
  "Jetzt prüfen": "立即检查",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "无法安装更新。",
  "Das Update konnte nicht geladen werden.": "无法加载更新。",
  "OneClean heißt jetzt Blitzputz": "OneClean 现更名为 Blitzputz",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "全新设计,完全免费且无广告。所有功能对所有人免费。",
  "Erlauben": "允许",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "没有照片和视频访问权限，Blitzputz 无法检查它们。",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "只检查你授权的照片和视频。",

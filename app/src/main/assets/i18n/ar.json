@@ -1,7 +1,7 @@
 {
  "Abbrechen": "إلغاء",
  "%1$s frei von %2$s": "%1$s متاحة من %2$s",
- "Kostenlos und ohne Werbung": "مجاني وبدون إعلانات",
+ "Alle Funktionen sind für alle frei.": "جميع الميزات متاحة للجميع.",
  "Update %1$s ist da": "التحديث %1$s متوفر",
  "Antippen, um es zu installieren.": "انقر لتثبيته.",
  "Jetzt prüfen": "افحص الآن",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "تعذر تثبيت التحديث.",
  "Das Update konnte nicht geladen werden.": "تعذّر تحميل التحديث.",
  "OneClean heißt jetzt Blitzputz": "أصبح اسم OneClean الآن Blitzputz",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "تصميم جديد، مجاني تمامًا وبدون إعلانات. جميع الميزات متاحة للجميع.",
  "Erlauben": "سماح",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "بدون الوصول إلى الصور والفيديو لا يستطيع Blitzputz فحصها.",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "يتم فحص الصور ومقاطع الفيديو التي سمحت بها فقط.",

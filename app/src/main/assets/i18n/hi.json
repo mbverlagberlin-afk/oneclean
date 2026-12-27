@@ -1,7 +1,7 @@
 {
  "Abbrechen": "रद्द करें",
  "%1$s frei von %2$s": "%2$s में से %1$s खाली",
- "Kostenlos und ohne Werbung": "मुफ़्त और बिना विज्ञापन",
+ "Alle Funktionen sind für alle frei.": "सभी सुविधाएँ सबके लिए मुफ़्त हैं।",
  "Update %1$s ist da": "अपडेट %1$s उपलब्ध है",
  "Antippen, um es zu installieren.": "इंस्टॉल करने के लिए टैप करें।",
  "Jetzt prüfen": "अभी जाँचें",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "अपडेट इंस्टॉल नहीं हो सका।",
  "Das Update konnte nicht geladen werden.": "अपडेट लोड नहीं हो सका।",
  "OneClean heißt jetzt Blitzputz": "OneClean का नया नाम Blitzputz है",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "नया डिज़ाइन, पूरी तरह मुफ़्त और बिना विज्ञापन। सभी सुविधाएँ सबके लिए मुफ़्त हैं।",
  "Erlauben": "अनुमति दें",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "फ़ोटो और वीडियो तक पहुँच के बिना Blitzputz उनकी जाँच नहीं कर सकता।",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "केवल वे फ़ोटो और वीडियो जाँचे जाते हैं जिनकी आपने अनुमति दी है।",

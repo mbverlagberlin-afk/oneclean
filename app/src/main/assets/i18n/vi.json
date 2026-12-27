@@ -1,7 +1,7 @@
 {
  "Abbrechen": "Hủy",
  "%1$s frei von %2$s": "Còn trống %1$s trên %2$s",
- "Kostenlos und ohne Werbung": "Miễn phí và không quảng cáo",
+ "Alle Funktionen sind für alle frei.": "Mọi tính năng đều miễn phí cho tất cả.",
  "Update %1$s ist da": "Có bản cập nhật %1$s",
  "Antippen, um es zu installieren.": "Nhấn để cài đặt.",
  "Jetzt prüfen": "Kiểm tra ngay",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "Không thể cài đặt bản cập nhật.",
  "Das Update konnte nicht geladen werden.": "Không tải được bản cập nhật.",
  "OneClean heißt jetzt Blitzputz": "OneClean nay có tên là Blitzputz",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "Thiết kế mới, hoàn toàn miễn phí và không quảng cáo. Mọi tính năng đều miễn phí cho tất cả.",
  "Erlauben": "Cho phép",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "Không có quyền truy cập ảnh và video, Blitzputz không thể kiểm tra chúng.",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "Chỉ kiểm tra ảnh và video mà bạn đã cho phép.",

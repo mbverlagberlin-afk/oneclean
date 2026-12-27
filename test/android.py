@@ -3,7 +3,7 @@
 
 Aufruf: android.py <OneClean-1.4.0.apk> <echte APK> <Test-APK 1.9.0> <Test-APK 1.9.1>
 """
-import hashlib, http.server, json, os, random, re, struct, subprocess, sys, threading, time, traceback, zlib
+import hashlib, http.server, json, os, random, re, struct, subprocess, sys, threading, time, traceback, urllib.request, zlib
 import xml.etree.ElementTree as ET
 
 OLD, REAL, V1, V2 = sys.argv[1:5]
@@ -189,7 +189,11 @@ def t_umstieg():
     wait(T("OneClean heißt jetzt Blitzputz"))
     shot("00-umstieg")
     tap("OK", exact=True)
-    wait(T("Kostenlos und ohne Werbung"))
+    wait(T("Alle Funktionen sind für alle frei."))
+    q = urllib.request.Request("https://oneberlinmedia.de/wp-json/holdir-plus/v1/banner", b'{"form":"handy"}', {"Content-Type": "application/json", "User-Agent": "Blitzputz-Test"})
+    b = json.load(urllib.request.urlopen(q, timeout=30))["banner"]
+    if b:
+        wait(b["label"], exact=True); wait(b["title"], exact=True)
     shot("01-start")
 
 
@@ -481,7 +485,7 @@ def t_sms():
     assert find(T("SMS aufräumen"), nodes()), "Zurück führt nicht wieder zu Blitzputz"
     assert not find(T("SMS-App zurückstellen"), nodes()), "fragt trotz Rückstellung noch einmal"
     start()
-    wait(T("Kostenlos und ohne Werbung"))
+    wait(T("Alle Funktionen sind für alle frei."))
     assert not find(T("SMS-App zurückstellen"), nodes()), "Hinweis bleibt stehen"
     an = sh(f"dumpsys package {PKG}").split("enabledComponents:")
     assert len(an) < 2 or "SmsReceiver" not in an[1][:400], "SMS-Bausteine sind noch eingeschaltet"
@@ -603,7 +607,7 @@ def t_widgets():
     sh(f"am force-stop {PKG}")
     sh(f"am start -W -n {PKG}/.MainActivity --es open clean")  # fremde App ohne Schlüssel darf nichts auslösen
     time.sleep(4)
-    assert find(T("Kostenlos und ohne Werbung"), nodes()) and not find(T("Einverstanden"), nodes()), "Reinigung von außen auslösbar"
+    assert find(T("Alle Funktionen sind für alle frei."), nodes()) and not find(T("Einverstanden"), nodes()), "Reinigung von außen auslösbar"
     knopf = auf_startbildschirm(T("Jetzt reinigen"))
     shot("42-startbildschirm")
     touch(knopf)
@@ -627,7 +631,7 @@ def t_widgets():
     wait(T("%1$s Termine geprüft. Zukünftige Termine bleiben erhalten.", "").strip(), 30)
     shot("45-kalender-aus-widget")
     back()
-    wait(T("Kostenlos und ohne Werbung"))
+    wait(T("Alle Funktionen sind für alle frei."))
 
 
 def t_update():
@@ -673,7 +677,7 @@ def t_update():
     assert version() == "1.9.1", version()
     time.sleep(6)  # Android beendet die alte App erst kurz nach der Installation
     start()
-    wait(T("Kostenlos und ohne Werbung"))
+    wait(T("Alle Funktionen sind für alle frei."))
     assert not find(T("Update %1$s ist da", "1.9.1"), nodes()), "Update wird nach der Installation weiter angeboten"
     srv.shutdown()
 
@@ -687,11 +691,11 @@ def t_sprache_dunkel():
     tap("Sprache / Language")
     tap("Deutsch", exact=True)
     time.sleep(2)
-    wait("Kostenlos und ohne Werbung")
+    wait("Alle Funktionen sind für alle frei.")
     shot("16-dunkel")
     sh("cmd uimode night no")
     start()
-    wait("Kostenlos und ohne Werbung")
+    wait("Alle Funktionen sind für alle frei.")
     shot("17-deutsch")
     scroll_tap("Dateien", exact=True)
     tap("Downloads aufräumen")

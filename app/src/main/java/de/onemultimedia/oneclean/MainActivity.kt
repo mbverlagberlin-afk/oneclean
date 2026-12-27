@@ -194,13 +194,14 @@ class MainActivity : Activity() {
         top.addView(Ring(this, ui, 1f - sp.free.toFloat() / sp.total.coerceAtLeast(1)), LinearLayout.LayoutParams(ui.dp(108), ui.dp(108)).apply { marginEnd = ui.dp(20) })
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(ui.label(tr("%1\$s frei von %2\$s", formatSize(sp.free).replace(' ', '\u00A0'), formatSize(sp.total).replace(' ', '\u00A0')), 21f, white, true))
-        col.addView(ui.label(tr("Kostenlos und ohne Werbung"), 14f, white).apply { alpha = 0.9f; setPadding(0, ui.dp(6), 0, 0) })
+        col.addView(ui.label(tr("Alle Funktionen sind für alle frei."), 14f, white).apply { alpha = 0.9f; setPadding(0, ui.dp(6), 0, 0) })
         top.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
         hero.addView(top)
         hero.addView(ui.button(tr("Jetzt prüfen"), size = 18f) { startQuick() }.apply {
             background = ui.ripple(white, 28); setTextColor(0xFF0A5C6E.toInt()); minHeight = ui.dp(56)
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(20) })
         add(hero, 12)
+        banner()
 
         if (update != null || SmsCleaner.isDefault(this)) startGroup(14)
         update?.let { u -> feature(Icons.update, tr("Update %1\$s ist da", u.version), tr("Antippen, um es zu installieren.")) { startUpdate(u) } }
@@ -228,6 +229,26 @@ class MainActivity : Activity() {
             startGroup(12)
             feature(Icons.widgets, "Widgets", tr("Lege Blitzputz direkt auf deinen Startbildschirm.")) { go { showWidgets() } }
         }
+    }
+
+    /** Werbebanner von der Website. Bis eins da ist, nimmt der Platz keinen Raum ein. */
+    private fun banner() {
+        val slot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun show(a: Banner.Ad) {
+            slot.addView(ui.label(a.label, 12f, ui.muted), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(4) })
+            slot.addView(android.widget.ImageView(this).apply {
+                setImageBitmap(a.picture); adjustViewBounds = true; contentDescription = a.title
+                background = ui.bg(ui.tint, 16); clipToOutline = true
+                setOnClickListener { browse(a.url) }
+            }, LinearLayout.LayoutParams(-1, -2))
+            Banner.seen(a)
+        }
+        val a = Banner.cached(this)
+        if (a != null) show(a) else Thread {
+            val b = Banner.load(this)
+            if (b != null) runOnUiThread { if (!isDestroyed && slot.isAttachedToWindow) show(b) }
+        }.start()
+        add(slot, 0)
     }
 
     private fun showWidgets() {
@@ -722,7 +743,7 @@ class MainActivity : Activity() {
         if (prefs.getBoolean("renamed", false)) return
         val pi = packageManager.getPackageInfo(packageName, 0)
         prefs.edit().remove("ads_json").remove("banners_txt").remove("pro_key").putBoolean("renamed", true).apply()
-        if (pi.lastUpdateTime - pi.firstInstallTime > 1000) message(tr("OneClean heißt jetzt Blitzputz"), tr("Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei."))
+        if (pi.lastUpdateTime - pi.firstInstallTime > 1000) message(tr("OneClean heißt jetzt Blitzputz"), tr("Alle Funktionen sind für alle frei."))
     }
 
     private fun chooseLanguage() {

@@ -1,3 +1,8 @@
+## Blitzputz 2.5.0
+
+- Auf der Startseite steht jetzt ein Banner mit eigenen Angeboten und Angeboten unserer Partner. Damit bleiben alle Funktionen kostenlos
+- Weiterhin gilt: Fotos, Dateien, SMS, Anrufe und Kalender bleiben auf deinem Handy
+
 ## Blitzputz 2.4.0
 
 - Neu: drei Widgets für den Startbildschirm. Speicher groß, Speicher klein und Schnellzugriff auf Reinigen, Fotos, SMS, Anrufe und Kalender

@@ -1,7 +1,7 @@
 {
  "Abbrechen": "Zrušit",
  "%1$s frei von %2$s": "%1$s volných z %2$s",
- "Kostenlos und ohne Werbung": "Zdarma a bez reklam",
+ "Alle Funktionen sind für alle frei.": "Všechny funkce jsou zdarma pro všechny.",
  "Update %1$s ist da": "Je k dispozici aktualizace %1$s",
  "Antippen, um es zu installieren.": "Klepnutím ji nainstaluješ.",
  "Jetzt prüfen": "Zkontrolovat nyní",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "Aktualizaci se nepodařilo nainstalovat.",
  "Das Update konnte nicht geladen werden.": "Aktualizaci se nepodařilo načíst.",
  "OneClean heißt jetzt Blitzputz": "OneClean se nyní jmenuje Blitzputz",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "Nový vzhled, zcela zdarma a bez reklam. Všechny funkce jsou zdarma pro všechny.",
  "Erlauben": "Povolit",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "Bez přístupu k fotkám a videím je Blitzputz nemůže zkontrolovat.",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "Kontrolují se jen fotky a videa, ke kterým máme povolený přístup.",

@@ -1,7 +1,7 @@
 {
  "Abbrechen": "취소",
  "%1$s frei von %2$s": "%2$s 중 %1$s 사용 가능",
- "Kostenlos und ohne Werbung": "무료, 광고 없음",
+ "Alle Funktionen sind für alle frei.": "모든 기능을 누구나 무료로 사용할 수 있습니다.",
  "Update %1$s ist da": "업데이트 %1$s 사용 가능",
  "Antippen, um es zu installieren.": "탭하여 설치하세요.",
  "Jetzt prüfen": "지금 점검",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "업데이트를 설치할 수 없습니다.",
  "Das Update konnte nicht geladen werden.": "업데이트를 불러오지 못했습니다.",
  "OneClean heißt jetzt Blitzputz": "OneClean의 새 이름은 Blitzputz입니다",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "새로운 디자인, 완전 무료, 광고 없음. 모든 기능을 누구나 무료로 사용할 수 있습니다.",
  "Erlauben": "허용",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "사진 및 동영상에 접근할 수 없으면 Blitzputz이 이를 점검할 수 없습니다.",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "허용한 사진과 동영상만 검사합니다.",

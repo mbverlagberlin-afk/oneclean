@@ -1,7 +1,7 @@
 {
  "Abbrechen": "لغو",
  "%1$s frei von %2$s": "%1$s آزاد از %2$s",
- "Kostenlos und ohne Werbung": "رایگان و بدون تبلیغات",
+ "Alle Funktionen sind für alle frei.": "همه امکانات برای همه رایگان است.",
  "Update %1$s ist da": "به‌روزرسانی %1$s موجود است",
  "Antippen, um es zu installieren.": "برای نصب ضربه بزن.",
  "Jetzt prüfen": "همین حالا بررسی کن",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "به‌روزرسانی نصب نشد.",
  "Das Update konnte nicht geladen werden.": "به‌روزرسانی بارگذاری نشد.",
  "OneClean heißt jetzt Blitzputz": "نام OneClean اکنون Blitzputz است",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "طراحی تازه، کاملاً رایگان و بدون تبلیغات. همه امکانات برای همه رایگان است.",
  "Erlauben": "اجازه دادن",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "بدون دسترسی به عکس‌ها و ویدیوها، Blitzputz نمی‌تواند آن‌ها را بررسی کند.",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "فقط عکس‌ها و ویدیوهایی که اجازه داده‌ای بررسی می‌شوند.",

@@ -1,7 +1,7 @@
 {
  "Abbrechen": "İptal",
  "%1$s frei von %2$s": "%1$s boş / %2$s",
- "Kostenlos und ohne Werbung": "Ücretsiz ve reklamsız",
+ "Alle Funktionen sind für alle frei.": "Tüm özellikler herkese açık.",
  "Update %1$s ist da": "%1$s güncellemesi hazır",
  "Antippen, um es zu installieren.": "Yüklemek için dokun.",
  "Jetzt prüfen": "Şimdi kontrol et",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "Güncelleme yüklenemedi.",
  "Das Update konnte nicht geladen werden.": "Güncelleme yüklenemedi.",
  "OneClean heißt jetzt Blitzputz": "OneClean'in yeni adı Blitzputz",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "Yeni tasarım, tamamen ücretsiz ve reklamsız. Tüm özellikler herkese açık.",
  "Erlauben": "İzin ver",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "Fotoğraf ve videolara erişim olmadan Blitzputz bunları kontrol edemez.",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "Yalnızca izin verdiğin fotoğraf ve videolar denetlenir.",

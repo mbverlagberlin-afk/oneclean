@@ -1,7 +1,7 @@
 {
  "Abbrechen": "Скасувати",
  "%1$s frei von %2$s": "Вільно %1$s із %2$s",
- "Kostenlos und ohne Werbung": "Безкоштовно і без реклами",
+ "Alle Funktionen sind für alle frei.": "Усі функції доступні всім.",
  "Update %1$s ist da": "Доступне оновлення %1$s",
  "Antippen, um es zu installieren.": "Торкнись, щоб установити.",
  "Jetzt prüfen": "Перевірити",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "Не вдалося встановити оновлення.",
  "Das Update konnte nicht geladen werden.": "Не вдалося завантажити оновлення.",
  "OneClean heißt jetzt Blitzputz": "OneClean тепер називається Blitzputz",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "Новий дизайн, повністю безкоштовно і без реклами. Усі функції доступні всім.",
  "Erlauben": "Дозволити",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "Без доступу до фото й відео Blitzputz не може їх перевірити.",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "Перевіряються лише фото та відео, до яких надано доступ.",

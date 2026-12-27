@@ -1,7 +1,7 @@
 {
  "Abbrechen": "Ακύρωση",
  "%1$s frei von %2$s": "%1$s ελεύθερα από %2$s",
- "Kostenlos und ohne Werbung": "Δωρεάν και χωρίς διαφημίσεις",
+ "Alle Funktionen sind für alle frei.": "Όλες οι λειτουργίες είναι δωρεάν για όλους.",
  "Update %1$s ist da": "Η ενημέρωση %1$s είναι διαθέσιμη",
  "Antippen, um es zu installieren.": "Πάτησε για εγκατάσταση.",
  "Jetzt prüfen": "Έλεγχος τώρα",
@@ -105,7 +105,6 @@
  "Das Update konnte nicht installiert werden.": "Δεν ήταν δυνατή η εγκατάσταση της ενημέρωσης.",
  "Das Update konnte nicht geladen werden.": "Η ενημέρωση δεν ήταν δυνατό να φορτωθεί.",
  "OneClean heißt jetzt Blitzputz": "Το OneClean λέγεται πλέον Blitzputz",
- "Neu gestaltet, komplett kostenlos und ohne Werbung. Alle Funktionen sind für alle frei.": "Νέος σχεδιασμός, εντελώς δωρεάν και χωρίς διαφημίσεις. Όλες οι λειτουργίες είναι δωρεάν για όλους.",
  "Erlauben": "Να επιτρέπεται",
  "Ohne Zugriff auf Fotos und Videos kann Blitzputz sie nicht prüfen.": "Χωρίς πρόσβαση σε φωτογραφίες και βίντεο, το Blitzputz δεν μπορεί να τα ελέγξει.",
  "Geprüft werden nur die Fotos und Videos, die du freigegeben hast.": "Ελέγχονται μόνο οι φωτογραφίες και τα βίντεο που επέτρεψες.",

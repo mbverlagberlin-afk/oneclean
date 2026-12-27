@@ -1,7 +1,7 @@
 # Blitzputz
 
 Kostenlose Android-App von OneBerlinMedia zum Aufräumen: Fotos, Videos, Downloads, Apps, Zwischenspeicher, SMS, Anrufliste und Kalender.
-Ohne Werbung, ohne Pro-Version, ohne Tracking. Bis Version 1.4.0 hieß die App OneClean.
+Ohne Pro-Version, ohne Tracking. Die Fassung von der Webseite zeigt ein Banner von oneberlinmedia.de, die Fassung für Google Play hat keinen Internetzugang und keine Werbung. Bis Version 1.4.0 hieß die App OneClean.
 
 ## Aufbau
 - `direct`: APK zum Herunterladen, mit eigener Update-Funktion
