@@ -1,12 +1,14 @@
 package de.onemultimedia.oneclean
 
+import android.app.Activity
 import android.content.Context
-import android.graphics.Bitmap
+import android.view.View
 
 /** Die Fassung aus Google Play hat keinen Internetzugang und deshalb keine Werbung. */
 object Banner {
-    class Ad(val label: String, val title: String, val url: String, val picture: Bitmap)
+    class Ad(val label: String)
     fun cached(ctx: Context): Ad? = null
     fun load(ctx: Context): Ad? = null
-    fun seen(a: Ad) {}
+    fun window(a: Activity, open: (String) -> Unit) {}
+    fun view(ctx: Context, a: Ad, open: (String) -> Unit, ready: () -> Unit) = View(ctx)
 }

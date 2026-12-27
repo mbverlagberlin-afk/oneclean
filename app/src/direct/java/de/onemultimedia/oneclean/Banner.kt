@@ -1,85 +1,93 @@
 package de.onemultimedia.oneclean
 
+import android.app.Activity
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Werbebanner von oneberlinmedia.de. Welches läuft, entscheidet die Website.
- * Es wird 30 Minuten auf dem Handy gemerkt, damit die Startseite beim nächsten Öffnen nicht springt. Übertragen werden keine Daten aus der App.
+ * Werbebanner von oneberlinmedia.de. Welches läuft und wie es aussieht, entscheidet die Website, siehe [AdView].
+ * Die Auswahl wird 10 Minuten auf dem Handy gemerkt. Übertragen werden keine Daten aus der App.
  */
 object Banner {
-    class Ad(val id: Int, val label: String, val title: String, val url: String, val picture: Bitmap)
+    class Ad(val id: Int, val label: String, val title: String, val url: String, val page: String)
 
-    private const val API = "https://oneberlinmedia.de/wp-json/"
-    private const val KEEP = 30 * 60_000L
-    private var ad: Ad? = null
+    private const val HOME = "https://oneberlinmedia.de/"
+    private const val KEEP = 10 * 60_000L
+    private var now: JSONObject? = null
     private var until = 0L
-    private var counted = 0
+    private var windowFor = 0L
+    private val counted = HashSet<Int>()
 
-    private fun text(ctx: Context) = File(ctx.cacheDir, "banner.json")
-    private fun image(ctx: Context) = File(ctx.cacheDir, "banner.img")
+    private fun file(ctx: Context) = File(ctx.cacheDir, "werbung.json")
 
     /** Was noch gilt, sofort und ohne Internet. */
     @Synchronized fun cached(ctx: Context): Ad? {
-        val now = System.currentTimeMillis()
+        val time = System.currentTimeMillis()
         if (until == 0L) try {
-            val age = now - text(ctx).lastModified()
-            if (age in 0 until KEEP) { ad = parse(JSONObject(text(ctx).readText()), image(ctx).readBytes()); until = now + KEEP - age }
+            val age = time - file(ctx).lastModified()
+            if (age in 0 until KEEP) { now = JSONObject(file(ctx).readText()); until = time + KEEP - age }
         } catch (_: Exception) {}
-        return ad.takeIf { now < until }
+        return if (time < until) ad() else null
     }
 
     /** Fragt die Website, wenn nichts Gültiges da ist. Nicht im Hauptfaden aufrufen. */
     @Synchronized fun load(ctx: Context, token: String? = null): Ad? {
         cached(ctx)?.let { return it }
         if (System.currentTimeMillis() < until) return null
-        ad = null
-        var keep = 5 * 60_000L
+        now = null
+        var keep = KEEP
         try {
-            val j = JSONObject(post("holdir-plus/v1/banner", JSONObject().put("form", "handy"), token)).optJSONObject("banner")
-            keep = KEEP
-            if (j != null) {
-                val c = open(j.getString("image"))
-                val bytes = try { c.inputStream.use { it.readBytes() } } finally { c.disconnect() }
-                ad = parse(j, bytes)
-                if (ad != null) { image(ctx).writeBytes(bytes); text(ctx).writeText(j.toString()) }
-            }
-        } catch (_: Exception) {}
-        if (ad == null) text(ctx).delete()
+            val j = JSONObject(post("holdir-plus/v1/banner", JSONObject().put("form", "handy").put("live", true), token))
+            now = j; file(ctx).writeText(j.toString())
+        } catch (_: Exception) { file(ctx).delete(); keep = 5 * 60_000L }
         until = System.currentTimeMillis() + keep
-        return ad
+        return ad()
+    }
+
+    /** Popup, Einschub oder Leiste, falls gerade eins läuft. */
+    @Synchronized fun window(a: Activity, open: (String) -> Unit) {
+        val o = now?.optJSONObject("fenster") ?: return
+        if (System.currentTimeMillis() >= until || windowFor == until) return
+        windowFor = until
+        AdView.window(a, o, open, ::seen)
     }
 
     /** Nach An- oder Abmelden neu fragen, denn mit HolDir Plus gibt es keine Werbung. */
-    @Synchronized fun forget(ctx: Context) { ad = null; until = 0; text(ctx).delete() }
+    @Synchronized fun forget(ctx: Context) { now = null; until = 0; file(ctx).delete() }
+
+    /** Das Banner selbst. Bis es geladen ist, bleibt der Platz leer. [ready] kommt einmal, wenn es zu sehen ist. */
+    fun view(ctx: Context, a: Ad, open: (String) -> Unit, ready: () -> Unit): View {
+        val box = FrameLayout(ctx); val dp = ctx.resources.displayMetrics.density
+        var first = true
+        val web = AdView.web(ctx, a.page, { open(a.url) }, { h ->
+            box.getChildAt(0)?.let { v -> v.layoutParams = v.layoutParams.apply { height = maxOf(1, (h * dp).toInt()) } }
+            if (h > 0 && first) { first = false; ready(); seen(a.id) }
+        })
+        box.contentDescription = a.title
+        if (web != null) box.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
+        return box
+    }
 
     /** Zählt die Einblendung, je Banner einmal pro Start der App. */
-    fun seen(a: Ad) {
-        if (counted == a.id) return
-        counted = a.id
-        Thread { try { post("onestream/v1/hit", JSONObject().put("kind", "view").put("id", a.id), null) } catch (_: Exception) {} }.start()
+    private fun seen(id: Int) {
+        if (!counted.add(id)) return
+        Thread { try { post("onestream/v1/hit", JSONObject().put("kind", "view").put("id", id), null) } catch (_: Exception) {} }.start()
     }
 
-    private fun parse(j: JSONObject, bytes: ByteArray): Ad? {
-        val url = j.optString("url")
-        val b = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-        return if (b == null || !url.startsWith("https://")) null else Ad(j.optInt("ad"), j.optString("label", "Anzeige"), j.optString("title"), url, b)
-    }
-
-    private fun open(url: String): HttpURLConnection {
-        require(url.startsWith("https://"))
-        return (URL(url).openConnection() as HttpURLConnection).apply { connectTimeout = 10000; readTimeout = 15000; setRequestProperty("User-Agent", "Blitzputz/" + BuildConfig.VERSION_NAME) }
-    }
+    private fun ad(): Ad? = now?.optJSONObject("banner")?.run { Ad(optInt("ad"), optString("label", "Anzeige"), optString("title"), optString("url"), optString("seite")) }
+        ?.takeIf { it.url.startsWith(HOME) && it.page.startsWith(HOME) }
 
     private fun post(path: String, body: JSONObject, token: String?): String {
-        val c = open(API + path)
+        val c = URL(HOME + "wp-json/" + path).openConnection() as HttpURLConnection
         try {
-            c.requestMethod = "POST"; c.doOutput = true
+            c.connectTimeout = 10000; c.readTimeout = 15000; c.requestMethod = "POST"; c.doOutput = true
+            c.setRequestProperty("User-Agent", "Blitzputz/" + BuildConfig.VERSION_NAME)
             c.setRequestProperty("Content-Type", "application/json")
             if (token != null) c.setRequestProperty("Authorization", "Bearer $token")
             c.outputStream.use { it.write(body.toString().toByteArray()) }

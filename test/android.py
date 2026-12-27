@@ -190,7 +190,7 @@ def t_umstieg():
     shot("00-umstieg")
     tap("OK", exact=True)
     wait(T("Alle Funktionen sind für alle frei."))
-    q = urllib.request.Request("https://oneberlinmedia.de/wp-json/holdir-plus/v1/banner", b'{"form":"handy"}', {"Content-Type": "application/json", "User-Agent": "Blitzputz-Test"})
+    q = urllib.request.Request("https://oneberlinmedia.de/wp-json/holdir-plus/v1/banner", b'{"form":"handy","live":true}', {"Content-Type": "application/json", "User-Agent": "Blitzputz-Test"})
     b = json.load(urllib.request.urlopen(q, timeout=30))["banner"]
     if b:
         wait(b["label"], exact=True); wait(b["title"], exact=True)

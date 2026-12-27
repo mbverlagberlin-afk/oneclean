@@ -1,3 +1,8 @@
+## Blitzputz 2.6.0
+
+- Das Banner auf der Startseite läuft jetzt mit Bewegung, genau so wie auf unserer Webseite
+- Aktionen können auch als Fenster oder Leiste erscheinen. Sie lassen sich immer schließen
+
 ## Blitzputz 2.5.0
 
 - Auf der Startseite steht jetzt ein Banner mit eigenen Angeboten und Angeboten unserer Partner. Damit bleiben alle Funktionen kostenlos

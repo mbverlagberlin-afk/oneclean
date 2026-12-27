@@ -234,19 +234,17 @@ class MainActivity : Activity() {
     /** Werbebanner von der Website. Bis eins da ist, nimmt der Platz keinen Raum ein. */
     private fun banner() {
         val slot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        fun show(a: Banner.Ad) {
-            slot.addView(ui.label(a.label, 12f, ui.muted), LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(4) })
-            slot.addView(android.widget.ImageView(this).apply {
-                setImageBitmap(a.picture); adjustViewBounds = true; contentDescription = a.title
-                background = ui.bg(ui.tint, 16); clipToOutline = true
-                setOnClickListener { browse(a.url) }
-            }, LinearLayout.LayoutParams(-1, -2))
-            Banner.seen(a)
+        fun show(a: Banner.Ad?) {
+            Banner.window(this) { browse(it) }
+            if (a == null) return
+            val label = ui.label(a.label, 12f, ui.muted).apply { visibility = View.GONE }
+            slot.addView(label, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(12); bottomMargin = ui.dp(4) })
+            slot.addView(Banner.view(this, a, { browse(it) }) { label.visibility = View.VISIBLE }, LinearLayout.LayoutParams(-1, -2))
         }
         val a = Banner.cached(this)
         if (a != null) show(a) else Thread {
             val b = Banner.load(this)
-            if (b != null) runOnUiThread { if (!isDestroyed && slot.isAttachedToWindow) show(b) }
+            runOnUiThread { if (!isDestroyed && slot.isAttachedToWindow) show(b) }
         }.start()
         add(slot, 0)
     }
