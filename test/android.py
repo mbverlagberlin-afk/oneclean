@@ -55,12 +55,19 @@ def live():
     return json.load(urllib.request.urlopen(q, timeout=30))
 
 
-def await_popup(secs=8):
-    """Läuft gerade ein Werbefenster, erscheint es kurz nach dem Start. nodes() schließt es wie ein Nutzer mit dem X."""
-    before, end = popups, time.time() + secs
-    if live()["fenster"]:
-        while popups == before and time.time() < end:
-            nodes()
+def ads(on):
+    """Mit Werbung läuft nur die Prüfung der Werbung selbst. Sonst schöbe sie sich je nach Kampagne zwischen die Schritte."""
+    sh(f"settings put global holdir_ohne_werbung {0 if on else 1}")
+
+
+def check_ads():
+    """Nach dem Start: Das laufende Werbefenster kommt und geht mit dem X, das Banner steht auf der Startseite."""
+    now, end = live(), time.time() + 60
+    while now["fenster"] and not popups and time.time() < end:
+        nodes()
+    assert popups or not now["fenster"], "Werbefenster fehlt"
+    if now["banner"]:
+        wait(now["banner"]["label"], exact=True); wait(now["banner"]["title"], exact=True)
 
 
 def nodes():
@@ -143,7 +150,6 @@ def start():
     sh(f"am force-stop {PKG}")
     sh(f"am start -W -n {PKG}/.MainActivity")
     time.sleep(1.5)
-    await_popup()
 
 
 def back():
@@ -222,17 +228,17 @@ def t_umstieg():
     time.sleep(2)
     adb("install", "-r", REAL, check=True)
     time.sleep(8)  # Android 10 beendet die ersetzte App verzögert und bricht dabei einen sofortigen Neustart ab
+    ads(True)
     start()
     wait(T("OneClean heißt jetzt Blitzputz"))
     shot("00-umstieg")
     tap("OK", exact=True)
     wait(T("Alle Funktionen sind für alle frei."))
-    ads = live()
-    assert popups or not ads["fenster"], "Werbefenster fehlt"
-    b = ads["banner"]
-    if b:
-        wait(b["label"], exact=True); wait(b["title"], exact=True)
-    shot("01-start")
+    try:
+        check_ads()
+        shot("01-start")
+    finally:
+        ads(False)
 
 
 def t_schnellpruefung():

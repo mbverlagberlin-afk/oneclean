@@ -6,6 +6,7 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -31,8 +32,13 @@ object AdView {
     @SuppressLint("SetJavaScriptEnabled")
     fun web(ctx: Context, page: String, click: () -> Unit, height: (Int) -> Unit, close: () -> Unit = {}): WebView? {
         if (!page.startsWith(HOME)) return null
+        // Nur für automatische Tests am Computer: adb shell settings put global holdir_ohne_werbung 1
+        if (Settings.Global.getInt(ctx.contentResolver, "holdir_ohne_werbung", 0) == 1) return null
         return try {
-            WebView(ctx).apply {
+            object : WebView(ctx) {
+                // Beim Entfernen oder Ersetzen der App wirft die Webansicht hier sonst einen Fehler, der die App beendet.
+                override fun onWindowFocusChanged(focus: Boolean) { try { super.onWindowFocusChanged(focus) } catch (_: SecurityException) {} }
+            }.apply {
                 setBackgroundColor(Color.TRANSPARENT)
                 isVerticalScrollBarEnabled = false; isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER
                 settings.javaScriptEnabled = true
@@ -87,7 +93,11 @@ object AdView {
         val view = web(a, o.optString("seite"), { click(); d.dismiss() }, { h ->
             if (h == 0) d.dismiss() else {
                 if (!popup) w.setLayout(w.attributes.width, (h * dp).toInt())
-                if (!open) { open = true; w.clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE); seen() }
+                if (!open) { 
+                    open = true; seen()
+                    // Wer gerade tippen wollte, trifft noch die App und nicht versehentlich die Werbung.
+                    a.window.decorView.postDelayed({ if (d.isShowing) w.clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE) }, 700)
+                }
             }
         }, { d.dismiss() }) ?: return
         view.contentDescription = o.optString("title")
