@@ -35,7 +35,36 @@ def T(key, *args):
     return s.replace("%%", "%")
 
 
+popups = 0
+
+
+def ad_close(ns):
+    """Das X eines Werbefensters: Es liegt innerhalb der Bannerseite, die ihre Höhe als Titel meldet."""
+    for w in ns:
+        if w["text"].startswith("hoehe:"):
+            a, b, c, d = map(int, re.findall(r"-?\d+", w["bounds"]))
+            for n in ns:
+                if "Schließen" in (n["text"], n["content-desc"]):
+                    e, f, g, h = map(int, re.findall(r"-?\d+", n["bounds"]))
+                    if a <= e and b <= f and g <= c and h <= d:
+                        return n
+
+
+def live():
+    q = urllib.request.Request("https://oneberlinmedia.de/wp-json/holdir-plus/v1/banner", b'{"form":"handy","live":true}', {"Content-Type": "application/json", "User-Agent": "Blitzputz-Test"})
+    return json.load(urllib.request.urlopen(q, timeout=30))
+
+
+def await_popup(secs=8):
+    """Läuft gerade ein Werbefenster, erscheint es kurz nach dem Start. nodes() schließt es wie ein Nutzer mit dem X."""
+    before, end = popups, time.time() + secs
+    if live()["fenster"]:
+        while popups == before and time.time() < end:
+            nodes()
+
+
 def nodes():
+    global popups
     for _ in range(6):
         sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
         x = subprocess.run(["adb", "exec-out", "cat", "/sdcard/ui.xml"], capture_output=True).stdout.decode("utf-8", "ignore")
@@ -45,6 +74,13 @@ def nodes():
             stuck = next((n["text"] for n in ns if "responding" in n["text"]), None)
             if stuck and "Blitzputz" not in stuck:
                 touch(next(n for n in ns if n["text"] == "Wait"))
+                continue
+            x = ad_close(ns)
+            if x:
+                popups += 1
+                if popups == 1:
+                    shot("popup")
+                touch(x)
                 continue
             return ns
         time.sleep(1)
@@ -107,6 +143,7 @@ def start():
     sh(f"am force-stop {PKG}")
     sh(f"am start -W -n {PKG}/.MainActivity")
     time.sleep(1.5)
+    await_popup()
 
 
 def back():
@@ -190,8 +227,9 @@ def t_umstieg():
     shot("00-umstieg")
     tap("OK", exact=True)
     wait(T("Alle Funktionen sind für alle frei."))
-    q = urllib.request.Request("https://oneberlinmedia.de/wp-json/holdir-plus/v1/banner", b'{"form":"handy","live":true}', {"Content-Type": "application/json", "User-Agent": "Blitzputz-Test"})
-    b = json.load(urllib.request.urlopen(q, timeout=30))["banner"]
+    ads = live()
+    assert popups or not ads["fenster"], "Werbefenster fehlt"
+    b = ads["banner"]
     if b:
         wait(b["label"], exact=True); wait(b["title"], exact=True)
     shot("01-start")
